@@ -1,0 +1,595 @@
+<title>Simples Style Studies</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Young+Serif&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Silkscreen&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a studio wall. Live stage left, the style's spec sheet right; stacks on narrow screens.
+   One deliberate dark, warm-neutral look so each style's own colours carry the page. */
+:root{
+  --bg:#16140f; --panel:#201d17; --panel-2:#2a261e; --line:rgba(239,231,214,.12); --line-2:rgba(239,231,214,.24);
+  --text:#efe7d6; --muted:#a9a08e; --brass:#c9a45c; --brass-ink:#1c160c;
+  --f-title:"IM Fell English",Georgia,"Times New Roman",serif;
+  --f-ui:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--text);}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+header{display:grid;gap:6px;margin-bottom:18px;}
+h1{font-family:var(--f-title);font-weight:400;font-size:clamp(1.9rem,4.4vw,2.8rem);line-height:1.05;margin:0;letter-spacing:.005em;text-wrap:balance;}
+h1 em{color:var(--brass);font-style:italic;}
+.lead{color:var(--muted);max-width:68ch;margin:0;}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:thin;}
+.tab{flex:none;display:flex;align-items:baseline;gap:8px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-weight:600;cursor:pointer;transition:border-color .2s,color .2s,background .2s;}
+.tab b{font-variant-numeric:tabular-nums;color:var(--brass);font-weight:600;}
+.tab:hover{color:var(--text);border-color:var(--line-2);}
+.tab[aria-selected="true"]{color:var(--brass-ink);background:var(--brass);border-color:var(--brass);}
+.tab[aria-selected="true"] b{color:var(--brass-ink);}
+.tab:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
+.studio{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:22px;align-items:start;}
+@media (max-width:900px){.studio{grid-template-columns:minmax(0,1fr);}}
+.stage{position:relative;aspect-ratio:16/10;max-width:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;box-shadow:0 20px 50px rgba(0,0,0,.45);touch-action:none;}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;}
+.brew{position:absolute;right:12px;top:12px;padding:6px 10px;border-radius:8px;background:rgba(10,9,7,.62);backdrop-filter:blur(6px);font-size:.8rem;color:var(--text);pointer-events:none;max-width:calc(100% - 24px);}
+.brew i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--lc,#4aa);}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;}
+.chip{font:inherit;font-weight:600;font-size:.88rem;padding:9px 12px;min-height:40px;border:0;background:transparent;color:var(--muted);cursor:pointer;}
+.chip[aria-pressed="true"]{background:var(--panel-2);color:var(--text);}
+.btn{font:inherit;font-weight:600;font-size:.88rem;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel);color:var(--text);cursor:pointer;}
+.btn[aria-pressed="true"]{background:var(--brass);color:var(--brass-ink);border-color:var(--brass);}
+.hint{color:var(--muted);font-size:.85rem;margin:8px 0 0;}
+.twinnote{margin:8px 0 0;font-size:.9rem;color:var(--text);min-height:1.5em;}
+.twinnote b{color:var(--brass);font-weight:600;}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px;}
+.sheet h2{margin:0;font-weight:400;font-size:clamp(1.6rem,3vw,2.1rem);line-height:1.05;text-wrap:balance;}
+.sheet .pitch{margin:0;color:var(--text);}
+.lbl{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;}
+.swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+.sw{display:grid;gap:4px;}
+.sw span{display:block;aspect-ratio:1.6;border-radius:6px;border:1px solid var(--line);}
+.sw code{font-size:.68rem;color:var(--muted);font-family:ui-monospace,Menlo,monospace;}
+.typespec{font-size:1.5rem;line-height:1.1;}
+.typespec small{display:block;font-family:var(--f-ui);font-size:.78rem;color:var(--muted);margin-top:4px;}
+.facts{display:grid;gap:10px;margin:0;}
+.facts dt{font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.facts dd{margin:2px 0 0;}
+.meters{display:grid;gap:7px;}
+.meter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.88rem;}
+.dots{display:flex;gap:4px;}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line-2);}
+.dots i.on{background:var(--brass);}
+.verdict{border-top:1px solid var(--line);padding-top:14px;margin:0;font-size:.92rem;}
+.verdict b{color:var(--brass);font-weight:600;}
+section.pick{margin-top:34px;display:grid;gap:10px;max-width:78ch;}
+section.pick h2{font-family:var(--f-title);font-weight:400;font-size:clamp(1.5rem,3vw,2rem);margin:0;}
+section.pick p{margin:0;color:var(--text);}
+section.pick p.m{color:var(--muted);}
+@media (prefers-reduced-motion:reduce){.tab,.chip,.btn{transition:none;}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Simples <em>style studies</em></h1>
+    <p class="lead">One plant genome, drawn five ways. Every plant here is grown live from rules, the way the game will grow them. Brush the plant to move it, tap the flask to change the brew, and switch on the twin to see its lookalike.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Art styles" id="tabs"></nav>
+
+  <div class="studio">
+    <div>
+      <div class="stage" id="stage">
+        <canvas id="cv" aria-label="Live style study: a growing plant in a pot beside a flask"></canvas>
+        <div class="brew" id="brew"><i></i><span></span></div>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Species" id="species"></div>
+        <button class="btn" id="twin" aria-pressed="false">Show the twin</button>
+        <button class="btn" id="regrow">Regrow</button>
+      </div>
+      <p class="twinnote" id="twinnote"></p>
+      <p class="hint">The plants are not images. Each one is generated from a genome of about a dozen numbers (branch angle, leaf shape, flower type) and redrawn every frame.</p>
+    </div>
+    <aside class="sheet" id="sheet" aria-live="polite"></aside>
+  </div>
+
+  <section class="pick">
+    <h2>My recommendation</h2>
+    <p><b>Gouache Afternoon for the world, Herbarium Plate for the book.</b> The herbal is a diegetic object, so it should look engraved whatever we choose. That also sharpens the doubt: you compare an old engraving with a living, painted plant, just as a real herbalist would.</p>
+    <p>Gouache keeps the warmth you want for the visitors, and it shows the plant-health cues (yellowing, drooping, scorched edges) more clearly than any other style here. Moonlit Ink could be the same world at night: fermentation, foraging by lantern, glowing plants.</p>
+    <p class="m">Pixels are the weakest fit. The lookalike game depends on fine details like hairs, spots and petal counts, and those vanish at low resolution. PotionCraft already owns the illuminated-manuscript look, so I left it out.</p>
+  </section>
+</div>
+
+<script>
+(()=>{
+/* ---------------- utilities ---------------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const easeOut=t=>1-Math.pow(1-t,3);
+const easeBack=t=>{const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);};
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hexToRgb(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function rgbStr(c,a=1){return `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;}
+function mix(a,b,t){const A=typeof a==='string'?hexToRgb(a):a,B=typeof b==='string'?hexToRgb(b):b;return [lerp(A[0],B[0],t),lerp(A[1],B[1],t),lerp(A[2],B[2],t)];}
+const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- species genomes ---------------- */
+const SPECIES={
+ lace:{label:"Lady's Lace", latin:'Simplex daucoides', seed:11, nodes:6, internode:46, taper:.88, stemW:5, curve:.035,
+   branchDepth:2, branchProb:.75, branchAngle:30, branchScale:.6, phyllo:'alternate',
+   leaf:{shape:'fern', len:54, width:.5, lobes:4, serr:0}, leafColor:'#6f8f45', stemColor:'#6a7f3c',
+   flower:{type:'umbel', size:34, rays:9, color:'#f3eee0', heart:'#5b2442'}, hairy:true, spots:false, glow:'#9effd6'},
+ lace2:{label:"Widow's Lace", latin:'Simplex cicutoides', seed:11, nodes:6, internode:46, taper:.88, stemW:5, curve:.035,
+   branchDepth:2, branchProb:.75, branchAngle:30, branchScale:.6, phyllo:'alternate',
+   leaf:{shape:'fern', len:54, width:.44, lobes:5, serr:0}, leafColor:'#5f8a4a', stemColor:'#6a7f3c',
+   flower:{type:'umbel', size:34, rays:9, color:'#f6f3ea', heart:null}, hairy:false, spots:true, glow:'#9effd6',
+   tell:'smooth stem with purple blotches, finer leaf lobes, and no dark floret in the centre of the flower'},
+ sage:{label:'Moon Sage', latin:'Simplex lunaria', seed:27, nodes:7, internode:34, taper:.93, stemW:4.5, curve:.02,
+   branchDepth:1, branchProb:.85, branchAngle:26, branchScale:.72, phyllo:'opposite',
+   leaf:{shape:'ovate', len:40, width:.62, lobes:0, serr:0}, leafColor:'#8ea58c', stemColor:'#77866a',
+   flower:{type:'spike', size:11, color:'#a495e0'}, square:true, glow:'#c3b5ff'},
+ sage2:{label:'Grave Sage', latin:'Simplex sepulcralis', seed:27, nodes:7, internode:34, taper:.93, stemW:4.5, curve:.02,
+   branchDepth:1, branchProb:.85, branchAngle:26, branchScale:.72, phyllo:'opposite',
+   leaf:{shape:'lanceolate', len:42, width:.5, lobes:0, serr:0}, leafColor:'#86a08f', stemColor:'#77866a',
+   flower:{type:'spike', size:11, color:'#8b9ce6'}, square:false, glow:'#c3b5ff',
+   tell:'pointier leaves, a round stem instead of a square one, and flowers a shade bluer'},
+ bell:{label:'Fever Bell', latin:'Simplex febrifuga', seed:5, nodes:6, internode:52, taper:.86, stemW:5.5, curve:.09,
+   branchDepth:2, branchProb:.7, branchAngle:38, branchScale:.66, phyllo:'alternate',
+   leaf:{shape:'serrate', len:48, width:.56, lobes:0, serr:.16}, leafColor:'#4f7d3d', stemColor:'#5a6e33',
+   flower:{type:'bell', size:17, color:'#e9b24b', lobes:5}, glow:'#ffd27a'},
+ bell2:{label:'False Bell', latin:'Simplex mendax', seed:5, nodes:6, internode:52, taper:.86, stemW:5.5, curve:.09,
+   branchDepth:2, branchProb:.7, branchAngle:38, branchScale:.66, phyllo:'alternate',
+   leaf:{shape:'serrate', len:48, width:.56, lobes:0, serr:.08}, leafColor:'#557f3f', stemColor:'#5a6e33',
+   flower:{type:'bell', size:17, color:'#ecb850', lobes:6}, glow:'#ffd27a',
+   tell:'six lobes on each bell instead of five, and finer teeth on the leaves'},
+};
+
+function leafShape(L, rnd){
+  const N=26, topE=[], botE=[];
+  for(let k=0;k<=N;k++){
+    const t=k/N; let prof;
+    if(L.shape==='ovate') prof=Math.pow(Math.sin(Math.PI*Math.pow(t,0.72)),0.85);
+    else if(L.shape==='lanceolate') prof=Math.sin(Math.PI*t)*(1-0.4*t);
+    else if(L.shape==='serrate') prof=Math.sin(Math.PI*Math.pow(t,0.8));
+    else prof=Math.sin(Math.PI*t)*(0.42+0.58*Math.abs(Math.sin(t*Math.PI*L.lobes)));
+    let hw=prof*L.width*0.5;
+    if(L.serr && t>0.1 && t<0.94) hw*=1+L.serr*((k%2)?1:-0.7);
+    topE.push([t,-hw]); botE.push([t,hw*(0.94+rnd()*0.12)]);
+  }
+  return topE.concat(botE.reverse());
+}
+const PS=1.4;
+function buildPlant(g){
+  const rnd=mulberry32(g.seed);
+  function branch(depth,len,w,ang,nodes,t0){
+    let head=null,prev=null;
+    for(let i=0;i<nodes;i++){
+      const n={len:len*Math.pow(g.taper,i)*(0.92+rnd()*0.16), w:w*Math.pow(0.84,i), depth,
+        ang:(i===0?ang:0)+(rnd()-.5)*0.14+g.curve*(depth%2?-1:1)*(depth?1.6:1),
+        birth:t0+i*0.07, phase:rnd()*6.283, kids:[], leaves:[], flower:null};
+      const sides=g.phyllo==='opposite'?[1,-1]:[(i%2?1:-1)];
+      sides.forEach(s=>n.leaves.push({side:s, ang:s*(0.95+rnd()*0.35), size:g.leaf.len*PS*(depth?0.72:1)*(1-i/nodes*0.42)*(0.85+rnd()*0.3), birth:n.birth+0.05, phase:rnd()*6.283, pts:leafShape(g.leaf,rnd)}));
+      if(depth<g.branchDepth && i>0 && i<nodes-1 && rnd()<g.branchProb){
+        const s=(i%2?-1:1);
+        n.kids.push(branch(depth+1,len*g.branchScale,w*0.62,s*g.branchAngle*Math.PI/180*(0.8+rnd()*0.4),Math.max(2,nodes-i-1-depth),n.birth+0.06));
+      }
+      if(prev) prev.kids.unshift(n); else head=n;
+      prev=n;
+    }
+    prev.flower={birth:prev.birth+0.1, phase:rnd()*6.283};
+    return head;
+  }
+  return branch(0,g.internode*PS,g.stemW*1.25,0,g.nodes,0);
+}
+
+/* pose the tree for this frame -> flat primitives in world units (1000 x 625 stage) */
+function posePlant(tree,g,age,t,wind,bend,bx,by){
+  const P={stems:[],leaves:[],flowers:[]};
+  (function walk(n,x,y,a){
+    const gr=clamp((age-n.birth)/0.13,0,1); if(gr<=0) return;
+    const sway=Math.sin(t*1.35+n.phase+n.depth*.7)*0.022*wind+bend*0.05*(1+n.depth*0.6);
+    const a2=a+n.ang+sway, L=n.len*easeOut(gr);
+    const x2=x+Math.sin(a2)*L, y2=y-Math.cos(a2)*L;
+    P.stems.push({x1:x,y1:y,x2,y2,w:n.w*(0.55+0.45*gr),depth:n.depth,a:a2});
+    n.leaves.forEach(lf=>{const lg=clamp((age-lf.birth)/0.17,0,1); if(lg>0) P.leaves.push({x:x2,y:y2,a:a2+lf.ang+Math.sin(t*2.1+lf.phase)*0.07*wind+bend*0.04, s:lf.size*easeBack(lg), pts:lf.pts, side:lf.side});});
+    n.kids.forEach(k=>walk(k,x2,y2,a2));
+    if(n.flower){const fg=clamp((age-n.flower.birth)/0.2,0,1); if(fg>0) P.flowers.push({x:x2,y:y2,a:a2+Math.sin(t*1.8+n.flower.phase)*0.05*wind,s:easeBack(fg),phase:n.flower.phase});}
+  })(tree,bx,by,0);
+  return P;
+}
+/* flower geometry shared by all styles */
+function flowerParts(f,g,t){
+  const F={...g.flower,size:g.flower.size*PS}, out={rays:[],florets:[],bells:[],spike:[]};
+  const dir=f.a, ux=Math.sin(dir), uy=-Math.cos(dir);
+  if(F.type==='umbel'){
+    const R=F.size*f.s;
+    for(let i=0;i<F.rays;i++){
+      const k=i/(F.rays-1)-.5, ang=dir+k*2.1, len=R*(0.75+0.25*Math.cos(k*3));
+      const ex=f.x+Math.sin(ang)*len, ey=f.y-Math.cos(ang)*len*0.8;
+      out.rays.push({x1:f.x,y1:f.y,x2:ex,y2:ey});
+      for(let j=0;j<5;j++){const a2=j/5*6.283+i; out.florets.push({x:ex+Math.cos(a2)*R*0.11,y:ey+Math.sin(a2)*R*0.07-R*0.04,r:R*0.065});}
+    }
+    if(F.heart) out.heart={x:f.x+ux*R*0.75,y:f.y+uy*R*0.62,r:R*0.07};
+  } else if(F.type==='spike'){
+    const n=9;
+    for(let i=0;i<n;i++){const d=(i+1)*F.size*0.9*f.s; const cx=f.x+ux*d, cy=f.y+uy*d; const r=F.size*0.48*(1-i/n*0.55)*f.s;
+      out.spike.push({x:cx-r*0.7,y:cy,r}); out.spike.push({x:cx+r*0.7,y:cy-r*0.3,r:r*0.92});}
+  } else {
+    const n=3;
+    for(let i=0;i<n;i++){const side=(i-1); const px=f.x+side*F.size*0.9*f.s, py=f.y-F.size*0.2*f.s;
+      out.bells.push({stemX:f.x,stemY:f.y,x:px,y:py+F.size*0.9*f.s+Math.abs(side)*4,s:F.size*f.s*(i===1?1.05:.9),sw:Math.sin(t*2+f.phase+i)*0.12,lobes:F.lobes});}
+  }
+  return out;
+}
+function bellPath(ctx,b){ // pendant bell, mouth down, local at (b.x,b.y)
+  const s=b.s; ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.sw);
+  ctx.beginPath(); ctx.moveTo(-s*0.18,-s*0.55); ctx.bezierCurveTo(-s*0.55,-s*0.4,-s*0.48,s*0.25,-s*0.58,s*0.42);
+  const L=b.lobes; for(let i=0;i<L;i++){const x0=-s*0.58+i*(s*1.16/L), x1=x0+s*1.16/L; ctx.quadraticCurveTo((x0+x1)/2,s*0.62,x1,s*0.42);}
+  ctx.bezierCurveTo(s*0.48,s*0.25,s*0.55,-s*0.4,s*0.18,-s*0.55); ctx.closePath(); ctx.restore();
+}
+function leafPath(ctx,lf){
+  const r=lf.a-Math.PI/2+(lf.side>0?0:0);
+  ctx.save(); ctx.translate(lf.x,lf.y); ctx.rotate(lf.a+lf.side*0-Math.PI/2); ctx.scale(lf.s,lf.s);
+  ctx.beginPath(); lf.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath();
+  return ctx; // caller must restore
+}
+
+/* ---------------- shared scene state ---------------- */
+const cv=document.getElementById('cv'); const ctx=cv.getContext('2d');
+const W=1000,H=625; let scale=1, DPR=1;
+const S={t:0, age:0, species:'lace', twin:false, wind:1, bend:0, bendV:0, pointer:{x:.5,y:.5,in:false},
+  brewIdx:0, liquid:hexToRgb('#3f8fa8'), bubbles:[], sparks:[], motes:[], flies:[]};
+const POT={x:370,y:470,wt:118,wb:86,h:84};
+const FLASK={x:720,y:470,r:58,neck:20,neckH:70};
+const BREWS=[
+ {name:'cold and wet', wakes:'sleep wakes', col:'#3f8fa8'},
+ {name:'hot and dry', wakes:'courage wakes', col:'#d9622b'},
+ {name:'cold and dry', wakes:'clarity wakes', col:'#8a6cc4'},
+ {name:'hot and wet', wakes:'warming wakes', col:'#d6a531'},
+];
+let G=SPECIES.lace, TREE=buildPlant(G);
+function setSpecies(){ G=SPECIES[S.species+(S.twin?'2':'')]; TREE=buildPlant(G); }
+
+/* textures */
+function noiseCanvas(size,alpha,seed,tone){
+  const c=document.createElement('canvas'); c.width=c.height=size; const x=c.getContext('2d'); const d=x.createImageData(size,size); const r=mulberry32(seed);
+  for(let i=0;i<d.data.length;i+=4){const v=tone?tone+(r()-.5)*60:r()*255; d.data[i]=d.data[i+1]=d.data[i+2]=v; d.data[i+3]=alpha*255*(0.4+r()*0.6);} x.putImageData(d,0,0); return c;
+}
+const GRAIN=noiseCanvas(220,.5,3,128), FINE=noiseCanvas(160,.35,9,140);
+let grainPat=null, finePat=null;
+
+/* ---------------- STYLE 1: Herbarium Plate ---------------- */
+const INK='#3a2918';
+function hatch(c,x0,y0,x1,y1,step,ang,lw,col){c.save();c.strokeStyle=col;c.lineWidth=lw;c.beginPath();const d=Math.hypot(x1-x0,y1-y0);const cx=(x0+x1)/2,cy=(y0+y1)/2;for(let k=-d;k<d;k+=step){const ox=Math.cos(ang+Math.PI/2)*k,oy=Math.sin(ang+Math.PI/2)*k;c.moveTo(cx+ox-Math.cos(ang)*d,cy+oy-Math.sin(ang)*d);c.lineTo(cx+ox+Math.cos(ang)*d,cy+oy+Math.sin(ang)*d);}c.stroke();c.restore();}
+const plate={id:'plate', name:'Herbarium Plate', font:"'IM Fell English',Georgia,serif",
+ pitch:'Copperplate engraving with hand-tinted watercolour, like an 18th-century herbal. Living engravings that sway on the page.',
+ palette:['#eee3c6','#3a2918','#7f9a52','#c4785a','#5a6e8c'],
+ type:"IM Fell English, a digitised 17th-century typeface",
+ godot:'Ink lines from the plant skeleton (Line2D with width curves). A watercolour shader adds edge darkening, pigment pooling and paper grain.',
+ ai:'Paper and vellum textures, ink-wash backgrounds, engraved furniture plates, the book binding.',
+ meters:{detail:5,warmth:3,distinct:5,ease:3},
+ verdict:'The obvious choice for the herbal itself, whatever the world looks like.',
+ draw(c,P){
+  c.fillStyle='#eee3c6'; c.fillRect(0,0,W,H);
+  const vg=c.createRadialGradient(W/2,H/2,H*0.35,W/2,H/2,W*0.75); vg.addColorStop(0,'rgba(120,90,40,0)'); vg.addColorStop(1,'rgba(120,90,40,.28)'); c.fillStyle=vg; c.fillRect(0,0,W,H);
+  c.save(); c.globalCompositeOperation='multiply'; c.globalAlpha=.55; c.fillStyle=grainPat; c.fillRect(0,0,W,H); c.restore();
+  const fox=mulberry32(4); c.fillStyle='rgba(150,100,40,.08)'; for(let i=0;i<14;i++){c.beginPath();c.arc(fox()*W,fox()*H,4+fox()*16,0,7);c.fill();}
+  c.strokeStyle=INK; c.lineWidth=1.6; c.strokeRect(26,24,W-52,H-48); c.lineWidth=.7; c.strokeRect(33,31,W-66,H-62);
+  c.fillStyle=INK; c.font="italic 20px 'IM Fell English',Georgia,serif"; c.textAlign='left'; c.fillText('Pl. VII.',52,64);
+  c.textAlign='center'; c.font="26px 'IM Fell English',Georgia,serif"; c.fillText(G.label.toUpperCase(),W/2+40,H-62);
+  c.font="italic 18px 'IM Fell English',Georgia,serif"; c.fillText(G.latin,W/2+40,H-40);
+  // ground hatching under pot
+  c.save(); c.strokeStyle='rgba(58,41,24,.55)'; c.lineWidth=.8; for(let i=0;i<7;i++){c.beginPath(); const y=POT.y+POT.h+4+i*3.2; c.moveTo(POT.x-80+i*6,y); c.lineTo(POT.x+80-i*8,y); c.stroke();} c.restore();
+  // pot
+  potPath(c); c.fillStyle='rgba(196,120,90,.42)'; c.fill(); c.save(); potPath(c); c.clip(); hatch(c,POT.x,POT.y,POT.x+POT.wt/2,POT.y+POT.h,3.2,-0.9,.6,'rgba(58,41,24,.6)'); c.restore();
+  potPath(c); c.strokeStyle=INK; c.lineWidth=1.2; c.stroke();
+  c.beginPath(); c.rect(POT.x-POT.wt/2-6,POT.y-6,POT.wt+12,16); c.fillStyle='rgba(196,120,90,.35)'; c.fill(); c.stroke();
+  // stems
+  P.stems.forEach(s=>{c.strokeStyle=rgbStr(hexToRgb(G.stemColor),.45); c.lineWidth=s.w+2.2; c.lineCap='round'; line(c,s); c.strokeStyle=INK; c.lineWidth=Math.max(.8,s.w*.38); line(c,s);
+    if(G.spots && s.depth===0){c.fillStyle='rgba(110,30,70,.55)'; for(let k=1;k<4;k++){const u=k/4; c.beginPath(); c.ellipse(lerp(s.x1,s.x2,u),lerp(s.y1,s.y2,u),s.w*.55,s.w*.9,s.a,0,7); c.fill();}}
+    if(G.hairy && s.depth<2){c.strokeStyle='rgba(58,41,24,.6)'; c.lineWidth=.5; for(let k=0;k<6;k++){const u=k/6; const px=lerp(s.x1,s.x2,u), py=lerp(s.y1,s.y2,u), sd=k%2?1:-1; c.beginPath(); c.moveTo(px,py); c.lineTo(px+Math.cos(s.a)*sd*5,py+Math.sin(s.a)*sd*5-2); c.stroke();}}
+  });
+  // leaves
+  P.leaves.forEach(lf=>{
+    const col=hexToRgb(G.leafColor);
+    c.save(); leafPath(c,lf); c.translate(.03,.02); c.fillStyle=rgbStr(col,.35); c.fill(); c.restore();
+    c.save(); leafPath(c,lf); c.fillStyle=rgbStr(mix(col,'#e8e0a0',.25),.42); c.fill(); c.clip();
+      c.strokeStyle='rgba(58,41,24,.5)'; c.lineWidth=.7/lf.s; c.beginPath(); for(let k=0;k<1.2;k+=0.07){c.moveTo(k,0.02); c.lineTo(k-0.2,0.4);} c.stroke();
+    c.restore();
+    c.save(); leafPath(c,lf); c.strokeStyle=INK; c.lineWidth=1/lf.s; c.stroke(); c.beginPath(); c.moveTo(0,0); c.lineTo(.92,0); c.lineWidth=.8/lf.s; c.stroke();
+      c.lineWidth=.5/lf.s; c.beginPath(); for(let k=.15;k<.85;k+=.14){c.moveTo(k,0);c.lineTo(k+.1,-.13);c.moveTo(k,0);c.lineTo(k+.1,.13);} c.stroke(); c.restore();
+  });
+  // flowers
+  P.flowers.forEach(f=>{const fp=flowerParts(f,G,S.t); const fc=hexToRgb(G.flower.color);
+    c.strokeStyle=INK; c.lineWidth=.7; fp.rays.forEach(r=>{c.beginPath();c.moveTo(r.x1,r.y1);c.lineTo(r.x2,r.y2);c.stroke();});
+    fp.florets.forEach(d=>{c.beginPath();c.arc(d.x,d.y,d.r,0,7);c.fillStyle=rgbStr(mix(fc,'#ffffff',.2),.75);c.fill();c.lineWidth=.6;c.stroke();});
+    if(fp.heart){c.beginPath();c.arc(fp.heart.x,fp.heart.y,fp.heart.r,0,7);c.fillStyle=rgbStr(hexToRgb(G.flower.heart),.85);c.fill();c.stroke();}
+    fp.spike.forEach(d=>{c.beginPath();c.ellipse(d.x,d.y,d.r,d.r*.75,0,0,7);c.fillStyle=rgbStr(fc,.5);c.fill();c.lineWidth=.6;c.stroke();});
+    fp.bells.forEach(b=>{c.beginPath();c.moveTo(b.stemX,b.stemY);c.quadraticCurveTo(b.x,b.stemY-6,b.x,b.y-b.s*.55);c.lineWidth=.8;c.stroke(); bellPath(c,b); c.fillStyle=rgbStr(fc,.5); c.fill(); c.lineWidth=.9; c.stroke();});
+  });
+  // fig. 2: a magnified leaf
+  if(P.leaves[0]){const L0={...P.leaves[0],x:800,y:150,a:Math.PI*0.62,s:118,side:1};
+    c.save(); leafPath(c,L0); c.fillStyle=rgbStr(mix(hexToRgb(G.leafColor),'#e8e0a0',.25),.4); c.fill(); c.strokeStyle=INK; c.lineWidth=1/L0.s; c.stroke(); c.beginPath(); c.moveTo(0,0); c.lineTo(.95,0); c.stroke();
+      c.lineWidth=.6/L0.s; c.beginPath(); for(let k=.1;k<.9;k+=.08){c.moveTo(k,0);c.lineTo(k+.12,-.16);c.moveTo(k,0);c.lineTo(k+.12,.16);} c.stroke(); c.restore();
+    c.fillStyle=INK; c.font="italic 16px 'IM Fell English',Georgia,serif"; c.textAlign='left'; c.fillText('fig. 2',838,236);}
+  // flask, engraved
+  flaskPath(c); c.save(); c.clip(); liquid(c,(col,lvl)=>{c.fillStyle=rgbStr(col,.5); c.fillRect(FLASK.x-90,lvl,180,200);}); hatch(c,FLASK.x+20,FLASK.y-40,FLASK.x+70,FLASK.y+60,3.4,-1.1,.55,'rgba(58,41,24,.45)'); c.restore();
+  flaskPath(c); c.strokeStyle=INK; c.lineWidth=1.3; c.stroke();
+  S.bubbles.forEach(b=>{c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.strokeStyle='rgba(58,41,24,.7)';c.lineWidth=.7;c.stroke();});
+  c.fillStyle=INK; c.font="italic 16px 'IM Fell English',Georgia,serif"; c.textAlign='center'; c.fillText('fig. 3',FLASK.x,FLASK.y+FLASK.r+40);
+  sparks(c,'rgba(58,41,24,.8)',false);
+ }};
+
+/* ---------------- STYLE 2: Gouache Afternoon ---------------- */
+const gouache={id:'gouache', name:'Gouache Afternoon', font:"'Fraunces',Georgia,serif",
+ pitch:'Matte painted shapes in warm afternoon light, closer to a Ghibli background than a storybook. Cosy, readable and kind.',
+ palette:['#ecc792','#c8693f','#5f8a3e','#2f5b6b','#fff1c9'],
+ type:'Fraunces, a soft, slightly wonky serif',
+ godot:'Flat polygons from the plant skeleton with a two-tone light split, brush-texture overlay, and real 2D lights for the window shaft.',
+ ai:'Painted rooms, window views, furniture, tools and visitor silhouettes in one consistent painted style.',
+ meters:{detail:4,warmth:5,distinct:3,ease:4},
+ verdict:'The warmest and most readable. Plant health cues show clearly.',
+ draw(c,P){
+  const wall=c.createLinearGradient(0,0,0,H); wall.addColorStop(0,'#f1d3a0'); wall.addColorStop(1,'#d89b62'); c.fillStyle=wall; c.fillRect(0,0,W,H);
+  // window
+  const wx=70,wy=70,ww=230,wh=300; const sky=c.createLinearGradient(0,wy,0,wy+wh); sky.addColorStop(0,'#8fc0dc'); sky.addColorStop(1,'#e8eedb'); c.fillStyle=sky; c.fillRect(wx,wy,ww,wh);
+  c.save(); c.beginPath(); c.rect(wx,wy,ww,wh); c.clip(); c.fillStyle='rgba(255,255,255,.85)'; for(let i=0;i<3;i++){const cx=((S.t*8+i*130)%(ww+160))+wx-80, cy=wy+50+i*55; c.beginPath(); c.ellipse(cx,cy,48,14,0,0,7); c.ellipse(cx+26,cy-8,30,14,0,0,7); c.fill();}
+    c.fillStyle='#7da15a'; c.beginPath(); c.moveTo(wx,wy+wh); for(let x=0;x<=ww;x+=10) c.lineTo(wx+x,wy+wh-60-Math.sin(x*.03)*16); c.lineTo(wx+ww,wy+wh); c.fill(); c.restore();
+  c.strokeStyle='#7a4a2e'; c.lineWidth=12; c.strokeRect(wx,wy,ww,wh); c.lineWidth=7; c.beginPath(); c.moveTo(wx+ww/2,wy); c.lineTo(wx+ww/2,wy+wh); c.moveTo(wx,wy+wh/2); c.lineTo(wx+ww,wy+wh/2); c.stroke();
+  // light shaft + dust
+  c.save(); c.globalCompositeOperation='screen'; const sh=c.createLinearGradient(wx,wy,620,560); sh.addColorStop(0,'rgba(255,240,190,.38)'); sh.addColorStop(1,'rgba(255,240,190,0)');
+  c.fillStyle=sh; c.beginPath(); c.moveTo(wx+ww,wy); c.lineTo(wx+ww,wy+wh); c.lineTo(640,560); c.lineTo(860,560); c.closePath(); c.fill(); c.restore();
+  S.motes.forEach(m=>{c.fillStyle=`rgba(255,246,210,${.35+.35*Math.sin(S.t*2+m.p)})`; c.beginPath(); c.arc(m.x,m.y,m.r,0,7); c.fill();});
+  // table
+  c.fillStyle='#8b5a3c'; c.fillRect(0,550,W,H-550); c.fillStyle='#a8714c'; c.fillRect(0,550,W,8); c.strokeStyle='rgba(60,30,15,.25)'; c.lineWidth=2; for(let i=0;i<5;i++){c.beginPath(); c.moveTo(0,574+i*12); c.bezierCurveTo(300,568+i*12,600,582+i*12,W,572+i*12); c.stroke();}
+  // shadows (light from upper left)
+  c.fillStyle='rgba(60,25,10,.28)'; c.beginPath(); c.ellipse(POT.x+40,POT.y+POT.h+2,70,10,0,0,7); c.fill(); c.beginPath(); c.ellipse(FLASK.x+44,FLASK.y+FLASK.r+4,64,9,0,0,7); c.fill();
+  // pot
+  potPath(c); c.fillStyle='#c8693f'; c.fill(); c.save(); potPath(c); c.clip(); c.fillStyle='#a8532f'; c.fillRect(POT.x+12,POT.y,80,POT.h+10); c.fillStyle='rgba(255,220,170,.25)'; c.fillRect(POT.x-50,POT.y,14,POT.h); c.restore();
+  c.fillStyle='#d9804f'; c.fillRect(POT.x-POT.wt/2-6,POT.y-6,POT.wt+12,16); c.fillStyle='#4a2f22'; c.fillRect(POT.x-POT.wt/2,POT.y-8,POT.wt,4);
+  // stems
+  const sc=hexToRgb(G.stemColor);
+  P.stems.forEach(s=>{c.lineCap='round'; c.strokeStyle=rgbStr(sc); c.lineWidth=s.w; line(c,s); c.strokeStyle=rgbStr(mix(sc,'#fff0b0',.35)); c.lineWidth=s.w*.3; line(c,s,-s.w*.22);
+    if(G.spots&&s.depth===0){c.fillStyle='#7a2d55'; for(let k=1;k<4;k++){const u=k/4; c.beginPath(); c.ellipse(lerp(s.x1,s.x2,u),lerp(s.y1,s.y2,u),s.w*.5,s.w*.8,s.a,0,7); c.fill();}}
+    if(G.hairy&&s.depth<2){c.strokeStyle='rgba(240,240,210,.7)'; c.lineWidth=.8; for(let k=0;k<7;k++){const u=k/7, px=lerp(s.x1,s.x2,u), py=lerp(s.y1,s.y2,u), sd=k%2?1:-1; c.beginPath(); c.moveTo(px,py); c.lineTo(px+Math.cos(s.a)*sd*4.5,py+Math.sin(s.a)*sd*4.5-2); c.stroke();}}
+  });
+  const lc=hexToRgb(G.leafColor);
+  P.leaves.forEach(lf=>{c.save(); leafPath(c,lf); c.fillStyle=rgbStr(mix(lc,'#1d3020',.18)); c.fill(); c.clip();
+    c.fillStyle=rgbStr(mix(lc,'#fff0a8',.32)); c.fillRect(-.1,-1,1.3,1); c.strokeStyle=rgbStr(mix(lc,'#fff0a8',.5),.8); c.lineWidth=1.4/lf.s; c.beginPath(); c.moveTo(0,0); c.lineTo(.9,0); c.stroke(); c.restore();});
+  P.flowers.forEach(f=>{const fp=flowerParts(f,G,S.t), fc=hexToRgb(G.flower.color);
+    c.strokeStyle=rgbStr(sc); c.lineWidth=1.6; fp.rays.forEach(r=>{c.beginPath();c.moveTo(r.x1,r.y1);c.lineTo(r.x2,r.y2);c.stroke();});
+    fp.florets.forEach(d=>{c.fillStyle=rgbStr(mix(fc,'#c9b48a',.25)); c.beginPath(); c.arc(d.x+.8,d.y+.8,d.r,0,7); c.fill(); c.fillStyle=rgbStr(fc); c.beginPath(); c.arc(d.x,d.y,d.r,0,7); c.fill();});
+    if(fp.heart){c.fillStyle=G.flower.heart; c.beginPath(); c.arc(fp.heart.x,fp.heart.y,fp.heart.r*1.2,0,7); c.fill();}
+    fp.spike.forEach(d=>{c.fillStyle=rgbStr(mix(fc,'#3a2a6a',.25)); c.beginPath(); c.ellipse(d.x+1,d.y+1,d.r,d.r*.78,0,0,7); c.fill(); c.fillStyle=rgbStr(fc); c.beginPath(); c.ellipse(d.x,d.y,d.r*.92,d.r*.7,0,0,7); c.fill();});
+    fp.bells.forEach(b=>{c.strokeStyle=rgbStr(sc); c.lineWidth=1.6; c.beginPath(); c.moveTo(b.stemX,b.stemY); c.quadraticCurveTo(b.x,b.stemY-6,b.x,b.y-b.s*.55); c.stroke(); bellPath(c,b); c.fillStyle=rgbStr(mix(fc,'#a8532f',.25)); c.fill(); c.save(); bellPath(c,b); c.clip(); c.fillStyle=rgbStr(mix(fc,'#fff6c8',.3)); c.fillRect(b.x-b.s,b.y-b.s,b.s*.9,b.s*2); c.restore();});
+  });
+  // flask
+  const lq=S.liquid; c.fillStyle=rgbStr(lq,.22); c.beginPath(); c.ellipse(FLASK.x,FLASK.y+FLASK.r+4,90,14,0,0,7); c.fill();
+  flaskPath(c); c.fillStyle='rgba(255,255,255,.16)'; c.fill(); c.save(); flaskPath(c); c.clip(); liquid(c,(col,lvl)=>{c.fillStyle=rgbStr(col,.92); c.fillRect(FLASK.x-90,lvl,180,200); c.fillStyle=rgbStr(mix(col,'#ffffff',.35),.9); c.beginPath(); c.ellipse(FLASK.x,lvl,FLASK.r,5,0,0,7); c.fill();});
+    S.bubbles.forEach(b=>{c.fillStyle='rgba(255,255,255,.55)'; c.beginPath(); c.arc(b.x,b.y,b.r,0,7); c.fill();}); c.restore();
+  flaskPath(c); c.strokeStyle='rgba(255,255,255,.65)'; c.lineWidth=2.5; c.stroke(); c.strokeStyle='rgba(255,255,255,.75)'; c.lineWidth=5; c.lineCap='round'; c.beginPath(); c.arc(FLASK.x,FLASK.y,FLASK.r-12,Math.PI*1.1,Math.PI*1.35); c.stroke();
+  c.fillStyle='#b98c5a'; c.fillRect(FLASK.x-13,FLASK.y-FLASK.r-FLASK.neckH-14,26,16);
+  sparks(c,'#fff6c8',true);
+  c.save(); c.globalCompositeOperation='multiply'; c.globalAlpha=.22; c.fillStyle=finePat; c.fillRect(0,0,W,H); c.restore();
+ }};
+
+/* ---------------- STYLE 3: Paper Theatre ---------------- */
+const paper={id:'paper', name:'Paper Theatre', font:"'Young Serif',Georgia,serif",
+ pitch:'Everything is cut from coloured paper and layered like a toy theatre, with real shadows and parallax as you move.',
+ palette:['#f2e4c4','#e08a52','#9fb67f','#4e6b52','#2f3a4a'],
+ type:'Young Serif, a sturdy, friendly serif',
+ godot:'Flat polygons with a drop-shadow pass, a paper-fibre shader, and parallax layers that follow the tablet tilt.',
+ ai:'Paper textures and patterned papers. Most shapes are simple enough to build in the engine without AI art at all.',
+ meters:{detail:3,warmth:4,distinct:5,ease:5},
+ verdict:'The most distinctive and the cheapest to produce. Lookalike differences must be drawn larger.',
+ draw(c,P){
+  const px=(S.pointer.x-.5);
+  c.fillStyle='#f2e4c4'; c.fillRect(0,0,W,H);
+  sh(c,()=>{c.fillStyle='#e9a464'; c.beginPath(); c.arc(820+px*-10,130,58,0,7); c.fill();});
+  const hills=[['#c9d6a3',380,.012,40,4],['#9fb67f',440,.018,34,10],['#6f8f5b',500,.025,26,18]];
+  hills.forEach(([col,base,f,amp,par])=>sh(c,()=>{c.fillStyle=col; c.beginPath(); c.moveTo(0,H); for(let x=0;x<=W;x+=10) c.lineTo(x,base-Math.sin(x*f+par)*amp-Math.sin(x*f*2.7)*amp*.3+px*-par); c.lineTo(W,H); c.fill();}));
+  sh(c,()=>{c.fillStyle='#b98a5a'; c.fillRect(0,548,W,H-548); c.fillStyle='#a87a4c'; c.fillRect(0,600,W,30);});
+  sh(c,()=>{potPath(c); c.fillStyle='#d4774a'; c.fill(); c.fillStyle='#e9b07a'; c.fillRect(POT.x-50,POT.y+30,100,12); c.fillStyle='#e08a52'; c.fillRect(POT.x-POT.wt/2-6,POT.y-6,POT.wt+12,16);});
+  const sc=hexToRgb(G.stemColor), lc=hexToRgb(G.leafColor);
+  sh(c,()=>{P.stems.forEach(s=>{c.lineCap='butt'; c.strokeStyle=rgbStr(mix(sc,'#f2e4c4',.1)); c.lineWidth=s.w*1.35; line(c,s);
+      if(G.spots&&s.depth===0){c.fillStyle='#8b3a62'; for(let k=1;k<4;k++){const u=k/4; c.beginPath(); c.arc(lerp(s.x1,s.x2,u),lerp(s.y1,s.y2,u),s.w*.7,0,7); c.fill();}}
+      if(G.hairy&&s.depth<2){c.strokeStyle='#f2e4c4'; c.lineWidth=1.2; for(let k=0;k<5;k++){const u=k/5,ppx=lerp(s.x1,s.x2,u),ppy=lerp(s.y1,s.y2,u),sd=k%2?1:-1; c.beginPath(); c.moveTo(ppx,ppy); c.lineTo(ppx+Math.cos(s.a)*sd*5,ppy+Math.sin(s.a)*sd*5); c.stroke();}}
+    });}, 3);
+  P.leaves.forEach((lf,i)=>sh(c,()=>{c.save(); leafPath(c,lf); c.fillStyle=rgbStr(mix(lc,'#f2e4c4',(i%3)*.08)); c.fill(); c.strokeStyle='rgba(242,228,196,.75)'; c.lineWidth=1.6/lf.s; c.beginPath(); c.moveTo(.05,0); c.lineTo(.8,0); c.stroke(); c.restore();},2));
+  P.flowers.forEach(f=>{const fp=flowerParts(f,G,S.t), fc=hexToRgb(G.flower.color);
+    sh(c,()=>{c.strokeStyle=rgbStr(sc); c.lineWidth=2.2; fp.rays.forEach(r=>{c.beginPath();c.moveTo(r.x1,r.y1);c.lineTo(r.x2,r.y2);c.stroke();});
+      fp.florets.forEach(d=>{c.fillStyle=rgbStr(fc); c.beginPath(); c.arc(d.x,d.y,d.r*1.1,0,7); c.fill();});
+      if(fp.heart){c.fillStyle=G.flower.heart; c.beginPath(); c.arc(fp.heart.x,fp.heart.y,fp.heart.r*1.4,0,7); c.fill();}
+      fp.spike.forEach(d=>{c.fillStyle=rgbStr(fc); c.beginPath(); c.ellipse(d.x,d.y,d.r,d.r*.75,0,0,7); c.fill();});
+      fp.bells.forEach(b=>{c.beginPath(); c.moveTo(b.stemX,b.stemY); c.quadraticCurveTo(b.x,b.stemY-6,b.x,b.y-b.s*.55); c.stroke(); bellPath(c,b); c.fillStyle=rgbStr(fc); c.fill();});},2);
+  });
+  // flask: paper ring + paper liquid with a wavy edge
+  sh(c,()=>{c.save(); flaskPath(c); c.clip(); c.fillStyle='#fbf3df'; c.fillRect(FLASK.x-100,FLASK.y-200,200,300);
+    const lvl=FLASK.y-FLASK.r*0.15; c.fillStyle=rgbStr(S.liquid); c.beginPath(); c.moveTo(FLASK.x-90,lvl); for(let x=-90;x<=90;x+=6) c.lineTo(FLASK.x+x,lvl+Math.sin(x*.08+S.t*3)*4); c.lineTo(FLASK.x+90,FLASK.y+90); c.lineTo(FLASK.x-90,FLASK.y+90); c.fill();
+    S.bubbles.forEach(b=>{c.fillStyle='rgba(251,243,223,.9)'; c.beginPath(); c.arc(b.x,b.y,b.r*1.1,0,7); c.fill();}); c.restore();
+    flaskPath(c); c.strokeStyle='#fbf3df'; c.lineWidth=7; c.stroke(); c.fillStyle='#c79a63'; c.fillRect(FLASK.x-14,FLASK.y-FLASK.r-FLASK.neckH-14,28,18);},3);
+  sparks(c,'#e08a52',false);
+  c.save(); c.globalCompositeOperation='multiply'; c.globalAlpha=.4; c.fillStyle=grainPat; c.fillRect(0,0,W,H); c.restore();
+ }};
+function sh(c,fn,blur){c.save(); c.shadowColor='rgba(70,45,20,.28)'; c.shadowBlur=0; c.shadowOffsetX=2; c.shadowOffsetY=blur?blur+1:5; fn(); c.restore();}
+
+/* ---------------- STYLE 4: Moonlit Ink ---------------- */
+const ink={id:'ink', name:'Moonlit Ink', font:"'Cormorant Garamond',Georgia,serif",
+ pitch:'Sumi-e ink on indigo night, with plants that glow from inside: luminous veins, drifting pollen, potions that light the room.',
+ palette:['#0b1026','#1b2347','#e9ecf5','#9effd6','#ffd27a'],
+ type:'Cormorant Garamond, a light, high-contrast serif',
+ godot:'Tapered ink strokes, then additive glow on a separate light layer. Potions are real light sources in Godot’s 2D lighting.',
+ ai:'Ink-wash skies, mountains and interiors. Glow and particles are built in the engine.',
+ meters:{detail:3,warmth:2,distinct:5,ease:4},
+ verdict:'The coolest, but too dark to read plant health all day. Best as the night mode of another style.',
+ draw(c,P){
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0b1026'); g.addColorStop(1,'#1b2347'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  const halo=c.createRadialGradient(800,130,30,800,130,220); halo.addColorStop(0,'rgba(220,228,255,.35)'); halo.addColorStop(1,'rgba(220,228,255,0)'); c.fillStyle=halo; c.fillRect(0,0,W,H);
+  c.fillStyle='#e9ecf5'; c.beginPath(); c.arc(800,130,44,0,7); c.fill();
+  for(let i=0;i<4;i++){const cx=((S.t*6+i*300)%1400)-200, cy=110+i*40; const cg=c.createRadialGradient(cx,cy,0,cx,cy,170); cg.addColorStop(0,'rgba(5,8,22,.55)'); cg.addColorStop(1,'rgba(5,8,22,0)'); c.fillStyle=cg; c.beginPath(); c.ellipse(cx,cy,170,40,0,0,7); c.fill();}
+  [['rgba(20,26,58,.9)',430,.01,50],['rgba(12,16,40,.95)',490,.017,36]].forEach(([col,base,f,amp])=>{c.fillStyle=col; c.beginPath(); c.moveTo(0,H); for(let x=0;x<=W;x+=10) c.lineTo(x,base-Math.abs(Math.sin(x*f))*amp-Math.sin(x*f*3)*amp*.2); c.lineTo(W,H); c.fill();});
+  // table glow from the potion
+  const lq=S.liquid; const tg=c.createRadialGradient(FLASK.x,FLASK.y,10,FLASK.x,FLASK.y,360); tg.addColorStop(0,rgbStr(lq,.32)); tg.addColorStop(1,rgbStr(lq,0)); c.fillStyle=tg; c.fillRect(0,0,W,H);
+  c.fillStyle='#060814'; c.fillRect(0,550,W,H-550); c.strokeStyle='rgba(160,180,255,.18)'; c.lineWidth=2; c.beginPath(); c.moveTo(0,551); c.lineTo(W,551); c.stroke();
+  potPath(c); c.fillStyle='#070a18'; c.fill(); c.strokeStyle='rgba(170,190,255,.25)'; c.lineWidth=1.5; c.stroke();
+  P.stems.forEach(s=>{c.lineCap='round'; c.strokeStyle='#04060e'; c.lineWidth=s.w*1.15; line(c,s); c.strokeStyle='rgba(150,175,255,.16)'; c.lineWidth=1; line(c,s,-s.w*.5);
+    if(G.spots&&s.depth===0){c.save(); c.globalCompositeOperation='lighter'; c.fillStyle='rgba(255,90,170,.55)'; for(let k=1;k<4;k++){const u=k/4; c.beginPath(); c.arc(lerp(s.x1,s.x2,u),lerp(s.y1,s.y2,u),s.w*.45,0,7); c.fill();} c.restore();}
+    if(G.hairy&&s.depth<2){c.strokeStyle='rgba(180,200,255,.35)'; c.lineWidth=.7; for(let k=0;k<7;k++){const u=k/7,ppx=lerp(s.x1,s.x2,u),ppy=lerp(s.y1,s.y2,u),sd=k%2?1:-1; c.beginPath(); c.moveTo(ppx,ppy); c.lineTo(ppx+Math.cos(s.a)*sd*5,ppy+Math.sin(s.a)*sd*5-2); c.stroke();}}
+  });
+  const glow=G.glow;
+  P.leaves.forEach(lf=>{c.save(); leafPath(c,lf); c.fillStyle='rgba(6,9,22,.94)'; c.fill(); c.strokeStyle='rgba(130,155,255,.18)'; c.lineWidth=2/lf.s; c.stroke(); c.restore();});
+  c.save();
+  P.leaves.forEach(lf=>{const pulse=.45+.25*Math.sin(S.t*1.6+lf.x*.02); c.save(); leafPath(c,lf); c.beginPath(); c.moveTo(.02,0); c.lineTo(.88,0); for(let k=.18;k<.8;k+=.16){c.moveTo(k,0);c.lineTo(k+.12,-.15);c.moveTo(k,0);c.lineTo(k+.12,.15);} c.strokeStyle=rgbStr(hexToRgb(glow),pulse*.18); c.lineWidth=5/lf.s; c.stroke(); c.strokeStyle=rgbStr(hexToRgb(glow),pulse); c.lineWidth=1.1/lf.s; c.stroke(); c.restore();});
+  P.flowers.forEach(f=>{const fp=flowerParts(f,G,S.t), fc=hexToRgb(G.flower.color);
+    c.strokeStyle=rgbStr(hexToRgb(glow),.35); c.lineWidth=1; fp.rays.forEach(r=>{c.beginPath();c.moveTo(r.x1,r.y1);c.lineTo(r.x2,r.y2);c.stroke();});
+    fp.florets.forEach(d=>{c.fillStyle=rgbStr(mix(fc,hexToRgb(glow),.4),.85); c.beginPath(); c.arc(d.x,d.y,d.r,0,7); c.fill();});
+    if(fp.heart){c.fillStyle='rgba(255,90,170,.9)'; c.beginPath(); c.arc(fp.heart.x,fp.heart.y,fp.heart.r*1.2,0,7); c.fill();}
+    fp.spike.forEach(d=>{c.fillStyle=rgbStr(fc,.7); c.beginPath(); c.ellipse(d.x,d.y,d.r*.8,d.r*.6,0,0,7); c.fill();});
+    fp.bells.forEach(b=>{c.strokeStyle=rgbStr(fc,.5); c.beginPath(); c.moveTo(b.stemX,b.stemY); c.quadraticCurveTo(b.x,b.stemY-6,b.x,b.y-b.s*.55); c.stroke(); bellPath(c,b); c.fillStyle=rgbStr(fc,.55); c.fill();});
+  });
+  c.restore();
+  // pollen + fireflies
+  c.save();
+  S.flies.forEach(f=>{const a=.5+.5*Math.sin(S.t*f.s+f.p); const rg=c.createRadialGradient(f.x,f.y,0,f.x,f.y,12); rg.addColorStop(0,`rgba(255,226,140,${a})`); rg.addColorStop(1,'rgba(255,226,140,0)'); c.fillStyle=rg; c.fillRect(f.x-12,f.y-12,24,24);});
+  S.motes.forEach(m=>{c.fillStyle=rgbStr(hexToRgb(glow),.5+.4*Math.sin(S.t*3+m.p)); c.beginPath(); c.arc(m.x,m.y,m.r*.8,0,7); c.fill();});
+  c.restore();
+  // flask, luminous
+  flaskPath(c); c.fillStyle='rgba(8,12,30,.6)'; c.fill(); c.save(); flaskPath(c); c.clip(); c.globalCompositeOperation='lighter'; liquid(c,(col,lvl)=>{const lg=c.createLinearGradient(0,lvl,0,FLASK.y+FLASK.r); lg.addColorStop(0,rgbStr(mix(col,'#ffffff',.4),.95)); lg.addColorStop(1,rgbStr(col,.75)); c.fillStyle=lg; c.fillRect(FLASK.x-90,lvl,180,200);});
+    S.bubbles.forEach(b=>{c.fillStyle='rgba(255,255,255,.8)'; c.beginPath(); c.arc(b.x,b.y,b.r,0,7); c.fill();}); c.restore();
+  flaskPath(c); c.strokeStyle='rgba(190,205,255,.4)'; c.lineWidth=1.5; c.stroke();
+  sparks(c,'#ffffff',true);
+ }};
+
+/* ---------------- STYLE 5: Lamplit Pixels ---------------- */
+const LW=250, LH=156; const low=document.createElement('canvas'); low.width=LW; low.height=LH; const lc2=low.getContext('2d',{willReadFrequently:true});
+const PAL=['#0f0d14','#1d1826','#2e2538','#45364a','#6b4f55','#8e6a5c','#b88a63','#e0b36d','#f6dfa0','#fff6d8','#22301f','#3f5a3a','#5d7f45','#8aa857','#b9cf6e','#3b2a24','#7a3b2e','#b8553b','#e07a4a','#3a4f8a','#5a7fc0','#9fc2ec','#5b3a7a','#9b78d0','#c26fa0','#f2a7c8','#f2c94c','#2f7f7a','#58c0b0'].map(hexToRgb);
+const LUT=new Uint8Array(32768);
+for(let i=0;i<32768;i++){const r=(i>>10&31)*8+4,g=(i>>5&31)*8+4,b=(i&31)*8+4; let best=0,bd=1e9; PAL.forEach((p,k)=>{const d=(p[0]-r)**2*.3+(p[1]-g)**2*.59+(p[2]-b)**2*.11; if(d<bd){bd=d;best=k;}}); LUT[i]=best;}
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const pixels={id:'pixels', name:'Lamplit Pixels', font:"'Silkscreen',monospace",
+ pitch:'Detailed pixel art in a lamplit night workshop, with a limited palette, dithered light and crisp animation.',
+ palette:['#1d1826','#6b4f55','#e0b36d','#5d7f45','#5a7fc0'],
+ type:'Silkscreen, a bitmap display face',
+ godot:'Render at low resolution into a SubViewport, quantise to a palette with a dither shader, then scale up with nearest-neighbour filtering.',
+ ai:'Weak. AI tools struggle to make clean, consistent pixel art, so most of it would be drawn by hand or generated in the engine.',
+ meters:{detail:1,warmth:4,distinct:2,ease:3},
+ verdict:'Charming, but fine details like hairs, spots and petal counts vanish at this size, and the doubt mechanic needs them.',
+ draw(c,P){
+  const x=lc2; x.save(); x.setTransform(LW/W,0,0,LH/H,0,0); x.imageSmoothingEnabled=false;
+  x.fillStyle='#2e2538'; x.fillRect(0,0,W,H);
+  x.fillStyle='#1d1826'; x.fillRect(80,70,200,230); x.fillStyle='#3a4f8a'; x.fillRect(92,82,176,206);
+  const sr=mulberry32(8); x.fillStyle='#fff6d8'; for(let i=0;i<14;i++){ if(Math.sin(S.t*2+i)>-.3) x.fillRect(96+sr()*168,86+sr()*190,4,4);} x.fillStyle='#1d1826'; x.fillRect(176,82,8,206); x.fillRect(92,182,176,8);
+  x.fillStyle='#45364a'; x.fillRect(560,120,360,14); [['#7a3b2e',590],['#2f7f7a',650],['#9b78d0',710],['#b8553b',780],['#5d7f45',850]].forEach(([col,jx],i)=>{x.fillStyle=col; x.fillRect(jx,76-(i%2)*10,40,44+(i%2)*10); x.fillStyle='#fff6d8'; x.fillRect(jx+6,90,8,14);});
+  x.fillStyle='#6b4f55'; x.fillRect(0,550,W,H-550); x.fillStyle='#8e6a5c'; x.fillRect(0,550,W,12);
+  const fl=.9+.1*Math.sin(S.t*13)*Math.sin(S.t*7.3);
+  const lg=x.createRadialGradient(560,470,10,560,470,520*fl); lg.addColorStop(0,'rgba(246,223,160,.55)'); lg.addColorStop(.5,'rgba(224,179,109,.18)'); lg.addColorStop(1,'rgba(224,179,109,0)'); x.fillStyle=lg; x.fillRect(0,0,W,H);
+  x.fillStyle='#45364a'; x.fillRect(540,500,40,50); x.fillStyle='#f2c94c'; x.beginPath(); x.ellipse(560,470,10*fl,22*fl,0,0,7); x.fill(); x.fillStyle='#fff6d8'; x.fillRect(556,466,8,14);
+  potPath(x); x.fillStyle='#b8553b'; x.fill(); x.fillStyle='#7a3b2e'; x.fillRect(POT.x+16,POT.y,60,POT.h); x.fillStyle='#e07a4a'; x.fillRect(POT.x-POT.wt/2-6,POT.y-6,POT.wt+12,16);
+  const sc=hexToRgb(G.stemColor), lcol=hexToRgb(G.leafColor);
+  P.stems.forEach(s=>{x.lineCap='square'; x.strokeStyle=rgbStr(sc); x.lineWidth=Math.max(5,s.w*1.3); line(x,s); if(G.spots&&s.depth===0){x.fillStyle='#5b3a7a'; const u=.5; x.fillRect(lerp(s.x1,s.x2,u)-4,lerp(s.y1,s.y2,u)-6,8,12);}});
+  P.leaves.forEach(lf=>{x.save(); leafPath(x,lf); x.fillStyle=rgbStr(lcol); x.fill(); x.clip(); x.fillStyle=rgbStr(mix(lcol,'#f6dfa0',.4)); x.fillRect(-.1,-1,1.3,.95); x.restore();});
+  P.flowers.forEach(f=>{const fp=flowerParts(f,G,S.t), fc=hexToRgb(G.flower.color);
+    fp.florets.forEach(d=>{x.fillStyle=rgbStr(fc); x.fillRect(d.x-4,d.y-4,8,8);}); fp.spike.forEach(d=>{x.fillStyle=rgbStr(fc); x.fillRect(d.x-d.r,d.y-d.r*.7,d.r*2,d.r*1.4);});
+    fp.bells.forEach(b=>{bellPath(x,b); x.fillStyle=rgbStr(fc); x.fill();}); if(fp.heart){x.fillStyle='#5b3a7a'; x.fillRect(fp.heart.x-4,fp.heart.y-4,8,8);}});
+  flaskPath(x); x.fillStyle='rgba(159,194,236,.25)'; x.fill(); x.save(); flaskPath(x); x.clip(); liquid(x,(col,lvl)=>{x.fillStyle=rgbStr(col); x.fillRect(FLASK.x-90,lvl,180,200); x.fillStyle=rgbStr(mix(col,'#ffffff',.4)); x.fillRect(FLASK.x-90,lvl,180,6);}); S.bubbles.forEach(b=>{x.fillStyle='#fff6d8'; x.fillRect(b.x-3,b.y-3,6,6);}); x.restore();
+  flaskPath(x); x.strokeStyle='#9fc2ec'; x.lineWidth=5; x.stroke(); x.fillStyle='#b88a63'; x.fillRect(FLASK.x-14,FLASK.y-FLASK.r-FLASK.neckH-14,28,18);
+  S.motes.forEach(m=>{x.fillStyle='#f6dfa0'; if(Math.sin(S.t*3+m.p)>0) x.fillRect(m.x,m.y,4,4);});
+  sparks(x,'#fff6d8',false);
+  x.restore();
+  const img=x.getImageData(0,0,LW,LH), d=img.data;
+  for(let yy=0;yy<LH;yy++) for(let xx=0;xx<LW;xx++){const i=(yy*LW+xx)*4, b=(BAYER[(yy&3)*4+(xx&3)]-7.5)*3; const r=clamp(d[i]+b,0,255)>>3, g2=clamp(d[i+1]+b,0,255)>>3, bl=clamp(d[i+2]+b,0,255)>>3; const p=PAL[LUT[(r<<10)|(g2<<5)|bl]]; d[i]=p[0]; d[i+1]=p[1]; d[i+2]=p[2]; d[i+3]=255;}
+  x.putImageData(img,0,0);
+  c.imageSmoothingEnabled=false; c.drawImage(low,0,0,W,H); c.imageSmoothingEnabled=true;
+ }};
+
+const STYLES=[plate,gouache,paper,ink,pixels];
+let STYLE=STYLES[1];
+
+/* ---------------- shared drawing helpers ---------------- */
+function line(c,s,off){const o=off||0; const nx=Math.cos(s.a)*o, ny=Math.sin(s.a)*o; c.beginPath(); c.moveTo(s.x1+nx,s.y1+ny); c.lineTo(s.x2+nx,s.y2+ny); c.stroke();}
+function potPath(c){c.beginPath(); c.moveTo(POT.x-POT.wt/2,POT.y); c.lineTo(POT.x+POT.wt/2,POT.y); c.lineTo(POT.x+POT.wb/2,POT.y+POT.h); c.lineTo(POT.x-POT.wb/2,POT.y+POT.h); c.closePath();}
+function flaskPath(c){const F=FLASK; const a=Math.asin(F.neck/2/F.r); c.beginPath(); c.moveTo(F.x-F.neck/2,F.y-F.r-F.neckH); c.lineTo(F.x-F.neck/2,F.y-F.r*Math.cos(a)); c.arc(F.x,F.y,F.r,-Math.PI/2-a,-Math.PI/2+a,true); c.lineTo(F.x+F.neck/2,F.y-F.r-F.neckH); c.closePath();}
+function liquid(c,fill){const lvl=FLASK.y-FLASK.r*0.15+Math.sin(S.t*2.2)*1.5; fill(S.liquid,lvl);}
+function sparks(c,col,add){ if(!S.sparks.length) return; c.save(); if(add) c.globalCompositeOperation='lighter'; S.sparks.forEach(p=>{c.globalAlpha=Math.max(0,p.life); c.fillStyle=col; c.beginPath(); c.arc(p.x,p.y,p.r,0,7); c.fill();}); c.restore(); }
+
+/* ---------------- simulation ---------------- */
+function initParticles(){
+  const r=mulberry32(77);
+  S.motes=Array.from({length:REDUCED?10:28},()=>({x:r()*W,y:r()*500,r:1+r()*2.2,p:r()*6,vx:(r()-.5)*6,vy:-2-r()*5}));
+  S.flies=Array.from({length:10},()=>({x:r()*W,y:200+r()*300,s:1+r()*2,p:r()*6,vx:0,vy:0}));
+}
+function step(dt){
+  S.t+=dt; S.age=Math.min(1.25,S.age+dt*(REDUCED?2:0.28));
+  // spring for pointer bending
+  S.bendV+=(-S.bend*18-S.bendV*3.2)*dt; S.bend+=S.bendV*dt;
+  // bubbles
+  if(Math.random()<dt*7) S.bubbles.push({x:FLASK.x+(Math.random()-.5)*FLASK.r*1.2,y:FLASK.y+FLASK.r*.7,r:1.5+Math.random()*3,v:20+Math.random()*30});
+  S.bubbles=S.bubbles.filter(b=>{b.y-=b.v*dt; b.x+=Math.sin(S.t*5+b.y*.1)*.3; return b.y>FLASK.y-FLASK.r*.12;});
+  S.sparks=S.sparks.filter(p=>{p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=40*dt; p.life-=dt*.9; return p.life>0;});
+  S.motes.forEach(m=>{m.x+=m.vx*dt; m.y+=m.vy*dt; if(m.y<0){m.y=520; m.x=Math.random()*W;} if(m.x<0) m.x=W; if(m.x>W) m.x=0;});
+  S.flies.forEach(f=>{f.vx+=(Math.random()-.5)*40*dt; f.vy+=(Math.random()-.5)*40*dt; f.vx*=.98; f.vy*=.98; f.x+=f.vx*dt*10; f.y+=f.vy*dt*10; f.x=(f.x+W)%W; f.y=clamp(f.y,120,540);});
+  const target=hexToRgb(BREWS[S.brewIdx].col); S.liquid=mix(S.liquid,target,Math.min(1,dt*2.2));
+}
+function frame(){
+  const P=posePlant(TREE,G,S.age,S.t,REDUCED?0.3:S.wind,S.bend,POT.x,POT.y-6);
+  ctx.save(); ctx.setTransform(scale*DPR,0,0,scale*DPR,0,0); STYLE.draw(ctx,P); ctx.restore();
+}
+let last=performance.now();
+function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now; step(dt); frame(); requestAnimationFrame(loop); }
+
+function resize(){ const r=cv.getBoundingClientRect(); DPR=Math.min(window.devicePixelRatio||1,2); cv.width=Math.round(r.width*DPR); cv.height=Math.round(r.height*DPR); scale=r.width/W;
+  grainPat=ctx.createPattern(GRAIN,'repeat'); finePat=ctx.createPattern(FINE,'repeat'); }
+new ResizeObserver(resize).observe(cv);
+
+/* ---------------- interaction ---------------- */
+let lastP=null;
+function toWorld(e){const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H};}
+cv.addEventListener('pointermove',e=>{const p=toWorld(e); if(lastP){const vx=p.x-lastP.x; if(Math.abs(p.x-POT.x)<180 && p.y<POT.y+20 && p.y>60) S.bendV+=vx*0.012;} lastP=p; S.pointer.x=p.x/W; S.pointer.y=p.y/H;});
+cv.addEventListener('pointerleave',()=>{lastP=null;});
+cv.addEventListener('pointerdown',e=>{const p=toWorld(e); lastP=p;
+  if(Math.hypot(p.x-FLASK.x,p.y-FLASK.y)<FLASK.r+30 || (Math.abs(p.x-FLASK.x)<20 && p.y<FLASK.y && p.y>FLASK.y-FLASK.r-FLASK.neckH-20)){
+    S.brewIdx=(S.brewIdx+1)%BREWS.length; burst(); updBrew();
+  } else if(Math.abs(p.x-POT.x)<180 && p.y<POT.y+20){ S.bendV+=(p.x<POT.x?1:-1)*3; }
+});
+function burst(){for(let i=0;i<34;i++){const a=Math.random()*6.283, v=40+Math.random()*120; S.sparks.push({x:FLASK.x,y:FLASK.y-FLASK.r*.2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,r:1.5+Math.random()*2.5,life:1});}}
+function updBrew(){const b=BREWS[S.brewIdx]; const el=document.getElementById('brew'); el.style.setProperty('--lc',b.col); el.querySelector('span').textContent=`Brew: ${b.name} · ${b.wakes}`;}
+
+/* ---------------- page UI ---------------- */
+const tabs=document.getElementById('tabs');
+STYLES.forEach((s,i)=>{const b=document.createElement('button'); b.className='tab'; b.setAttribute('role','tab'); b.id='tab-'+s.id; b.setAttribute('aria-selected',String(s===STYLE)); b.innerHTML=`<b>${i+1}</b>${s.name}`; b.onclick=()=>selectStyle(s); tabs.appendChild(b);});
+function dots(n){return `<span class="dots" aria-label="${n} of 5">${[1,2,3,4,5].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</span>`;}
+function renderSheet(){const s=STYLE;
+  document.getElementById('sheet').innerHTML=`
+   <h2 style="font-family:${s.font}">${s.name}</h2>
+   <p class="pitch">${s.pitch}</p>
+   <div><p class="lbl">Palette</p><div class="swatches">${s.palette.map(c=>`<div class="sw"><span style="background:${c}"></span><code>${c}</code></div>`).join('')}</div></div>
+   <div><p class="lbl">Type</p><div class="typespec" style="font-family:${s.font}">${G.label}, ${G.latin}<small>${s.type}</small></div></div>
+   <dl class="facts"><div><dt>In Godot</dt><dd>${s.godot}</dd></div><div><dt>The AI art’s job</dt><dd>${s.ai}</dd></div></dl>
+   <div class="meters"><p class="lbl">Fit for Simples</p>
+     <div class="meter"><span>Shows fine plant detail</span>${dots(s.meters.detail)}</div>
+     <div class="meter"><span>Warmth</span>${dots(s.meters.warmth)}</div>
+     <div class="meter"><span>Looks like no other game</span>${dots(s.meters.distinct)}</div>
+     <div class="meter"><span>Ease of production</span>${dots(s.meters.ease)}</div></div>
+   <p class="verdict"><b>Verdict.</b> ${s.verdict}</p>`;}
+function selectStyle(s){STYLE=s; document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.id==='tab-'+s.id))); renderSheet(); try{localStorage.setItem('simples-style',s.id);}catch(e){}}
+const SP=[['lace',"Lady's Lace"],['sage','Moon Sage'],['bell','Fever Bell']];
+const spEl=document.getElementById('species');
+SP.forEach(([id,label])=>{const b=document.createElement('button'); b.className='chip'; b.textContent=label; b.dataset.id=id; b.setAttribute('aria-pressed',String(id===S.species)); b.onclick=()=>{S.species=id; S.twin=false; S.age=0; setSpecies(); syncUI();}; spEl.appendChild(b);});
+document.getElementById('twin').onclick=()=>{S.twin=!S.twin; setSpecies(); S.bendV+=2; syncUI();};
+document.getElementById('regrow').onclick=()=>{S.age=0;};
+function syncUI(){
+  spEl.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===S.species)));
+  const tw=document.getElementById('twin'); tw.setAttribute('aria-pressed',String(S.twin)); tw.textContent=S.twin?'Back to the original':'Show the twin';
+  const tw2=SPECIES[S.species+'2'];
+  document.getElementById('twinnote').innerHTML = S.twin ? `<b>${tw2.label}</b> is the twin. Its tell: ${tw2.tell}.` : `Switch on the twin to see ${tw2.label}, the lookalike of ${SPECIES[S.species].label}.`;
+  renderSheet();
+}
+try{const saved=localStorage.getItem('simples-style'); const f=STYLES.find(s=>s.id===saved); if(f) STYLE=f;}catch(e){}
+document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.id==='tab-'+STYLE.id)));
+initParticles(); setSpecies(); syncUI(); updBrew(); resize(); S.age=REDUCED?1.25:0.35;
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{});
+requestAnimationFrame(loop);
+})();
+</script>

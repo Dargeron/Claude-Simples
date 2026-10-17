@@ -1,0 +1,11 @@
+#!/bin/bash
+cd /home/claude/simples/art/props2
+G=../../tools/gen.py
+STYLE="Gouache storybook illustration with soft painterly brushwork and warm light from the upper left, matching a cosy herbalist's cottage. Isolated object centred on a plain pure white background, no shadow on the background, no text, no frame."
+python3 $G log.png 21:9 2K "A single split firewood log of oak lying perfectly horizontally, seen from the side and a little above: rough dark grey-brown bark along the top and back, the pale split face along the front, and the sawn end on the right showing the pale wood with growth rings. About four times as long as it is thick. $STYLE" > log.log 2>&1 &
+python3 $G packet.png 3:4 2K "A small old-fashioned paper seed packet standing upright, seen straight from the front: cream paper with a slightly crinkled texture, a folded flap at the top, a thin printed decorative border in faded red-brown ink around the edge, a large empty oval frame in the upper middle and an empty blank banner near the bottom. Completely blank inside the oval and banner: no picture, no flower, no letters. $STYLE" > packet.log 2>&1 &
+python3 $G packet_blue.png 3:4 2K "A small cheap paper seed packet standing upright, seen straight from the front: pale blue-grey sugar paper, a folded flap at the top, a crude printed border in dark blue ink slightly misaligned, a large empty rectangular frame in the upper middle and an empty blank band near the bottom. Completely blank inside the frame and band: no picture, no flower, no letters. $STYLE" > packet_blue.log 2>&1 &
+python3 $G twist.png 3:4 2K "A small pouch of plain brown kraft paper holding seeds, standing upright, seen from the front: the paper is folded around and the top is twisted closed and tied with a bit of thin string. The front is plain and smooth with no label and no writing. $STYLE" > twist.log 2>&1 &
+python3 $G notebook.png 21:9 2K "A closed old leather-bound notebook lying flat on a table, seen from the front and a little above so its brown leather cover is a wide flattened shape, with the cream page edges visible along the front, a tooled gold line border on the cover and a dark leather strap with a small brass stud. $STYLE" > notebook.log 2>&1 &
+wait
+touch done
