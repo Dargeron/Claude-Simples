@@ -66,22 +66,26 @@ save(toon * (1 - k) + ink * k, "2_cel.png")
 paper = hexc("f3ecdc") * (0.94 + 0.06 * paper_grain[..., None])
 wash = soft.copy()
 # wobble the wash a little off the lines, as a brush would
-dx = (fbm((H, W), (6, 20), (0.6, 0.4)) - 0.5) * 7
-dy = (fbm((H, W), (6, 20), (0.6, 0.4)) - 0.5) * 7
+dx = (fbm((H, W), (6, 20), (0.6, 0.4)) - 0.5) * 12
+dy = (fbm((H, W), (6, 20), (0.6, 0.4)) - 0.5) * 12
 for c in range(3):
 	wash[..., c] = ndimage.map_coordinates(wash[..., c], [yy + dy, xx + dx], order=1, mode="nearest")
 wash = ndimage.gaussian_filter(wash, (1.2, 1.2, 0))
 # pigment pools at the edge of each wash
 blur = ndimage.gaussian_filter(wash, (5, 5, 0))
-edge = np.clip(np.abs(wash - blur).sum(axis=2) * 3.0, 0, 1)[..., None]
-# pale washes over the paper: thin the colour, then darken edges and granulate
-pig = 1.0 - (1.0 - wash) * 0.82
-pig = pig * (1.0 - 0.28 * edge)
+edge = np.clip(np.abs(wash - blur).sum(axis=2) * 3.5, 0, 1)[..., None]
+# pale washes over the paper: thin the colour, blot it unevenly, then
+# darken the edges and granulate
+blot = (0.78 + 0.3 * fbm((H, W), (25, 70), (0.6, 0.4)))[..., None]
+pig = 1.0 - np.clip((1.0 - wash) * 0.85 * blot, 0, 1)
+pig = pig * (1.0 - 0.42 * edge)
 gran = fbm((H, W), (0.7, 2), (0.6, 0.4))[..., None]
-pig = pig * (1.0 - 0.1 * (1.0 - lum(wash))[..., None] * gran)
+pig = pig * (1.0 - 0.22 * (1.0 - lum(wash))[..., None] * gran)
 wc = pig * paper
 sepia = hexc("4a3322")
-kl = (ink_of(wobble) * 0.8)[..., None]
+# lines lighter and broken, as a dip pen that runs dry
+breaks = np.clip((fbm((H, W), (8, 30), (0.5, 0.5)) - 0.3) * 3.0, 0, 1)
+kl = (ink_of(wobble) * 0.62 * breaks)[..., None]
 kl = ndimage.gaussian_filter(kl, (0.5, 0.5, 0))
 save(wc * (1 - kl) + sepia * kl, "3_watercolour.png")
 
@@ -89,7 +93,7 @@ save(wc * (1 - kl) + sepia * kl, "3_watercolour.png")
 paper2 = hexc("ebe1c8")
 ink2 = hexc("2a1c14")
 tone = lum(toon)
-tone = np.clip((tone - 0.08) / 0.75, 0, 1)
+tone = np.clip((tone - 0.05) / 0.6, 0, 1)
 sp = 7.0
 # hatching that follows a gentle wave, as a graver does
 wave = 2.5 * np.sin(yy / 37.0) + 1.5 * np.sin(xx / 53.0)
@@ -97,9 +101,9 @@ h1 = np.abs(((xx + yy + wave) % sp) / sp - 0.5) * 2.0          # 0 on the line, 
 h2 = np.abs(((xx - yy - wave) % sp) / sp - 0.5) * 2.0
 jit = (fbm((H, W), (1.5, 6), (0.5, 0.5)) - 0.5) * 0.18
 dark = 1.0 - tone + jit
-mask = (h1 < dark * 0.95) & (dark > 0.25)
-mask |= (h2 < (dark - 0.45) * 1.3) & (dark > 0.55)
-mask |= dark > 0.9
+mask = (h1 < dark * 0.8) & (dark > 0.32)
+mask |= (h2 < (dark - 0.55) * 1.3) & (dark > 0.62)
+mask |= dark > 0.93
 kw = ink_of(wobble)
 mask = mask.astype(np.float32)
 mask = np.maximum(mask, np.clip(kw * 1.6, 0, 1))
@@ -112,12 +116,13 @@ save(pw * (1 - mask[..., None]) + ink2 * mask[..., None], "4_woodcut.png")
 f = 4
 h, w = H // f, W // f
 img = Image.fromarray((toon * 255).astype(np.uint8))
-q = img.quantize(colors=40, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-pal = np.array(q.getpalette()[:40 * 3], dtype=np.float32).reshape(-1, 3) / 255.0
+NC = 64
+q = img.quantize(colors=NC, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+pal = np.array(q.getpalette()[:NC * 3], dtype=np.float32).reshape(-1, 3) / 255.0
 idx = np.asarray(q)[:h * f, :w * f].reshape(h, f, w, f).transpose(0, 2, 1, 3).reshape(h, w, f * f)
 # the commonest colour in each block keeps shapes crisp
 small = np.zeros((h, w), np.int32)
-for i in range(40):
+for i in range(NC):
 	cnt = (idx == i).sum(axis=2)
 	if i == 0:
 		best = cnt

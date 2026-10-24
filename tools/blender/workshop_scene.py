@@ -46,8 +46,17 @@ def lin(hexs):
 
 
 # ------------------------------------------------------------------ geometry
+FINE = {"ink"}
+
+
 def link(o, key, bevel=False):
-	bpy.context.collection.objects.link(o)
+	coll = bpy.context.collection
+	if key in FINE:
+		coll = bpy.data.collections.get("fine")
+		if coll is None:
+			coll = bpy.data.collections.new("fine")
+			bpy.context.scene.collection.children.link(coll)
+	coll.objects.link(o)
 	o["key"] = key
 	o["bevel"] = bevel
 	return o
@@ -182,10 +191,22 @@ def build():
 		k += 1
 	# back wall with a window hole at x 0.0..1.1, z 1.45..2.85
 	wy = 3.05
-	box("wall_l", (6.0, 0.1, 5.0), (-3.0, wy, 2.5), "wall", bevel=False)
-	box("wall_r", (5.4, 0.1, 5.0), (3.8, wy, 2.5), "wall", bevel=False)
-	box("wall_b", (1.1, 0.1, 1.45), (0.55, wy, 0.725), "wall", bevel=False)
-	box("wall_t", (1.1, 0.1, 2.15), (0.55, wy, 3.925), "wall", bevel=False)
+	wall = box("wall", (12.0, 0.1, 5.0), (0.4, wy, 2.5), "wall", bevel=False)
+	hole = bpy.data.objects.new("hole", bpy.data.meshes.new("hole"))
+	bm = bmesh.new()
+	bmesh.ops.create_cube(bm, size=1.0)
+	for v in bm.verts:
+		v.co = Vector((v.co.x * 1.1, v.co.y * 0.6, v.co.z * 1.4))
+	bm.to_mesh(hole.data)
+	bm.free()
+	hole.location = (0.55, wy, 2.15)
+	bpy.context.collection.objects.link(hole)
+	hole["key"] = "wall"
+	hole.hide_render = True
+	hole.hide_viewport = True
+	cut = wall.modifiers.new("window", "BOOLEAN")
+	cut.operation = "DIFFERENCE"
+	cut.object = hole
 	box("sill", (1.4, 0.32, 0.08), (0.55, wy - 0.14, 1.41), "frame")
 	for i, (sx, sz, x, z) in enumerate([(1.3, 0.1, 0.55, 2.9), (0.1, 1.5, -0.05, 2.15), (0.1, 1.5, 1.15, 2.15), (1.1, 0.05, 0.55, 2.15), (0.05, 1.4, 0.55, 2.15)]):
 		box("frame%d" % i, (sx, 0.12, sz), (x, wy - 0.06, z), "frame")
@@ -431,7 +452,10 @@ def assign(kind):
 			elif kind == "toon":
 				cache[key] = mat_ramp("toon_" + key, key, TOON, "CONSTANT")
 			elif kind == "soft":
-				cache[key] = mat_ramp("soft_" + key, key, SOFT, "LINEAR", noise=0.18)
+				cache[key] = mat_ramp("soft_" + key, key, SOFT, "LINEAR", noise=0.32)
+			elif kind == "white":
+				cache[key] = cache.get("_white") or mat_emit("white", (1, 1, 1, 1), 1.0)
+				cache["_white"] = cache[key]
 		o.data.materials.clear()
 		o.data.materials.append(cache[key])
 
@@ -465,7 +489,7 @@ def setup(kind):
 	sun.location = (-2, -4, 6)
 	look(sun, (0.6, 1.8, 0.6))
 	sun.data.energy = 3.2
-	sun.data.angle = math.radians(6)
+	sun.data.angle = math.radians(6 if kind == "diorama" else 0.3)
 	fire = bpy.data.objects.new("fire", bpy.data.lights.new("fire", "POINT"))
 	s.collection.objects.link(fire)
 	fire.location = (-2.0, 1.95, 0.55)
@@ -485,7 +509,8 @@ def setup(kind):
 		s.cycles.use_denoising = True
 		s.cycles.device = "CPU"
 		s.view_settings.view_transform = "AgX"
-		s.view_settings.look = "AgX - Medium High Contrast"
+		s.view_settings.look = "AgX - High Contrast"
+		s.view_settings.exposure = -0.45
 		cam.data.dof.use_dof = True
 		cam.data.dof.focus_distance = (Vector((0.3, 1.6, 1.1)) - cam.location).length
 		cam.data.dof.aperture_fstop = 0.55
@@ -511,8 +536,7 @@ def setup(kind):
 			assign(kind)
 		else:
 			# lines: everything white, Freestyle draws the edges
-			white = mat_emit("white", (1, 1, 1, 1), 1.0)
-			bpy.context.view_layer.material_override = white
+			assign("white")
 			bg.inputs["Color"].default_value = (1, 1, 1, 1)
 			bg.inputs["Strength"].default_value = 1.0
 			s.render.use_freestyle = True
@@ -523,6 +547,10 @@ def setup(kind):
 			ls.select_by_visibility = True
 			ls.select_silhouette = ls.select_border = ls.select_crease = True
 			ls.select_external_contour = True
+			if bpy.data.collections.get("fine"):
+				ls.select_by_collection = True
+				ls.collection = bpy.data.collections["fine"]
+				ls.collection_negation = "EXCLUSIVE"
 			st = ls.linestyle
 			st.color = (0, 0, 0)
 			st.thickness = 1.6 if kind == "lines" else 2.6
