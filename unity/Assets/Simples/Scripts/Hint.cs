@@ -7,11 +7,17 @@ namespace Simples
 	{
 		public float showFor = 9f;
 		public string text = "WASD or arrows to walk  ·  mouse to look  ·  Shift to hurry  ·  Esc to free the mouse  ·  Alt+F4 to leave";
+		public string touchText = "Drag on the left to walk  ·  drag on the right to look  ·  a keyboard and mouse work too";
 
 		GUIStyle style;
 		float start;
 
-		void Start() => start = Time.time;
+		void Start()
+		{
+			start = Time.time;
+			if (Application.isMobilePlatform)
+				text = touchText;
+		}
 
 		void OnGUI()
 		{
