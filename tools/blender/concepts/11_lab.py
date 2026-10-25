@@ -21,7 +21,7 @@ MODE = L.ARGS[2] if len(L.ARGS) > 2 else ""
 L.reset()
 RR = random.Random(111)
 
-X0, X1, Y0, Y1, H = -3.0, 3.0, 0.0, 5.2, 2.9
+X0, X1, Y0, Y1, H = -3.0, 3.0, -1.2, 5.2, 2.9
 T = 0.4
 
 # plant and potion colours: hand-tint pigments
@@ -31,12 +31,16 @@ P_RED, P_VIO, P_GRN, P_TEAL, P_ROSE, P_GOLD = "a8243a", "5e3a9a", "2f8a4e", "2a7
 BREW = "5fc05a"
 
 # ------------------------------------------------------------------ shell
-WIN = (-0.35, 1.05, 0.72, 2.5)         # back-wall window x0, x1, z0, z1
+WIN = (-0.55, 1.2, 0.7, 2.5)          # back-wall window x0, x1, z0, z1
 HEARTH_X = (-2.65, -0.75)             # chimney breast
 FIRE_X = (-2.25, -1.05)               # firebox opening
 wx = (WIN[0] + WIN[1]) / 2
+WIN2 = (1.55, 2.8, 0.95, 2.45)      # second back-wall window, over the still
+wx2 = (WIN2[0] + WIN2[1]) / 2
 K.wall_box((X1 - X0 + 2 * T, T, H + 0.3), (0, Y1 + T / 2, H / 2), PLASTER, 0.84, grain=(1, 0, 0.0),
 	openings=[((WIN[1] - WIN[0], 1.0, WIN[3] - WIN[2]), (wx, Y1 + T / 2, (WIN[2] + WIN[3]) / 2)),
+		((WIN2[1] - WIN2[0], 1.0, WIN2[3] - WIN2[2]), (wx2, Y1 + T / 2, (WIN2[2] + WIN2[3]) / 2)),
+		((WIN2[1] - WIN2[0] + 0.3, T * 0.7, WIN2[3] - WIN2[2] + 0.16), (wx2, Y1, (WIN2[2] + WIN2[3]) / 2 + 0.04)),
 		((WIN[1] - WIN[0] + 0.4, T * 0.7, WIN[3] - WIN[2] + 0.2), (wx, Y1, (WIN[2] + WIN[3]) / 2 + 0.05))])
 K.wall_box((T, Y1 - Y0 + 2 * T, H + 0.3), (X0 - T / 2, (Y0 + Y1) / 2, H / 2), PLASTER, 0.84, grain=(0, 1, 0))
 K.wall_box((T, Y1 - Y0 + 2 * T, H + 0.3), (X1 + T / 2, (Y0 + Y1) / 2, H / 2), PLASTER, 0.84, grain=(0, 1, 0))
@@ -52,7 +56,7 @@ with tag(WOOD, 0.28):
 	L.box((0.06, Y1 - Y0, 0.16), (X0 + 0.03, (Y0 + Y1) / 2, 0.08), None, name="skirt")
 for (p0, p1) in [((X0 + 0.05, Y1 - 0.1, 0), (X0 + 0.05, Y1 - 0.1, H)), ((X0 + 0.05, 1.6, 0), (X0 + 0.05, 1.6, H)),
 		((X0 + 0.05, 1.6, 0.15), (X0 + 0.05, 2.3, 1.1)), ((1.12, Y1 - 0.05, 0), (1.12, Y1 - 0.05, H)),
-		((X0 + 0.05, Y0, 2.35), (X0 + 0.05, Y1, 2.35)), ((X0, Y1 - 0.05, 2.35), (X1, Y1 - 0.05, 2.35))]:
+		((X0 + 0.05, Y0, 2.35), (X0 + 0.05, Y1, 2.35)), ((X0, Y1 - 0.05, 2.56), (X1, Y1 - 0.05, 2.56))]:
 	K.beam(p0, p1, 0.14, 0.12, val=0.27, seed=int(abs(p0[1] * 10 + p1[2])))
 # ceiling beams (crooked, sagging) and joists
 for k, y in enumerate([0.9, 2.4, 3.9]):
@@ -96,17 +100,24 @@ for xs in (fx0, fx1):
 # oak mantel beam and things on it
 K.beam((bx0 - 0.15, BY - 0.1, 1.47), (bx1 + 0.15, BY - 0.1, 1.47), 0.3, 0.2, val=0.22, seed=9)
 MZ = 1.57
-# skull candle holder on the mantel
-skx = bx0 + 0.35
-with tag(PAPERC, 0.82):
-	L.sphere(0.1, (skx, BY - 0.12, MZ + 0.1), None, scale=(0.85, 1.0, 0.95), sub=3, name="skull")
-	L.sphere(0.06, (skx, BY - 0.2, MZ + 0.04), None, scale=(1.1, 0.9, 0.7), sub=2, name="jaw")
-with tag(IRON, 0.05):
-	for s_ in (-1, 1):
-		L.sphere(0.026, (skx + s_ * 0.036, BY - 0.205, MZ + 0.1), None, sub=2, name="eye")
-	L.sphere(0.012, (skx, BY - 0.215, MZ + 0.055), None, sub=1, name="nose")
-fl = K.candle((skx, BY - 0.12, MZ + 0.19), h=0.12, r=0.025)
-K.light("point", (fl[0], fl[1] - 0.3, fl[2] + 0.02), energy=2, radius=0.02, warm=True)
+def skull_candle(x, y, z, sc=1.0, yaw=0.0):
+	"""A skull with a candle stuck in its crown, wax run down over the brow."""
+	f = (math.sin(yaw), -math.cos(yaw), 0)
+	# bone prints as bare paper (FROST: no amber, no hatching), sockets as solid ink
+	with tag(K.FROST, 1.0, bright=True):
+		L.sphere(0.1 * sc, (x, y, z + 0.1 * sc), None, scale=(0.85, 1.0, 0.95), sub=3, name="skull")
+		L.sphere(0.06 * sc, (x + f[0] * 0.08 * sc, y + f[1] * 0.08 * sc, z + 0.04 * sc), None, scale=(1.1, 0.9, 0.7), sub=2, name="jaw")
+	with tag(IRON, 0.02):
+		for s_ in (-1, 1):
+			L.sphere(0.034 * sc, (x + f[0] * 0.082 * sc - f[1] * s_ * 0.037 * sc, y + f[1] * 0.085 * sc + f[0] * s_ * 0.037 * sc, z + 0.1 * sc), None, sub=2, name="eye")
+		L.sphere(0.013 * sc, (x + f[0] * 0.095 * sc, y + f[1] * 0.095 * sc, z + 0.055 * sc), None, sub=1, name="nose")
+	top = K.candle((x, y, z + 0.18 * sc), h=0.13 * sc, r=0.026 * sc)
+	with tag(PAPERC, 0.9):
+		L.tube([(x + f[0] * 0.03, y + f[1] * 0.03, z + 0.2 * sc), (x + f[0] * 0.07 * sc, y + f[1] * 0.07 * sc, z + 0.16 * sc), (x + f[0] * 0.08 * sc, y + f[1] * 0.08 * sc, z + 0.09 * sc)], 0.008 * sc, None, r_end=0.012 * sc, seg=5, name="wax")
+	return top
+
+
+K.candle((bx0 + 0.35, BY - 0.12, MZ), h=0.18, r=0.022, lit=False)
 # jars and a little dish on the mantel
 K.jar((bx0 + 0.75, BY - 0.12, MZ), 0.07, 0.18, P_VIO, fill=0.5)
 K.jar((bx0 + 0.95, BY - 0.1, MZ), 0.05, 0.14, None, lid="cloth")
@@ -130,8 +141,9 @@ with tag(FLAME, 1.0, flame=True, lines=True):
 		L.flame((fcx + dx, BY + dy, 0.1), None, None, s=s, seed=i)
 	for k in range(14):
 		L.sphere(0.025, (fcx + RR.uniform(-0.32, 0.32), BY + RR.uniform(0.05, 0.5), 0.02), None, sub=1, scale=(1, 1, 0.5))
-K.light("point", (fcx, BY + 0.3, 0.45), energy=80, radius=0.2, warm=True)
-K.light("point", (fcx, BY - 0.35, 0.6), energy=40, radius=0.4, warm=True)
+K.light("point", (fcx, BY + 0.3, 0.45), energy=90, radius=0.2, warm=True, reach=1.9)
+K.light("point", (fcx + 0.55, BY - 0.25, 0.3), energy=30, radius=0.3, warm=True, reach=1.25)
+K.light("point", (fcx - 0.55, BY - 0.25, 0.3), energy=22, radius=0.3, warm=True, reach=1.1)
 # iron pot crane: pivot post, arm, brace, hook and chain
 with tag(IRON, 0.08):
 	L.tube([(fx0 + 0.08, BY + 0.15, 0.0), (fx0 + 0.08, BY + 0.15, 1.3)], 0.025, None, seg=6, name="crane")
@@ -186,20 +198,27 @@ for row in range(6):
 			L.cyl(0.066, 0.01, (x, Y1 - 0.705, zz), None, seg=12, rot=(math.pi / 2, 0, 0), name="endgrain")
 
 # ------------------------------------------------------------------ window (and a crow on the sill)
-K.window(wx, Y1 + 0.12, WIN[2], WIN[3], WIN[1] - WIN[0], axis="y", depth=T, panes=(3, 4), seed=3)
-K.winter_glass(wx, Y1 + 0.1, WIN[2], WIN[3], WIN[1] - WIN[0], axis="y", panes=(3, 4), out=0.32, seed=4)
+K.window(wx, Y1 + 0.12, WIN[2], WIN[3], WIN[1] - WIN[0], axis="y", depth=T, panes=(2, 2), seed=3, frame=0.05, muntin=0.012)
+K.winter_glass(wx, Y1 + 0.1, WIN[2], WIN[3], WIN[1] - WIN[0], axis="y", panes=(2, 2), out=0.32, seed=4, frost=0.2)
+K.window(wx2, Y1 + 0.12, WIN2[2], WIN2[3], WIN2[1] - WIN2[0], axis="y", depth=T, panes=(2, 2), seed=5, frame=0.05, muntin=0.012)
+K.winter_glass(wx2, Y1 + 0.1, WIN2[2], WIN2[3], WIN2[1] - WIN2[0], axis="y", panes=(2, 2), out=0.32, seed=6, frost=0.2)
+with tag(WOOD, 0.4):
+	L.box((WIN2[1] - WIN2[0] + 0.2, 0.42, 0.06), (wx2, Y1 + 0.02, WIN2[2] - 0.03), None, name="innersill2")
 with tag(WOOD, 0.4):
 	L.box((WIN[1] - WIN[0] + 0.2, 0.42, 0.06), (wx, Y1 + 0.02, WIN[2] - 0.03), None, name="innersill")
-with tag(IRON, 0.04, grain=(0, 1, 0)):
-	crx, cry, crz = WIN[1] - 0.18, Y1 - 0.02, WIN[2] + 0.01
-	L.sphere(0.08, (crx, cry, crz + 0.14), None, scale=(0.75, 1.3, 0.8), sub=2, name="crow")
-	o = L.sphere(0.055, (crx - 0.01, cry - 0.11, crz + 0.24), None, sub=2, name="crowhead")
-	L.cyl(0.018, 0.07, (crx - 0.012, cry - 0.15, crz + 0.24), None, seg=8, r2=0.0, rot=(math.radians(100), 0, 0), name="beak")
-	L.tube([(crx, cry + 0.08, crz + 0.12), (crx + 0.01, cry + 0.22, crz + 0.04)], 0.04, None, r_end=0.012, seg=6, name="tail")
+# a raven on the sill, black against the snow
+CS = 1.8
+with tag(IRON, 0.02, grain=(0, 1, 0)):
+	crx, cry, crz = WIN[1] - 0.28, Y1 + 0.02, WIN[2] + 0.01
+	L.sphere(0.08 * CS, (crx, cry, crz + 0.13 * CS), None, scale=(0.75, 1.3, 0.85), sub=3, name="crow")
+	L.sphere(0.052 * CS, (crx - 0.03 * CS, cry - 0.1 * CS, crz + 0.24 * CS), None, sub=3, name="crowhead")
+	b_ = L.cyl(0.02 * CS, 0.08 * CS, (crx - 0.06 * CS, cry - 0.13 * CS, crz + 0.235 * CS), None, seg=8, r2=0.0, name="beak")
+	b_.rotation_euler = (math.radians(95), 0, math.radians(-30))
+	L.tube([(crx, cry + 0.08 * CS, crz + 0.11 * CS), (crx + 0.01, cry + 0.24 * CS, crz + 0.02 * CS)], 0.042 * CS, None, r_end=0.012 * CS, seg=6, name="tail")
 	for s_ in (-1, 1):
-		L.tube([(crx + s_ * 0.02, cry, crz + 0.08), (crx + s_ * 0.02, cry - 0.01, crz)], 0.005, None, seg=4)
+		L.tube([(crx + s_ * 0.025 * CS, cry, crz + 0.07 * CS), (crx + s_ * 0.025 * CS, cry - 0.01, crz)], 0.006 * CS, None, seg=4)
 with tag(PAPERC, 1.0, bright=True, lines=False):
-	L.sphere(0.008, (crx - 0.035, cry - 0.14, crz + 0.255), None, sub=1, name="crow_eye")
+	L.sphere(0.009 * CS, (crx - 0.07 * CS, cry - 0.115 * CS, crz + 0.255 * CS), None, sub=1, name="crow_eye")
 
 # ------------------------------------------------------------------ furnace and copper still (back wall, right)
 FX0, FX1 = 1.42, 2.12
@@ -224,7 +243,7 @@ with tag(FLAME, 1.0, flame=True):
 	for k in range(9):
 		L.sphere(0.03, ((FX0 + FX1) / 2 + RR.uniform(-0.12, 0.12), fyc - 0.05 + RR.uniform(-0.1, 0.1), 0.15), None, sub=1, scale=(1, 1, 0.6))
 	L.flame(((FX0 + FX1) / 2, fyc - 0.05, 0.15), None, None, s=0.35, seed=4)
-K.light("point", ((FX0 + FX1) / 2, fyc - 0.5, 0.3), energy=16, radius=0.1, warm=True)
+K.light("point", ((FX0 + FX1) / 2, fyc - 0.5, 0.3), energy=16, radius=0.1, warm=True, reach=1.4)
 with tag(STONE, 0.45):
 	L.box((FX1 - FX0 + 0.06, 0.68, 0.06), ((FX0 + FX1) / 2, fyc, 0.77), None, round_=0.01, name="furnacetop")
 scx = (FX0 + FX1) / 2
@@ -275,7 +294,7 @@ with tag(LIVING, 0.6, colour="e2cf9a", contents=True):
 	L.tube([(spx - 0.01, spy, spz + 0.18), (spx - 0.07, spy - 0.03, spz + 0.13)], 0.012, None, r_end=0.004, seg=5)
 
 # ------------------------------------------------------------------ the worktable
-TX0, TX1, TY0, TY1, TZ = 0.45, 1.4, 1.75, 3.55, 0.88
+TX0, TX1, TY0, TY1, TZ = -2.45, -1.5, 0.5, 2.3, 0.88
 with tag(WOOD, 0.42, grain=(0, 1, 0)):
 	for k in range(4):
 		w = (TX1 - TX0) / 4
@@ -377,13 +396,12 @@ with tag(LIVING, 0.5, colour=SAGE):
 cdl = K.candle((TX1 - 0.15, TY0 + 1.35, TZ), h=0.18, r=0.03)
 with tag(BRASS, 0.55):
 	L.lathe([(0, 0), (0.07, 0), (0.08, 0.02), (0.035, 0.025), (0.035, 0.04), (0, 0.04)], (TX1 - 0.15, TY0 + 1.35, TZ - 0.04), None, seg=16)
-K.light("point", (cdl[0], cdl[1], cdl[2] + 0.06), energy=7, radius=0.02, warm=True)
 # a stool by the table and a basket of roots on the floor
 with tag(WOOD, 0.38):
 	L.cyl(0.18, 0.05, (TX0 - 0.3, TY0 + 0.6, 0.55), None, seg=20, name="stool")
 	for a in (0.4, 2.5, 4.6):
 		L.tube([(TX0 - 0.3 + 0.1 * math.cos(a), TY0 + 0.6 + 0.1 * math.sin(a), 0.55), (TX0 - 0.3 + 0.17 * math.cos(a), TY0 + 0.6 + 0.17 * math.sin(a), 0.0)], 0.022, None, seg=5)
-bkx, bky = -0.35, 3.75
+bkx, bky = 0.15, 3.4
 with tag(CLOTH, 0.5, grain=(0, 0, 1)):
 	L.lathe([(0, 0), (0.2, 0), (0.25, 0.2), (0.23, 0.22), (0, 0.2)], (bkx, bky, 0), None, seg=24, name="basket")
 	L.tube([(bkx - 0.24, bky, 0.21), (bkx, bky, 0.45), (bkx + 0.24, bky, 0.21)], 0.015, None, seg=5, name="handle")
@@ -398,8 +416,8 @@ with tag(LIVING, 0.5, colour=LEAF):
 		L.leaf(0.14, 0.05, (bkx + 0.05 * math.cos(a), bky + 0.05 * math.sin(a), 0.23), (0, -0.6, a), None)
 
 # ------------------------------------------------------------------ the lectern with the great book
-LX, LY = -0.75, 2.0
-LYAW = math.radians(61)
+LX, LY = 2.25, 3.2
+LYAW = math.radians(30)
 with tag(WOOD, 0.3, grain=(0, 0, 1)):
 	L.box((0.12, 0.12, 1.05), (LX, LY, 0.52), None, rot=(0, 0, LYAW), name="lectpost")
 	L.box((0.5, 0.4, 0.06), (LX, LY, 0.03), None, rot=(0, 0, LYAW), round_=0.01, name="lectfoot")
@@ -431,57 +449,36 @@ with tag(CLOTH, 0.3):
 	L.tube([onlect(0.0, 0.2, 0.08), onlect(0.02, -0.25, 0.06), onlect(0.04, -0.33, -0.05)], 0.006, None, seg=4, name="ribbon")
 # a candle stub on the lectern's corner
 lc = K.candle(onlect(0.36, 0.18, 0.0), h=0.1, r=0.03)
-K.light("point", (lc[0] + 0.05, lc[1] - 0.1, lc[2] + 0.1), energy=8, radius=0.02, warm=True)
+K.light("point", (lc[0] - 0.1, lc[1] - 0.15, lc[2] + 0.1), energy=4, radius=0.02, warm=True, reach=0.85)
 
 # ------------------------------------------------------------------ herbs drying from the beams
-bunches = [(-2.4, 2.4, SAGE, TANSY), (-1.9, 2.45, LEAF, None), (-1.35, 2.42, OLIVE, LAV), (-0.8, 2.38, RUE, None), (-0.25, 2.4, SAGE, ROSE),
-	(0.35, 2.36, LEAF, TANSY), (0.95, 2.35, OLIVE, None), (1.55, 2.33, SAGE, LAV), (2.2, 2.31, RUE, HIP),
-	(-2.2, 3.9, OLIVE, None), (-1.5, 3.95, SAGE, LAV), (-0.2, 3.9, LEAF, TANSY), (0.6, 3.88, RUE, None), (1.3, 3.86, SAGE, ROSE)]
+bunches = [(-2.4, 2.4, SAGE, TANSY), (-1.9, 2.45, LEAF, None), (-1.35, 2.42, OLIVE, LAV), (-0.8, 2.38, RUE, None), (-0.3, 2.4, SAGE, ROSE),
+	(2.75, 2.31, RUE, HIP), (-2.3, 3.9, LEAF, TANSY), (-1.6, 3.95, OLIVE, LAV)]
 for k, (x, y, c, f) in enumerate(bunches):
 	K.herb_bunch((x, y, 2.47), RR.uniform(0.3, 0.45), c, seed=200 + k, flower=f, n=RR.randrange(7, 11))
 # a string of dried rosehips and a garlic plait on the beam near the window
 with tag(LIVING, 0.5, colour=HIP):
 	for k in range(12):
-		L.sphere(0.018, (2.3 + 0.02 * math.sin(k), 3.9, 2.42 - k * 0.05), None, sub=2, scale=(1, 1, 1.2))
+		L.sphere(0.018, (2.88 + 0.02 * math.sin(k), 3.2, 2.42 - k * 0.05), None, sub=2, scale=(1, 1, 1.2))
 with tag(LIVING, 0.8, colour="e3dcc0"):
 	for k in range(7):
 		L.sphere(0.04, (X0 + 0.25 + 0.02 * math.sin(k * 2), 4.6, 2.3 - k * 0.07), None, sub=2, scale=(1, 1, 0.85))
 
 # ------------------------------------------------------------------ outside: snow, pines, the far forest
-GZ = lambda x, y: K.ground_z(x, y, base=0.3) - 0.13 * max(0.0, y - 8)
-K.terrain(-60, 60, Y1 + T + 0.05, 150, 60, 60, zf=GZ)
-for (x, y, h, s) in [(2.0, 9, 12, 1), (-4.8, 10.5, 11, 2), (4.6, 14, 13, 3), (-9.0, 16, 13, 4), (1.2, 22, 9, 5), (-12, 24, 12, 6)]:
-	K.pine(x, y, h, z0=GZ(x, y) - 0.2, seed=s)
-for i in range(60):
-	x = RR.uniform(-90, 90)
-	y = RR.uniform(85, 130)
-	K.pine(x, y, RR.uniform(7, 12), z0=GZ(x, y) - 0.2, seed=300 + i, tiers=6, far=True)
+# window 1 looks out over x -4..5 at 40 m, window 2 over x 8..16
+GZ = K.night_view(Y1 + T + 0.05, x_range=(-14, 26), band=(52, 75), n=60, hmin=3.5, hmax=6.5,
+	framing=[(-6.5, 30, 9), (6.0, 34, 9)], seed=11)
 
 # ------------------------------------------------------------------ light and camera
-# a shelf over the furnace: bottles, a book, a candle that warms this corner
-with tag(WOOD, 0.35):
-	L.box((1.0, 0.26, 0.04), (1.85, Y1 - 0.13, 1.85), None, name="wallshelf")
-	for x in (1.45, 2.25):
-		L.box((0.04, 0.2, 0.16), (x, Y1 - 0.11, 1.76), None, name="bracket")
-K.flask((1.5, Y1 - 0.13, 1.87), 0.9, P_ROSE, "tall")
-K.flask((1.64, Y1 - 0.12, 1.87), 1.0, P_GOLD, "round")
-K.jar((2.18, Y1 - 0.13, 1.87), 0.06, 0.17, OLIVE, lid="cloth")
-with tag(WOOD, 0.18):
-	o = L.box((0.06, 0.18, 0.24), (2.3, Y1 - 0.13, 1.99), None, rot=(0, 0.25, 0), name="book")
-sc_ = K.candle((1.92, Y1 - 0.14, 1.87), h=0.14, r=0.025)
-K.light("point", (sc_[0], sc_[1] - 0.25, sc_[2]), energy=6, radius=0.02, warm=True)
-# tongs, ladle and a sieve on pegs
-with tag(IRON, 0.12):
-	L.tube([(2.5, Y1 - 0.04, 1.6), (2.47, Y1 - 0.05, 1.0)], 0.01, None, seg=5)
-	L.tube([(2.52, Y1 - 0.04, 1.6), (2.58, Y1 - 0.05, 1.02)], 0.01, None, seg=5)
-	L.tube([(2.75, Y1 - 0.04, 1.62), (2.75, Y1 - 0.05, 1.12)], 0.012, None, seg=5)
-	L.lathe([(0, 0), (0.07, 0.01), (0.08, 0.05), (0, 0.04)], (2.75, Y1 - 0.09, 1.04), None, seg=16)
-with tag(WOOD, 0.5):
-	L.lathe([(0.15, 0), (0.16, 0.06), (0.15, 0.06), (0.14, 0.0)], (2.42, Y1 - 0.08, 1.15), None, seg=24, rot=(math.pi / 2, 0, 0))
-K.light("sun", (-0.18, -0.85, -0.42), strength=5.0, angle=0.8, warm=False)
-cam = L.camera((2.25, 0.35, 1.6), (-0.3, 4.2, 1.2), lens=24)
+# the skull candle at the near corner of the table, and the moonlit crow
+skc = skull_candle(TX1 - 0.2, TY1 - 0.3, TZ, sc=1.45, yaw=math.radians(34))
+K.light("point", (skc[0] + 0.12, skc[1] - 0.1, skc[2] + 0.04), energy=5, radius=0.02, warm=True, reach=1.0)
+K.light("sun", (-0.25, -0.62, -0.74), strength=7.0, angle=0.8, warm=False)
+# moonlight thrown back up off the floor pools: a faint cool glow on the ceiling near the windows
+K.light("spot", (0.4, 1.6, 1.6), (0.4, 1.5, 3.0), energy=35, angle=70, blend=1.0, radius=0.5, warm=False)
+cam = L.camera((0.35, -0.85, 1.62), (-0.2, 4.6, 1.22), lens=24)
 if MODE == "wb":
 	L.engine_workbench()
 	L.render(os.path.join(OUTDIR, "wb.png"), WIDTH)
 else:
-	K.render_passes(OUTDIR, WIDTH, moon=[0.655, 0.345, 0.032], ambient=0.025, meta={"tone": [0.05, 0.5], "warm": [0.15, 0.52], "gamma": 1.0}, samples=8 if MODE == "preview" else 32)
+	K.render_passes(OUTDIR, WIDTH, moon=None, ambient=0.015, meta={"warm": [0.38, 0.6], "sky_span": 0.14, "sky_cov": [0.6, 0.12], "tone_abs": [0.06, 0.19], "carve_top": 0.32, "vignette": 1.0, "focus": [0.45, 0.5]}, samples=8 if MODE == "preview" else 32)

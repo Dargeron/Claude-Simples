@@ -221,6 +221,11 @@ def lantern(loc, s=1.0, lit=True, hang=None):
 		L.tube([(x, y, z + 0.36 * s)] + [(x + 0.05 * s * math.cos(t), y, z + 0.4 * s + 0.05 * s * math.sin(t)) for t in [math.pi * k / 8 for k in range(9)]], 0.006 * s, None, seg=4, name="lanring")
 		if hang:
 			L.tube([(x, y, z + 0.45 * s), (x, y, hang)], 0.005, None, seg=4, name="lanchain")
+	if lit:
+		# horn panes glowing with the candle: they print as a block of amber with a paper heart
+		with tag(FLAME, 1.0, flame=True):
+			L.cyl(0.085 * s, 0.24 * s, (x, y, z + 0.01 * s), None, seg=4, name="lanpane").rotation_euler.z = math.pi / 4
+		return (x, y, z + 0.16 * s)
 	with tag(GLASS, 0.9, glass=True):
 		L.cyl(0.085 * s, 0.24 * s, (x, y, z + 0.01 * s), None, seg=4, name="lanpane").rotation_euler.z = math.pi / 4
 	return candle((x, y, z + 0.005), h=0.12 * s, r=0.025 * s, lit=lit)
@@ -315,6 +320,23 @@ def forest(cx, cy, dirx, diry, depth0, depth1, width, n, seed, hmin=7, hmax=15, 
 		pine(p.x, p.y, rr.uniform(hmin, hmax) * (1.25 if far else 1.0), seed=seed * 100 + i, width=rr.uniform(0.2, 0.28), far=far, tiers=8 if not far else 6)
 
 
+def night_view(y0, x_range=(-60, 60), band=(48, 75), n=60, hmin=5, hmax=8, framing=(), seed=1, drop=0.04, base=0.3, y1=160):
+	"""The view out of a back wall at y0 (looking +y), cut as in the snow-hut
+	print: a calm snowfield falling gently away, a band of small pines on the
+	horizon, and a few big framing pines nearer. Returns the ground function."""
+	rr = random.Random(seed)
+	def gz(x, y):
+		return ground_z(x, y, base=base) * 0.6 - drop * max(0.0, y - y0 - 3)
+	terrain(x_range[0] - 40, x_range[1] + 40, y0, y1, 60, 60, zf=gz)
+	for (x, y, h) in framing:
+		pine(x, y, h, z0=gz(x, y) - 0.2, seed=rr.randrange(1000), width=0.26)
+	for i in range(n):
+		x = rr.uniform(*x_range)
+		y = rr.uniform(*band)
+		pine(x, y, rr.uniform(hmin, hmax), z0=gz(x, y) - 0.2, seed=rr.randrange(1000), tiers=6, width=rr.uniform(0.22, 0.3), far=y > band[0] + 8)
+	return gz
+
+
 # ------------------------------------------------------------------ room shell
 def wall_box(size, loc, cls=PLASTER, val=0.86, grain=None, openings=()):
 	"""A wall slab with box openings cut through: openings are (size, loc)."""
@@ -350,7 +372,7 @@ def boards(x0, x1, y0, y1, z, along="y", width=0.22, val=0.55, seed=3):
 		x = x0
 		while x < x1 - 0.01:
 			w = min(width * rr.uniform(0.75, 1.25), x1 - x)
-			with tag(FLOOR, val * rr.uniform(0.85, 1.1), grain=(0, 1, 0)):
+			with tag(FLOOR, val * rr.uniform(0.95, 1.05), grain=(0, 1, 0)):
 				o = L.box((w - 0.012, y1 - y0, 0.06), (x + w / 2, (y0 + y1) / 2, z - 0.03 + rr.uniform(-0.006, 0.006)), None, name="board")
 				o.rotation_euler = (rr.uniform(-0.003, 0.003), rr.uniform(-0.004, 0.004), 0)
 			objs.append(o)
@@ -388,7 +410,7 @@ def flagstones(x0, x1, y0, y1, z, val=0.62, seed=5, size=0.45):
 		L.box((x1 - x0, y1 - y0, 0.04), ((x0 + x1) / 2, (y0 + y1) / 2, z - 0.06), None, name="grout")
 
 
-def window(cx, cy, z0, z1, w, axis="y", depth=0.4, panes=(3, 4), val=0.3, sill=True, seed=0):
+def window(cx, cy, z0, z1, w, axis="y", depth=0.4, panes=(3, 4), val=0.3, sill=True, seed=0, glints=False, frame=0.06, muntin=0.01):
 	"""Window frame and muntins in a wall opening. axis: the wall normal
 	direction ('y' for a wall facing along y, 'x' for one along x)."""
 	objs = []
@@ -396,21 +418,21 @@ def window(cx, cy, z0, z1, w, axis="y", depth=0.4, panes=(3, 4), val=0.3, sill=T
 	def P(u, v, dd=0.0):
 		return (cx + u, cy + dd, v) if axis == "y" else (cx + dd, cy + u, v)
 	with tag(WOOD, val):
-		t = 0.06
+		t = frame
 		for u in (-w / 2, w / 2):
 			L.tube([P(u, z0), P(u, z1)], t, None, seg=6, name="frame")
 		for v in (z0, z1):
 			L.tube([P(-w / 2, v), P(w / 2, v)], t, None, seg=6, name="frame")
 		for i in range(1, nx):
 			u = -w / 2 + w * i / nx
-			L.tube([P(u, z0), P(u, z1)], 0.013, None, seg=4, name="muntin")
+			L.tube([P(u, z0), P(u, z1)], muntin, None, seg=4, name="muntin")
 		for j in range(1, nz):
 			v = z0 + (z1 - z0) * j / nz
-			L.tube([P(-w / 2, v), P(w / 2, v)], 0.013, None, seg=4, name="muntin")
+			L.tube([P(-w / 2, v), P(w / 2, v)], muntin, None, seg=4, name="muntin")
 	# a couple of glints on the glass
 	with tag(FROST, 1.0, bright=True, lines=False):
 		rr = random.Random(seed)
-		for k in range(3):
+		for k in range(3 if glints else 0):
 			i, j = rr.randrange(nx), rr.randrange(nz)
 			u0 = -w / 2 + w * (i + 0.25) / nx
 			v0 = z0 + (z1 - z0) * (j + 0.2) / nz
@@ -619,10 +641,15 @@ def mat_colour(hexs, glow=False):
 	return _colour_cache[k]
 
 
-def light(kind, *a, warm=False, **kw):
-	"""Make a light with lib and remember whether it is warm."""
+def light(kind, *a, warm=False, reach=None, **kw):
+	"""Make a light with lib and remember whether it is warm. reach: a
+	cut-off distance in metres, so a candle makes a small pool and the fire
+	a bigger one, rather than all of them washing the whole room."""
 	f = dict(point=L.point, spot=L.spot, area=L.area, sun=L.sun)[kind]
 	o = f(*a, **kw)
+	if reach:
+		o.data.use_custom_distance = True
+		o.data.cutoff_distance = reach
 	o["warm"] = warm
 	o["e"] = o.data.energy
 	o.data.color = (1, 1, 1)
@@ -694,7 +721,7 @@ def render_passes(outdir, width, moon=None, ambient=0.05, samples=24, passes=Non
 	finish_tags()
 	# the outside receives the moon but casts no shadow into the house
 	for o in bpy.data.objects:
-		if o.type == "MESH" and o.get("cls") in (SNOW, PINE):
+		if o.type == "MESH" and (o.get("cls") in (SNOW, PINE) or o.get("flame")):
 			o.visible_shadow = False
 	s = bpy.context.scene
 	s.render.resolution_x = width
@@ -730,7 +757,7 @@ def render_passes(outdir, width, moon=None, ambient=0.05, samples=24, passes=Non
 	shade, hold = mat_shade(), mat_holdout()
 	m_across, m_along, m_cls = mat_coord("across"), mat_coord("along"), mat_cls()
 	fl1, fl0, white = mat_flat(1.0, "flat1"), mat_flat(0.0, "flat0"), mat_flat(1.0, "white")
-	glassm = mat_flat(0.66, "glassflat")
+	glassm = mat_flat(0.3, "glassflat")
 	warmd = L.emit((1, 1, 1), 1.0, name="dummy")
 	m_wd, nt_wd, out_wd = _nodes("warmdiff")
 	d_ = nt_wd.nodes.new("ShaderNodeBsdfDiffuse")

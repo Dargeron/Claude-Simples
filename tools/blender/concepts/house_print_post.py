@@ -37,7 +37,7 @@ AMBER = np.array([236, 150, 52], np.float32)
 
 DEFAULT, WOOD, PLASTER, STONE, IRON, FLOOR, SNOW, PINE, GLASS, FLAME, CLOTH, FROST, LIVING, BRASS, PAPERC, SKY = range(16)
 #                  def  wood plas ston iron flor snow pine glas flam clot fros live bras papr sky
-PERIOD = np.array([7, 7, 9, 6, 4.5, 8, 8, 6, 7, 7, 5, 5, 4.5, 5, 7, 8], np.float32)          # px at 1600
+PERIOD = np.array([9, 9, 12, 7, 6, 10, 10, 8, 9, 9, 7, 7, 6, 7, 9, 12], np.float32)          # px at 1600
 WOBBLE = np.array([2, 5, 2.5, 1.2, 0.6, 3, 4, 2, 1, 1, 1, 0.5, 0.5, 0.6, 0.6, 2.5], np.float32)
 DASH = np.array([16, 55, 13, 8, 35, 40, 22, 11, 15, 15, 6, 10, 9, 20, 30, 20], np.float32)
 BIAS = np.array([-0.1, -0.05, -0.11, -0.06, 0.0, -0.06, -0.1, 0.0, -0.1, -0.3, -0.05, -0.3, -0.12, -0.08, -0.25, 0.0], np.float32)
@@ -105,16 +105,52 @@ def field_noise(sigma, scale=1.0, shape=None):
 # ------------------------------------------------------------------ decode passes
 sky = shade[..., 3] < 0.5
 T = np.clip(lum(unpremul(shade)), 0, 1)
-T = ndi.gaussian_filter(T, 1.6 * S)          # EEVEE soft-shadow noise would turn into salt
-lo, hi = meta.get("tone", [0.1, 0.58])
-D = np.clip((hi - T) / (hi - lo), 0, 1) ** meta.get("gamma", 0.85)
-D[sky] = 0
+# flatten small tone wobbles (soft-shadow noise, bounce) into calm areas
+T = ndi.median_filter(T, size=int(7 * S))
+T = ndi.gaussian_filter(T, 1.6 * S)
 cls = np.clip((clsp * 16).astype(np.int32), 0, 15)
 cls[sky] = SKY
 Wv = np.clip(lum(unpremul(warm)), 0, 1) * (warm[..., 3] > 0.5)
 alive = colour[..., 3]
 C = np.clip(unpremul(colour), 0, 1)
 edge_dark = np.clip(lines[..., 3] * (1 - lum(unpremul(lines))), 0, 1)
+flame = cls == FLAME
+outside = np.isin(cls, [SNOW, PINE]) | sky
+
+# ------------------------------------------------------------------ three value families
+# Like the snow-hut print: bare paper (lit planes), carved lines (true mid
+# tones) and solid ink (shadow, silhouettes). The two thresholds sit at
+# percentiles of the room's darkness, so each family takes its share
+# ("thirds" in meta.json); a vignette sinks the corners into the dark.
+D0 = 1.0 - T
+room = ~outside & ~flame & (alive < 0.5) & ~np.isin(cls, [FROST])
+if "tone_abs" in meta:
+	# fixed: paper above hi, solid below lo (shade-pass luminance, sRGB)
+	t_lo, t_hi = meta["tone_abs"]
+	a_t, b_t = 1.0 - t_hi, 1.0 - t_lo
+else:
+	p_l, p_d = meta.get("thirds", [0.36, 0.68])
+	a_t = float(np.percentile(D0[room], p_l * 100)) if room.any() else 0.4
+	b_t = float(np.percentile(D0[room], p_d * 100)) if room.any() else 0.7
+	b_t = max(b_t, a_t + 0.06)
+Dn = (D0 - a_t) / (b_t - a_t)              # < 0 light, 0..1 mid, > 1 dark
+fu, fv = meta.get("focus", [0.5, 0.45])
+rx = np.abs(xx / W - fu) / 0.62
+ry = np.abs(yy / H - fv) / 0.55
+rr_v = (rx ** 3 + ry ** 3) ** (1 / 3) + 0.08 * field_noise(60)
+vig = np.clip((rr_v - 0.55) / 0.6, 0, 1) ** 2 * meta.get("vignette", 1.2)
+Dn = Dn + vig
+# outside: snow is paper, its shadows carved; pines are solid silhouettes
+Dn = np.where(cls == SNOW, (D0 - 0.55) / 0.35 + vig * 0.3, Dn)
+Dn = np.where(cls == PINE, 2.0, Dn)
+# black iron stays black, a silhouette against the fire
+Dn = np.where(cls == IRON, np.maximum(Dn, 1.25), Dn)
+# the living keep light ink so their tint shows; glints and frost stay paper
+Dn = np.where(alive > 0.5, np.minimum(Dn * 0.6, 0.75), Dn)
+Dn = np.where(np.isin(cls, [FROST]), -1.0, Dn)
+Dn[sky] = -1.0
+if DEBUG:
+	print("thresholds %.3f %.3f  light %.2f mid %.2f dark %.2f" % (a_t, b_t, (Dn[~sky] < 0).mean(), ((Dn[~sky] >= 0) & (Dn[~sky] <= 1)).mean(), (Dn[~sky] > 1).mean()))
 
 # ------------------------------------------------------------------ gouge pattern
 # Lines are cut in world space (they follow each surface: grain along beams,
@@ -158,58 +194,51 @@ n_coarse = np.floor(n_line / 2.0)
 along_px = np.where(deg, xx * 0.6 + yy * 0.8, along / np.maximum(mpp, 1e-6))
 dash = ndi.map_coordinates(TEX, [np.mod(n_coarse * 37.3 + kL * 101.7, 1024), np.mod(along_px * 6.0 / (DASH[cls] * S), 1024)], order=1, mode="wrap")
 fade = np.where(odd & ~deg, 1.0 - fL, 1.0)
-
-# per-surface tone: the living are hatched lightly (the tint carries them), pines are solid
-Deff = D.copy()
-# no surface indoors is left quite bare: lit wood, plaster, cloth keep a few
-# fine broken lines that follow their form
-floor_ok = np.isin(cls, [DEFAULT, WOOD, PLASTER, STONE, FLOOR, CLOTH, IRON, BRASS])
-Deff = np.where(floor_ok, np.maximum(Deff, 0.2 + 0.06 * np.tanh(field_noise(30))), Deff)
-Deff[alive > 0.5] *= 0.45
-Deff[cls == PINE] = np.maximum(Deff[cls == PINE], 0.93)
-Deff[cls == IRON] = np.maximum(Deff[cls == IRON], D[cls == IRON] * 1.1)
-cov = Deff * 1.12 + BIAS[cls] + 0.3 * (dash - 0.5) + 0.12 * np.clip((Deff - 0.85) / 0.15, 0, 1)
-# odd lines thin away as the LOD coarsens; in solid ink they stay
-cov = np.where(Deff > 0.85, cov, cov * fade)
-# a gouge has a width: thin lines don't get thinner, they break into dashes
 spacing_px = np.where(deg, P_px, lam / np.maximum(mpp, 1e-7))
-wmin = np.clip(2.6 * S / spacing_px, 0.05, 0.6)
-# lines end cleanly where the tone runs out (ends staggered by the dash noise),
-# with a little stray chatter left by the gouge in the lights
-cov_d = cov + 0.6 * wmin * (dash - 0.5)
-ink = (s < np.maximum(cov_d, wmin)) & (cov_d > 0.55 * wmin)
-chatter_ok = np.isin(cls, [DEFAULT, WOOD, PLASTER, STONE, FLOOR, SNOW, CLOTH])
-ink |= (s < wmin) & (dash > 0.91) & chatter_ok & (Deff < 0.6)
+wmin = np.clip(2.4 * S / spacing_px, 0.05, 0.5)
+
+Dj = Dn + 0.14 * (dash - 0.5)                          # stagger the family borders along each line
+mid = (Dj >= 0) & (Dj <= 1)
+dark = Dj > 1
+cov = (0.2 + 0.55 * np.clip(Dj, 0, 1)) * fade
+ink = mid & (s < np.maximum(cov, wmin)) & (cov + 0.5 * wmin * (dash - 0.5) > 0.5 * wmin)
+ink |= dark
+# a little gouge chatter left in the lights near their edge
+ink |= (Dj < 0) & (Dj > -0.5) & (s < wmin) & (dash > 0.95) & ~np.isin(cls, [FROST, PAPERC, SKY])
+# solid ink is not dead: sparse white lines cut along the grain, and flecks
+# more of them toward the top of the frame, so a dark ceiling carries a carved texture
+c_frac = 0.26 + meta.get("carve_top", 0.15) * np.clip(1.0 - yy / (0.45 * H), 0, 1) ** 1.5
+carve = dark & (Dj > 1.12) & (s < 0.1 + 0.06 * (dash - 0.5)) & (dash > 1.0 - c_frac) & (cls != PINE) & (cls != IRON)
+ink &= ~carve
 ink[sky] = False
+ink &= ~flame
 
-# key lines: indigo on light ground, carved white through solid ink
+# key lines: indigo on the light, carved white through the dark
 edge = edge_dark > 0.32
-dark_ground = ndi.gaussian_filter(Deff, 4.0) > 0.78
-ink[edge & ~dark_ground] = True
-ink[edge & dark_ground] = False
+dark_ground = ndi.gaussian_filter((Dn > 1).astype(np.float32), 3.0) > 0.6
+ink[edge & ~dark_ground & ~flame] = True
+ink[edge & dark_ground & (cls != PINE) & (cls != IRON)] = False
 
-# ------------------------------------------------------------------ amber
-w0, w1 = meta.get("warm", [0.4, 0.95])
+# ------------------------------------------------------------------ amber: only where warm light really falls
+w0, w1 = meta.get("warm", [0.3, 0.55])
 acov = np.clip((Wv - w0) / (w1 - w0), 0, 1)
 phase_a = phase + 0.5
 s_a = np.abs(phase_a - np.round(phase_a)) * 2.0
 dash_a = ndi.map_coordinates(TEX, [np.mod(np.round(phase_a) * 53.1 + 300, 1024), np.mod(along_px * 6.0 / (30.0 * S), 1024)], order=1, mode="wrap")
-amber = s_a < acov * 1.25 - 0.08 + 0.4 * (dash_a - 0.5)
-# a few gouge cuts left in the middle of a warm pool, as in the snow-hut print
-amber &= ~((acov > 0.9) & (s_a < 0.22) & (dash_a > 0.86))
-flame = cls == FLAME
+amber = (acov >= 0.98) | (s_a < acov * 1.1 - 0.05 + 0.35 * (dash_a - 0.5))
+amber &= acov > 0.02
+amber &= ~((acov > 0.9) & (s_a < 0.2) & (dash_a > 0.88))
 amber |= flame
-amber &= ~sky & (cls != SNOW) & (cls != PINE) & (cls != FROST) & (alive < 0.5)
+amber &= ~sky & ~np.isin(cls, [SNOW, PINE, FROST, IRON]) & (alive < 0.5)
 # flame cores print as bare paper
-core = ndi.distance_transform_edt(flame) > 3.5 * S
+fd = ndi.distance_transform_edt(flame)
+core = (fd > 3.0 * S) & (fd > 0.55 * ndi.maximum_filter(fd, size=int(30 * S)))
 amber &= ~core
-ink &= ~(flame & ~edge)
 
-# ------------------------------------------------------------------ the sky through the windows
+# ------------------------------------------------------------------ the sky through the windows, cut as in the snow-hut print
 if sky.any():
 	u, v, r = meta.get("moon") or (None, None, 0.04)
 	if u is None:
-		# auto: in the biggest patch of sky, centred, a third of the way down
 		lab, n = ndi.label(ndi.binary_closing(sky, iterations=int(10 * S)))
 		sizes = ndi.sum(sky, lab, range(1, n + 1))
 		big = (lab == (1 + int(np.argmax(sizes)))) & sky
@@ -222,54 +251,57 @@ if sky.any():
 	dx, dy = xx - MX, yy - MY
 	dist = np.sqrt(dx * dx + dy * dy)
 	ang = np.arctan2(dy, dx)
-	sk = np.ones((H, W), bool)       # indigo by default
-	# lowest sky pixel per column, for gradation toward the horizon
+	# the horizon: lowest sky pixel per column
 	col_has = sky.any(axis=0)
 	hz = np.where(col_has, H - np.argmax(sky[::-1], axis=0), 0).astype(np.float32)
 	hz = ndi.uniform_filter1d(ndi.maximum_filter1d(hz, 31), 61)[None, :]
-	t = np.clip(1.0 - (hz - yy) / (0.1 * H), 0, 1) ** 1.6
-	wb = field_noise(24, 5.0)
-	stripe = 0.5 + 0.5 * np.sin(2 * np.pi * (yy + wb) / (8.0 * S))
-	sk[stripe < t * 0.75 + 0.12] = False
-	# round the moon: a ring of solid night, then carved rings fading outward, then broken halo rings
-	sk[dist < MR * 1.32] = True
-	glow = np.clip(1.0 - (dist - MR * 1.32) / (1.3 * MR), 0, 1)
-	rings = np.abs(np.mod((dist + 1.2 * np.sin(ang * 9)) / (4.5 * S), 1.0) - 0.5) * 2
-	sk[(rings < glow * 0.75) & (dist > MR * 1.32)] = False
-	for k, (rr_, wd) in enumerate([(2.9, 3.0), (3.4, 2.4), (4.1, 2.0), (5.0, 1.6)]):
-		rk = MR * rr_ * (1 + 0.012 * np.sin(ang * (5 + k)))
-		brk = np.sin(ang * (9 + 3 * k) + k) > -0.5
-		sk[(np.abs(dist - rk) < wd * S / 2) & brk] = False
+	span = meta.get("sky_span", 0.3) * H
+	t = np.clip(1.0 - (hz - yy) / span, 0, 1)          # 0 high up, 1 at the horizon
+	wb = field_noise(34, 7.0 * S) + field_noise(8, 1.2 * S)
+	per = meta.get("sky_period", 9.0) * S
+	ph_s = (yy + wb) / per
+	s_s = np.abs(ph_s - np.round(ph_s)) * 2
+	dash_s = ndi.map_coordinates(TEX, [np.mod(np.round(ph_s) * 71.3, 1024), np.mod(xx * 6.0 / (60 * S), 1024)], order=1, mode="wrap")
+	c_top, c_hz = meta.get("sky_cov", [0.72, 0.12])
+	cov_s = np.clip(c_top + (c_hz - c_top) * t ** 0.9 + 0.25 * (dash_s - 0.5) * t, 0.06, 1.0)
+	sk = s_s < cov_s
+	# near the horizon the lines break into short dashes
+	sk &= ~((t > 0.6) & (dash_s < 0.35 * t))
+	# the moon's glow: a pale disc of fine level hatching, broken carved rings
+	RG = meta.get("moon_glow", 2.9) * MR
+	glow = dist < RG * (1 + 0.03 * np.sin(ang * 7))
+	fine = np.abs(np.mod((yy + 0.4 * wb) / (3.6 * S), 1.0) - 0.5) * 2 < 0.42
+	sk = np.where(glow, fine, sk)
+	for k, rr_ in enumerate([r_ for r_ in (1.45, 1.95, 2.45, 2.95) if r_ < RG / MR + 0.1]):
+		rk = MR * rr_ * (1 + 0.01 * np.sin(ang * (5 + k)))
+		brk = np.mod(ang * (3 + k) / np.pi + 0.3 * k, 1.0) > 0.18
+		sk[(np.abs(dist - rk) < 1.5 * S) & brk] = False
 	moon = dist < MR
 	sk[moon] = False
-	# the moon's shadowed limb hatched, a few seas
-	limb = np.sqrt((xx - MX + 0.3 * MR) ** 2 + (yy - MY + 0.12 * MR) ** 2) > MR * 0.96
-	hatch = np.abs(np.mod((xx + yy) / (3.5 * S), 1.0) - 0.5) * 2 < 0.55
-	sk[moon & limb & hatch] = True
-	for (cx, cy, cr) in [(0.25, -0.2, 0.2), (-0.15, 0.3, 0.16), (0.35, 0.35, 0.11), (-0.3, -0.32, 0.09)]:
+	for (cx, cy, cr) in [(0.28, -0.22, 0.17), (-0.12, 0.3, 0.14), (0.38, 0.32, 0.1), (-0.32, -0.3, 0.08), (0.05, 0.02, 0.07)]:
 		sk[moon & (np.sqrt((xx - MX - cx * MR) ** 2 + (yy - MY - cy * MR) ** 2) < cr * MR)] = True
-	# stars
+	# stars, small four-pointed sparkles high up
 	star = Image.new("L", (W, H), 0)
 	sd = ImageDraw.Draw(star)
-	ys, xs = np.nonzero(sky & (dist > 2.2 * MR) & (t < 0.5))
-	for k in range(min(len(xs) // 3000 + 5, 90) if len(xs) else 0):
+	ys, xs = np.nonzero(sky & ~glow & (t < 0.55))
+	for k in range(min(len(xs) // 4000 + 4, 60) if len(xs) else 0):
 		i = rng.integers(len(xs))
 		x, y = int(xs[i]), int(ys[i])
-		rad = rng.choice([1.3, 1.8, 2.6], p=[0.55, 0.32, 0.13]) * S
+		rad = rng.choice([1.2, 1.7, 2.4], p=[0.55, 0.32, 0.13]) * S
 		sd.ellipse([x - rad, y - rad, x + rad, y + rad], fill=255)
 		if rad > 2.0 * S:
-			Ls = rad * 3.5
-			sd.polygon([(x - Ls, y), (x, y - rad * 0.5), (x + Ls, y), (x, y + rad * 0.5)], fill=255)
-			sd.polygon([(x, y - Ls), (x + rad * 0.5, y), (x, y + Ls), (x - rad * 0.5, y)], fill=255)
+			Ls = rad * 3.2
+			sd.polygon([(x - Ls, y), (x, y - rad * 0.45), (x + Ls, y), (x, y + rad * 0.45)], fill=255)
+			sd.polygon([(x, y - Ls), (x + rad * 0.45, y), (x, y + Ls), (x - rad * 0.45, y)], fill=255)
 	sk[np.asarray(star) > 127] = False
 	ink = np.where(sky, sk, ink)
 	# keep dark silhouettes crisp against the sky with a carved paper halo
 	near = ndi.binary_dilation(ink & ~sky, iterations=int(1.5 * S))
 	ink[near & sky & ink] = False
-	ink[sky & (edge)] = True
+	ink[sky & edge] = True
 
 if DEBUG:
-	dbg = np.stack([D, Wv, alive], -1)
+	dbg = np.stack([np.clip(Dn / 2 + 0.25, 0, 1), Wv, alive], -1)
 	Image.fromarray((dbg * 255).astype(np.uint8)).resize((W // 4, H // 4)).save(os.path.join(PD, "dbg_dwa.png"))
 	hue = (cls.astype(np.float32) / 15.0)
 	Image.fromarray((np.stack([hue, np.clip(fL, 0, 1), np.mod(kL, 4) / 3], -1) * 255).astype(np.uint8)).resize((W // 4, H // 4), Image.NEAREST).save(os.path.join(PD, "dbg_flow.png"))

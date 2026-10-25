@@ -31,7 +31,7 @@ P_RED, P_VIO, P_GRN, P_TEAL, P_ROSE, P_GOLD = "a8243a", "5e3a9a", "2f8a4e", "2a7
 ONION, GARLIC, APPLE, GRAIN = "b8743a", "e3dcc0", "b83a2e", "cdb06a"
 
 DOOR = (-0.75, 0.35, 0.0, 2.0)
-WIN = (0.95, 1.95, 1.0, 2.38)
+WIN = (0.8, 2.15, 0.85, 2.42)
 DWIN = (-0.36, 0.0, 1.32, 1.72)      # the little window in the door
 
 # ------------------------------------------------------------------ shell
@@ -109,8 +109,8 @@ with tag(CLOTH, 0.5, grain=(0, 0, 1)):
 		L.tube([(DOOR[0] - 0.35 + 0.02 * math.cos(a), Y1 - 0.12 + 0.02 * math.sin(a), 0.45), (DOOR[0] - 0.35 + 0.12 * math.cos(a), Y1 - 0.12 + 0.07 * math.sin(a), 0.0)], 0.008, None, seg=4, name="twig")
 
 # ------------------------------------------------------------------ window
-K.window(wx, Y1 + 0.12, WIN[2], WIN[3], WIN[1] - WIN[0], axis="y", depth=T, panes=(2, 3), seed=7)
-K.winter_glass(wx, Y1 + 0.1, WIN[2], WIN[3], WIN[1] - WIN[0], axis="y", panes=(2, 3), out=0.32, seed=8, frost=0.6)
+K.window(wx, Y1 + 0.12, WIN[2], WIN[3], WIN[1] - WIN[0], axis="y", depth=T, panes=(2, 2), seed=7, frame=0.05, muntin=0.012)
+K.winter_glass(wx, Y1 + 0.1, WIN[2], WIN[3], WIN[1] - WIN[0], axis="y", panes=(2, 2), out=0.32, seed=8, frost=0.3)
 with tag(WOOD, 0.4):
 	L.box((WIN[1] - WIN[0] + 0.4, 0.42, 0.06), (wx, Y1 + 0.02, WIN[2] - 0.03), None, name="innersill")
 # on the sill: a pot of rosemary and an onion
@@ -152,7 +152,7 @@ with tag(STONE, 0.35, contents=True):
 	for s_ in (-1, 1):
 		L.sphere(0.014, (CX0 + 0.72 + s_ * 0.025, cy - 0.06, CZ + 0.17), None, sub=1, name="toadeye")
 cc = K.candle((CX0 + 0.98, cy - 0.05, CZ + 0.05), h=0.16, r=0.03)
-K.light("point", (cc[0], cc[1] - 0.3, cc[2] + 0.05), energy=5, radius=0.02, warm=True)
+K.light("point", (cc[0], cc[1] - 0.3, cc[2] + 0.05), energy=5, radius=0.02, warm=True, reach=0.9)
 with tag(STONE, 0.6):
 	L.lathe([(0, 0), (0.08, 0), (0.1, 0.03), (0.11, 0.1), (0.09, 0.11), (0.08, 0.05), (0, 0.04)], (CX0 + 1.18, cy, CZ + 0.05), None, seg=24, name="mortar")
 
@@ -243,7 +243,7 @@ def basket(loc, r, h, contents_col, seed, kind="round"):
 sack((-1.75, 3.25, 0), 1.0, 1, open_col=GRAIN)
 sack((-1.25, 3.85, 0), 1.05, 2)
 sack((-1.15, 2.75, 0), 0.95, 3, slump=0.25)
-sack((-0.45, 2.7, 0), 1.0, 4, slump=0.35, val=1.0)
+sack((-0.45, 2.7, 0), 1.0, 4, slump=0.35, val=0.5)
 sack((-0.05, 3.3, 0), 0.9, 5, open_col="9a6a3a")
 barrel((1.2, 3.95, 0), contents=None)
 barrel((1.75, 3.4, 0), lid=False, contents=APPLE, seed=7)
@@ -262,14 +262,14 @@ for k in range(4):
 	K.jar((-1.0 + 0.14 * (k % 2) + 0.03, 2.03 + 0.2 * (k // 2) + 0.03, 0.02), 0.06, 0.2, RR.choice([P_RED, P_GRN, P_VIO, P_TEAL]), fill=0.7)
 # the cat, curled asleep on the slumped sack in the moonlight
 ccx, ccy, ccz = -0.45, 2.7, 0.52
-with tag(DEFAULT, 0.05, grain=(1, 0, 0)):
+with tag(K.FROST, 1.0, grain=(1, 0, 0)):
 	L.sphere(0.25, (ccx, ccy, ccz + 0.12), None, scale=(1.2, 1.0, 0.55), sub=3, name="catbody")
 	L.sphere(0.13, (ccx - 0.2, ccy - 0.14, ccz + 0.17), None, scale=(1.0, 1.0, 0.85), sub=3, name="cathead")
 	for s_ in (-1, 1):
 		e = L.cyl(0.055, 0.12, (ccx - 0.2 + s_ * 0.065, ccy - 0.13, ccz + 0.25), None, seg=8, r2=0.0, name="catear")
 		e.rotation_euler = (0.15, s_ * 0.3, 0)
 	L.tube([(ccx + 0.26, ccy + 0.06, ccz + 0.1), (ccx + 0.18, ccy - 0.2, ccz + 0.07), (ccx - 0.05, ccy - 0.27, ccz + 0.07), (ccx - 0.27, ccy - 0.24, ccz + 0.07)], 0.045, None, r_end=0.03, seg=8, name="cattail")
-with tag(PAPERC, 1.0, bright=True, lines=False):
+with tag(IRON, 0.02, lines=False):
 	for s_ in (-1, 1):
 		L.tube([(ccx - 0.2 + s_ * 0.055 - 0.02, ccy - 0.255, ccz + 0.2), (ccx - 0.2 + s_ * 0.055 + 0.02, ccy - 0.255, ccz + 0.195)], 0.006, None, seg=4, name="catlid")
 	# whiskers
@@ -371,19 +371,19 @@ with tag(LIVING, 0.5, colour=SAGE):
 				L.leaf(0.06, 0.025, p, (0, -0.1, a + sd * 0.9), None, name="sageleaf")
 # the lantern: the warm heart of the room
 lan = K.lantern((1.66, 1.45, TZ), s=1.05)
-K.light("point", (lan[0], lan[1] - 0.05, lan[2] + 0.02), energy=30, radius=0.03, warm=True)
+K.light("point", (lan[0], lan[1] - 0.05, lan[2] + 0.02), energy=30, radius=0.03, warm=True, reach=1.6)
 # a second lantern hung by the shelves, so the goods glow
-lan2 = K.lantern((-1.75, 2.45, 1.6), s=0.9, hang=2.36)
-K.light("point", (lan2[0] + 0.1, lan2[1] - 0.1, lan2[2] - 0.05), energy=8, radius=0.03, warm=True)
+lan2 = K.lantern((-1.85, 2.4, 1.55), s=1.0, hang=2.36)
+K.light("point", (lan2[0] + 0.1, lan2[1] - 0.12, lan2[2] - 0.02), energy=10, radius=0.03, warm=True, reach=1.3)
 # a guttering tallow candle on a dish at the far end
 with tag(STONE, 0.55):
 	L.lathe([(0, 0), (0.07, 0), (0.09, 0.02), (0, 0.015)], (0.68, 1.12, TZ), None, seg=16)
 gc = K.candle((0.68, 1.12, TZ + 0.01), h=0.07, r=0.035)
-K.light("point", (gc[0] - 0.05, gc[1] - 0.1, gc[2] + 0.05), energy=5, radius=0.02, warm=True)
+K.light("point", (gc[0] - 0.05, gc[1] - 0.1, gc[2] + 0.05), energy=5, radius=0.02, warm=True, reach=0.8)
 
 # ------------------------------------------------------------------ hanging from the beams
-bunches = [(-2.1, 2.45, SAGE, TANSY), (-1.6, 2.5, LEAF, None), (-1.05, 2.47, OLIVE, LAV), (-0.4, 2.45, RUE, None), (0.25, 2.43, SAGE, ROSE),
-	(0.9, 2.42, LEAF, TANSY), (1.6, 2.4, OLIVE, None), (2.2, 2.38, RUE, HIP), (-1.9, 3.8, OLIVE, None), (-0.9, 3.85, SAGE, LAV), (0.5, 3.8, LEAF, None), (1.5, 3.78, RUE, ROSE)]
+bunches = [(-1.05, 2.47, OLIVE, LAV), (-0.4, 2.45, RUE, None), (0.25, 2.43, SAGE, ROSE),
+	(0.9, 2.42, LEAF, TANSY), (2.35, 2.38, RUE, HIP), (-1.9, 3.8, OLIVE, None), (-0.9, 3.85, SAGE, LAV), (0.4, 3.8, LEAF, None)]
 for k, (x, y, c, f) in enumerate(bunches):
 	K.herb_bunch((x, y, 2.36), RR.uniform(0.28, 0.42), c, seed=400 + k, flower=f, n=RR.randrange(7, 11))
 # onion and garlic plaits
@@ -395,14 +395,8 @@ for (x, y, col, r) in [(-2.35, 1.05, ONION, 0.05), (1.95, 1.05, GARLIC, 0.04), (
 			L.sphere(r, (x + 0.04 * math.sin(k * 2.1), y + 0.03 * math.cos(k * 2.1), 2.28 - k * 0.07), None, sub=2, scale=(1, 1, 0.9))
 
 # ------------------------------------------------------------------ outside
-GZ = lambda x, y: K.ground_z(x, y, base=0.25) - 0.13 * max(0.0, y - 8)
-K.terrain(-60, 60, Y1 + T + 0.05, 150, 60, 60, zf=GZ)
-for (x, y, h, s) in [(-2.4, 9.0, 11, 1), (5.2, 9.5, 12, 2), (-6.5, 13, 13, 3), (8.5, 15, 13, 4), (-10, 20, 12, 6)]:
-	K.pine(x, y, h, z0=GZ(x, y) - 0.2, seed=s)
-for i in range(60):
-	x = RR.uniform(-90, 90)
-	y = RR.uniform(85, 130)
-	K.pine(x, y, RR.uniform(7, 12), z0=GZ(x, y) - 0.2, seed=500 + i, tiers=6, far=True)
+GZ = K.night_view(Y1 + T + 0.05, x_range=(-12, 20), band=(50, 72), n=55, hmin=3.5, hmax=6.5,
+	framing=[(-2.0, 30, 9), (9.5, 33, 9)], seed=12)
 # footprints in the snow, leading to the door
 with tag(DEFAULT, 0.35, lines=False):
 	for k in range(10):
@@ -412,10 +406,10 @@ with tag(DEFAULT, 0.35, lines=False):
 		o.scale = (0.7, 1.4, 1)
 
 # ------------------------------------------------------------------ light and camera
-K.light("sun", (-0.62, -0.62, -0.45), strength=5.0, angle=0.8, warm=False)
+K.light("sun", (-0.62, -0.62, -0.45), strength=8.0, angle=0.8, warm=False)
 cam = L.camera((1.2, -0.45, 1.66), (-0.5, 4.0, 1.02), lens=24)
 if MODE == "wb":
 	L.engine_workbench()
 	L.render(os.path.join(OUTDIR, "wb.png"), WIDTH)
 else:
-	K.render_passes(OUTDIR, WIDTH, moon=[0.748, 0.315, 0.032], ambient=0.025, meta={"tone": [0.05, 0.5], "warm": [0.12, 0.5], "gamma": 1.0}, samples=8 if MODE == "preview" else 32)
+	K.render_passes(OUTDIR, WIDTH, moon=None, ambient=0.015, meta={"tone_abs": [0.07, 0.2], "warm": [0.36, 0.6], "sky_span": 0.14, "sky_cov": [0.6, 0.12], "focus": [0.6, 0.5], "vignette": 1.0, "carve_top": 0.3}, samples=8 if MODE == "preview" else 32)
