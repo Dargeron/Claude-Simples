@@ -10,7 +10,7 @@ The Lab is the core of the game: plants come in, potions go out, and in between 
 - **You never leave the House.** The Lab (preparation and potion-making), the Store, the Greenhouse, and your Room in the loft (a bed to sleep and pass time, and to decorate). The world outside comes in as people, letters, foragers' baskets and the view from the windows.
 - **Medieval, not steampunk.** Every calculation is done the old-fashioned way: you weigh by putting weights on a balance against the plants, you count, you time by sand-glass and bells.
 - **Numbers only from instruments and books.** Weights, degrees in the herbal, marks on a candle, turns of a sand-glass. Never bars or numbers floating on screen.
-- **No time pressure.** Time matters for planning slow processes and stock, never as a countdown.
+- **No time pressure.** Time moves only through your actions and sleep; it matters for planning slow processes and stock, never as a countdown.
 - **A recipe book with swappable ingredients.** Recipes are fixed procedures, but many steps accept several plants or parts; you choose from what you have. Managing dwindling stock is part of the game.
 - **Not every potion uses every tool.** A powder never sees the still; a distilled water never sees the mortar.
 - **Art.** House concept 7 (the snow hut linocut): cold outside, warm home. The world is printed in two inks; only plants and potions are in full colour.
@@ -366,9 +366,10 @@ None of these ends the game or kills anyone. They cost time, material or a littl
 
 **Later prototypes add:** drying, the press, the furnace and baths, the still, the slow shelf, then the Store and the Greenhouse.
 
-## Open questions
+## Decided after the first read (25 October 2026)
 
-1. Does the clock run in real time while you work (a slow day, with a chair to sit and let time pass), or only advance through actions and sleep?
-2. How hard should the counting-board arithmetic be? Exact ratios, or a forgiving "middle of the degree"?
-3. Should the herbalist ever taste medicines (risky with twins), as old apothecaries did?
-4. How strict is "medieval"? Hourglasses and nested weights are late medieval (14th–15th century); spagyrics and pill tiles are 16th century. A "late medieval, timeless" world would let us use them all.
+1. **Time moves only through actions and sleep.** Each task takes its time (a turn of the sand-glass, a bell); nothing ticks while you stand still. Slow processes (drying, digestion, tinctures) advance as your actions and nights pass.
+2. **Exact arithmetic first.** The counting board uses exact ratios. We test whether that is fun and soften it only if not.
+3. **Tasting is allowed**, as real apothecaries did, with the twins making it risky.
+4. **Timeless late medieval.** Hourglasses, nested weights, pill tiles and spagyrics are all allowed; no steampunk machinery.
+5. **Colour: option A.** Indigo and amber inks on cream paper; plants and potions in full colour. The style reference is house concept 7 (the snow hut linocut), not the bland colour test.
