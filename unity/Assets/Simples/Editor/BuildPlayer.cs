@@ -18,8 +18,8 @@ namespace Simples.EditorTools
 			var android = UnityEditor.Build.NamedBuildTarget.Android;
 			PlayerSettings.companyName = "Karoteno";
 			PlayerSettings.productName = "Simples";
-			PlayerSettings.bundleVersion = "0.1-look-test";
-			PlayerSettings.Android.bundleVersionCode = 1;
+			PlayerSettings.bundleVersion = "0.2-look-test";
+			PlayerSettings.Android.bundleVersionCode = 2;     // +1 for every APK given out
 			PlayerSettings.SetApplicationIdentifier(android, "org.karoteno.simples3d");
 			PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
 			PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;

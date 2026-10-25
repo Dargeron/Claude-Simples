@@ -14,13 +14,15 @@ What it does, in order:
                  UV0                (across, along) in metres: the carved lines
                                     run along the grain, so the shader cuts
                                     them where `across` passes a whole period
+                 UV1                x = 1 outside the house (printed in the
+                                    outdoor ink), 0 in it; see outdoors()
   merge()      joins everything into a few meshes, one per material kind,
                keeping flames separate so Unity can flicker them.
   export()     writes the FBX; empties named Light_*, Spawn and Moon carry
                the lights, the player's start and the moon to Unity.
 
 Material kinds, read by Unity from the object name prefix:
-  Ink_     printed in indigo on paper (most things)
+  Ink_     printed in ink on paper (most things)
   Living_  plants, herbs, brews and potions, hand-tinted in full colour
   Glass_   glassware: a pale rim, the contents show through
   Flame_   fire, candle flames, lantern panes: amber with a paper heart
@@ -37,6 +39,21 @@ RINGS = ("jar", "fill", "flask", "potion", "pot", "candle", "cauldron", "lathe",
 
 def _mesh_objects():
 	return [o for o in bpy.data.objects if o.type == "MESH" and not o.name.startswith("cutter") and not o.hide_render]
+
+
+class outdoors:
+	"""Context manager: every object made inside is outside the house, and
+	prints in the outdoor ink. Snow, pines and sky count as outdoors anyway."""
+
+	def __enter__(self):
+		self.before = set(o.name for o in bpy.data.objects)
+		return self
+
+	def __exit__(self, *a):
+		for o in bpy.data.objects:
+			if o.name not in self.before:
+				o["outside"] = True
+		return False
 
 
 def apply_modifiers():
@@ -141,6 +158,7 @@ def bake():
 			alpha = 1.0          # the living shader makes this glow (a brew)
 		grain = Vector(o.get("grain", (1, 0, 0))).normalized()
 		rings = any(t in o.name.lower() for t in RINGS) or abs(grain.z) > 0.9 and cls in (K.STONE, K.CLOTH)
+		outside = 1.0 if o.get("outside") or cls in (K.SNOW, K.PINE, K.SKY) else 0.0
 		a1 = grain.cross(up)
 		if a1.length < 1e-3:
 			a1 = grain.cross(Vector((1, 0, 0)))
@@ -152,6 +170,9 @@ def bake():
 		while me.uv_layers:
 			me.uv_layers.remove(me.uv_layers[0])
 		uv = me.uv_layers.new(name="Lines")
+		place = me.uv_layers.new(name="Place")
+		me.uv_layers.active = uv
+		uv.active_render = True
 		for poly in me.polygons:
 			n = (nmat @ poly.normal).normalized()
 			ax = a1 if abs(a1.dot(n)) < abs(a2.dot(n)) else a2
@@ -163,6 +184,7 @@ def bake():
 				else:
 					across = p.dot(ax)
 				uv.data[li].uv = (across, p.dot(grain))
+				place.data[li].uv = (outside, 0.0)
 		o["kind"] = kind
 
 

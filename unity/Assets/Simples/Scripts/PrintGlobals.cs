@@ -9,7 +9,10 @@ namespace Simples
 	{
 		[Header("Inks")]
 		public Color paper = new Color32(241, 234, 217, 255);
+		[Tooltip("Outdoors: the snow, the pines, the sky")]
 		public Color ink = new Color32(30, 36, 72, 255);
+		[Tooltip("Indoors: everything in the house")]
+		public Color inkInside = new Color32(30, 36, 72, 255);
 		public Color amber = new Color32(236, 150, 52, 255);
 
 		[Header("Tone")]
@@ -31,6 +34,7 @@ namespace Simples
 
 		static readonly int Paper = Shader.PropertyToID("_PrintPaper");
 		static readonly int Ink = Shader.PropertyToID("_PrintInk");
+		static readonly int InkIn = Shader.PropertyToID("_PrintInkIn");
 		static readonly int Amber = Shader.PropertyToID("_PrintAmber");
 		static readonly int Tone = Shader.PropertyToID("_PrintTone");
 		static readonly int Lines = Shader.PropertyToID("_PrintLines");
@@ -44,6 +48,7 @@ namespace Simples
 		{
 			Shader.SetGlobalVector(Paper, Lin(paper));
 			Shader.SetGlobalVector(Ink, Lin(ink));
+			Shader.SetGlobalVector(InkIn, Lin(inkInside));
 			Shader.SetGlobalVector(Amber, Lin(amber));
 			Shader.SetGlobalVector(Tone, new Vector4(solidBelow, paperAbove, exposure, ambient));
 			Shader.SetGlobalVector(Lines, new Vector4(linePixels, wobble, chatter, 0));

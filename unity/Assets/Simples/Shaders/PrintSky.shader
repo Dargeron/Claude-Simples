@@ -88,7 +88,7 @@ Shader "Simples/Print Sky"
 
 				// below the horizon: snow
 				ink *= step(-0.01, elev);
-				return half4(PrintColour(ink), 1.0);
+				return half4(PrintColour(ink, 1.0), 1.0);
 			}
 			ENDHLSL
 		}

@@ -16,6 +16,7 @@ struct Attributes
 	float3 normalOS : NORMAL;
 	float4 color : COLOR;          // rgb albedo (sRGB) or living colour; a = class / 16
 	float2 uv : TEXCOORD0;         // lines: metres across, along the grain
+	float2 place : TEXCOORD1;      // x: 1 outside the house, 0 in it
 };
 
 struct Varyings
@@ -25,6 +26,7 @@ struct Varyings
 	float3 normalWS : TEXCOORD1;
 	float4 color : TEXCOORD2;
 	float2 uv : TEXCOORD3;
+	float outside : TEXCOORD4;
 };
 
 Varyings PrintVert(Attributes v)
@@ -36,6 +38,7 @@ Varyings PrintVert(Attributes v)
 	o.normalWS = TransformObjectToWorldNormal(v.normalOS);
 	o.color = v.color;
 	o.uv = v.uv;
+	o.outside = v.place.x;
 	return o;
 }
 

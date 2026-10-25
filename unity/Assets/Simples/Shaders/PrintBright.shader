@@ -15,13 +15,14 @@ Shader "Simples/Print Bright"
 		CBUFFER_START(UnityPerMaterial)
 			float _Glow;
 		CBUFFER_END
-		struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
-		struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; };
+		struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 place : TEXCOORD1; };
+		struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; float outside : TEXCOORD1; };
 		Varyings Vert(Attributes v)
 		{
 			Varyings o;
 			o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
 			o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+			o.outside = v.place.x;
 			return o;
 		}
 		ENDHLSL
@@ -61,11 +62,12 @@ Shader "Simples/Print Bright"
 			#pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
 			half4 FragN(Varyings i) : SV_Target
 			{
+				// alpha: which ink the outline here takes (see PrintPasses.hlsl)
 			#if defined(_GBUFFER_NORMALS_OCT)
 				float2 oct = PackNormalOctQuadEncode(normalize(i.normalWS));
-				return half4(PackFloat2To888(saturate(oct * 0.5 + 0.5)), 0.0);
+				return half4(PackFloat2To888(saturate(oct * 0.5 + 0.5)), step(0.5, i.outside));
 			#else
-				return half4(NormalizeNormalPerPixel(i.normalWS), 0.0);
+				return half4(NormalizeNormalPerPixel(i.normalWS), step(0.5, i.outside));
 			#endif
 			}
 			ENDHLSL

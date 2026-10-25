@@ -28,3 +28,4 @@ crashlytics-build.properties
 /Assets/Resources/PerformanceTestRun*
 # Scratch folder of the Android native build
 /.utmp/
+/Assets/Resources.meta

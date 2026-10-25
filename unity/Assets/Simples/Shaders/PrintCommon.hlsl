@@ -1,18 +1,21 @@
 // Shared pieces of the linocut print look.
 //
-// The world is printed in two inks on cream paper: indigo for shadow and cold,
-// amber only on flames and lantern panes. Living things (plants, herbs, brews,
-// potions) are hand-tinted in their own colours. Tone becomes one of three
-// families: bare paper in the light, carved lines in the middle, solid ink in
-// the dark. The lines follow each surface's grain, baked by Blender into UV0
-// (x = metres across the grain, y = metres along it), and keep a steady
-// spacing on screen by fading every other line in or out with distance.
+// The world is printed on cream paper in a dark ink: indigo outdoors (the cold
+// night: snow, pines, sky), and the house's own ink indoors. Amber is only on
+// flames and lantern panes. Living things (plants, herbs, brews, potions) are
+// hand-tinted in their own colours. Tone becomes one of three families: bare
+// paper in the light, carved lines in the middle, solid ink in the dark. The
+// lines follow each surface's grain, baked by Blender into UV0 (x = metres
+// across the grain, y = metres along it), and keep a steady spacing on screen
+// by fading every other line in or out with distance. UV1.x is 1 on things
+// outside the house.
 #ifndef SIMPLES_PRINT_COMMON
 #define SIMPLES_PRINT_COMMON
 
 // Set by PrintGlobals.cs (already linear)
 float4 _PrintPaper;      // cream paper
-float4 _PrintInk;        // indigo
+float4 _PrintInk;        // indigo, outdoors
+float4 _PrintInkIn;      // the ink of the house, indoors
 float4 _PrintAmber;      // warm ink for flames
 float4 _PrintTone;       // x: below = solid ink, y: above = paper, z: exposure, w: ambient
 float4 _PrintLines;      // x: target pixels between lines, y: wobble, z: chatter, w: unused
@@ -60,6 +63,33 @@ float PrintLineCoverage(float x, float w, float along, float dashAmount)
 	return cov;
 }
 
+// One size of flecks: a few cells hold a small round fleck at a random spot.
+// `level` seeds the pattern, so each size keeps its own flecks.
+float PrintFleckOctave(float2 p, float level, float density)
+{
+	float2 seed = floor(p) + level * 17.31;
+	float on = step(1.0 - density, PrintHash(seed));
+	float2 centre = 0.25 + 0.5 * float2(PrintHash(seed + 3.7), PrintHash(seed + 9.1));
+	float r = 0.14 + 0.12 * PrintHash(seed + 5.3);
+	float d = length(frac(p) - centre);
+	float aa = max(fwidth(p.x) + fwidth(p.y), 1e-4) * 0.5;
+	return on * (1.0 - smoothstep(r - aa, r + aa, d));
+}
+
+// Specks where the ink didn't take, fixed to the surface like any mark on it.
+// The finest cells are 3 mm; further away coarser cells fade in, so a fleck
+// stays a couple of pixels across instead of shimmering.
+float PrintFlecks(float2 lines)
+{
+	float2 p = lines / 0.003;
+	float pxPerCell = 1.0 / max(max(fwidth(p.x), fwidth(p.y)), 1e-5);
+	float lvl = max(log2(6.0 / pxPerCell), 0.0);
+	float n = floor(lvl);
+	float f = lvl - n;
+	float s = exp2(-n);
+	return lerp(PrintFleckOctave(p * s, n, 0.016), PrintFleckOctave(p * s * 0.5, n + 1.0, 0.016), f);
+}
+
 // The printed tone of a surface: 1 = ink, 0 = paper. `tone` is the lit
 // brightness (0 dark .. 1 bright); `lines` is UV0 in metres; `cls` the class.
 float PrintInkCoverage(float tone, float2 lines, int cls)
@@ -104,14 +134,25 @@ float PrintInkCoverage(float tone, float2 lines, int cls)
 	float chat = step(1.0 - _PrintLines.z, PrintNoise(float2(along * 12.0, idx * 3.1))) * step(tone, hi + 0.35);
 	float paperCov = chat * chatLine;
 
-	// (all three are computed above so the derivatives stay outside branches)
+	// specks and roller streaks, on the surface itself
+	float fleck = PrintFlecks(lines);
+	float streak = smoothstep(0.8, 0.97, PrintNoise(float2(lines.x * 12.0, lines.y * 0.4)));
+
+	// (all of the above is computed first so the derivatives stay outside branches)
 	float cov = tone <= lo ? solidCov : (tone >= hi ? paperCov : lineCov);
+	cov *= (1.0 - 0.8 * fleck) * (1.0 - 0.06 * streak);
 	return saturate(cov);
 }
 
-float3 PrintColour(float inkCov)
+// The ink for a place: indigo outdoors (outside = 1), the house's ink indoors.
+float3 PrintInkFor(float outside)
 {
-	return lerp(_PrintPaper.rgb, _PrintInk.rgb, inkCov);
+	return lerp(_PrintInkIn.rgb, _PrintInk.rgb, saturate(outside));
+}
+
+float3 PrintColour(float inkCov, float outside)
+{
+	return lerp(_PrintPaper.rgb, PrintInkFor(outside), inkCov);
 }
 
 #endif

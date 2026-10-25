@@ -45,29 +45,45 @@ half4 PrintDepthFrag() : SV_Target
 	return 0;
 }
 
+struct NormalAttributes
+{
+	float4 positionOS : POSITION;
+	float3 normalOS : NORMAL;
+	float2 place : TEXCOORD1;
+};
+
 struct NormalVaryings
 {
 	float4 positionCS : SV_POSITION;
 	float3 normalWS : TEXCOORD0;
+	float outside : TEXCOORD1;
 };
 
-NormalVaryings PrintNormalsVert(ShadowAttributes v)
+NormalVaryings PrintNormalsVert(NormalAttributes v)
 {
 	NormalVaryings o;
 	o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
 	o.normalWS = TransformObjectToWorldNormal(v.normalOS);
+	o.outside = v.place.x;
 	return o;
+}
+
+// The normals texture's alpha is free; it tells the outline pass which ink a
+// pixel is printed in: 1 outside (the sky, never drawn here, stays cleared
+// to 1), 0 in the house.
+half4 PrintPackNormal(float3 normalWS, float outside)
+{
+#if defined(_GBUFFER_NORMALS_OCT)
+	float2 oct = PackNormalOctQuadEncode(normalize(normalWS));
+	return half4(PackFloat2To888(saturate(oct * 0.5 + 0.5)), outside);
+#else
+	return half4(NormalizeNormalPerPixel(normalWS), outside);
+#endif
 }
 
 half4 PrintNormalsFrag(NormalVaryings i) : SV_Target
 {
-#if defined(_GBUFFER_NORMALS_OCT)
-	float3 n = normalize(i.normalWS);
-	float2 oct = PackNormalOctQuadEncode(n);
-	return half4(PackFloat2To888(saturate(oct * 0.5 + 0.5)), 0.0);
-#else
-	return half4(NormalizeNormalPerPixel(i.normalWS), 0.0);
-#endif
+	return PrintPackNormal(i.normalWS, step(0.5, i.outside));
 }
 
 #endif

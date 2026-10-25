@@ -48,7 +48,7 @@ Shader "Simples/Print Glass"
 				float rim = smoothstep(0.32, 0.18, facing);
 				// a narrow paper glint down one side of the glass
 				float glint = step(0.93, PrintNoise(float2(dot(n, float3(0.7, 0, 0.7)) * 6.0, i.positionWS.y * 2.0))) * step(0.5, facing);
-				float3 c = lerp(_PrintPaper.rgb, _PrintInk.rgb, rim);
+				float3 c = lerp(_PrintPaper.rgb, _PrintInkIn.rgb, rim);
 				float a = max(rim * 0.95, max(glint * 0.85, 0.06));
 				return half4(lerp(c, _PrintPaper.rgb, glint), a);
 			}

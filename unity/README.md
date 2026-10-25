@@ -1,8 +1,9 @@
 # Simples in 3D: the Unity project
 
 The first-person 3D version of Simples, starting with a look test: a walkable
-corner of the Lab printed as a two-ink linocut (indigo and amber on cream
-paper, with only plants and potions in colour). The design is in
+corner of the Lab printed as a linocut on cream paper. Outdoors is cut in
+indigo, the house in its own ink (still being chosen: see "Trying inks"),
+flames in amber, and only plants and potions in full colour. The design is in
 `docs/LAB_DESIGN.md`. The Godot game in `game/` stays as the reference for
 the systems.
 
@@ -14,16 +15,25 @@ the systems.
 1. **Blender builds the room** (`tools/blender/unity/lab_corner.py`, using
    `unity_export.py`). It bends every line a little ("crookify") and bakes
    each surface's grey tone, class (wood, plaster, stone...) and grain
-   direction into vertex colours and a UV map. It exports
+   direction into vertex colours and a UV map. A second UV map flags what is
+   outside the house: snow, pines and anything built inside
+   `with U.outdoors():`. It exports
    `Assets/Simples/Models/LabCorner.fbx` with marker empties for the
    lights and the spawn point:
    ```bash
    LAB_PREVIEW=preview.png blender -b --factory-startup --python tools/blender/unity/lab_corner.py -- unity/Assets/Simples/Models/LabCorner.fbx
    ```
 2. **The print shaders** (`Assets/Simples/Shaders`) turn lit tone into
-   paper, carved lines or solid ink. `PrintPost` adds the key lines, grain
-   and vignette as a URP full-screen pass. The palette and tone settings
-   live on `PrintGlobals` (the "Print" object in the scene).
+   paper, carved lines or solid ink. `PrintPost` adds the key lines, a
+   faint paper tooth and the vignette as a URP full-screen pass. The palette
+   and tone settings live on `PrintGlobals` (the "Print" object in the scene).
+   - Every mark that belongs to a surface (lines, gouges, specks, streaks) is
+     computed in that surface's own coordinates, so it moves with the
+     surface. Never put such marks in `PrintPost`: anything in screen space
+     stays still while the world moves, as if seen through the wall.
+   - The outside flag goes into the alpha of URP's normals texture, so
+     `PrintPost` draws each outline in the right ink. The sky never writes
+     there and keeps the cleared alpha of 1, which also means outside.
 3. **`LabSceneBuilder` builds the scene** from the model: materials,
    renderer settings, lights, invisible walls, the player and the sky. It
    writes `Assets/Scenes/LabCorner.unity`. Rerun it after a new export
@@ -70,6 +80,14 @@ unity/Builds/Linux/Simples.x86_64 -force-glcore -screen-fullscreen 0 -screen-wid
   `Variations/il2cpp/Development` folders may have been deleted. Repair them
   with `unity install-modules -e 6000.3.27f1 -m android --reinstall` before
   a Mono or development build.
+
+## Trying inks
+
+- In the game, **I** (or a three-finger tap) cycles the house's ink
+  through the candidates in `InkTrial`; `-ink <n>` starts on candidate n.
+- `Capture.Run -palettes "name=#indoor,#outdoor;..."` renders every pose in
+  each palette (`shot_name_0.png` ...). The first study is in
+  `art/ink_study/`.
 
 ## The Android APK
 

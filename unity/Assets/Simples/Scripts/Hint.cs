@@ -6,8 +6,8 @@ namespace Simples
 	public class Hint : MonoBehaviour
 	{
 		public float showFor = 9f;
-		public string text = "WASD or arrows to walk  ·  mouse to look  ·  Shift to hurry  ·  Esc to free the mouse  ·  Alt+F4 to leave";
-		public string touchText = "Drag on the left to walk  ·  drag on the right to look  ·  a keyboard and mouse work too";
+		public string text = "WASD or arrows to walk  ·  mouse to look  ·  Shift to hurry  ·  I to try another ink  ·  Esc to free the mouse  ·  Alt+F4 to leave";
+		public string touchText = "Drag on the left to walk  ·  drag on the right to look  ·  tap with three fingers to try another ink";
 
 		GUIStyle style;
 		float start;

@@ -33,7 +33,7 @@ Shader "Simples/Print Living"
 				float lit = PrintLight(i.positionWS, n);
 				// two flat steps of shade; the dark step leans toward the ink
 				float step1 = smoothstep(_PrintTone.x * 1.2, _PrintTone.x * 1.2 + 0.04, lit);
-				float3 shade = lerp(tint * 0.55 + _PrintInk.rgb * 0.18, tint, step1);
+				float3 shade = lerp(tint * 0.55 + PrintInkFor(i.outside) * 0.18, tint, step1);
 				// pigment pools at the edges
 				float3 v = normalize(GetWorldSpaceViewDir(i.positionWS));
 				float rim = 1.0 - saturate(abs(dot(normalize(n), v)));

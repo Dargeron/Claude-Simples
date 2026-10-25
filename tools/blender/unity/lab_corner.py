@@ -205,6 +205,9 @@ def window():
 				if len(pts) >= 2:
 					L.tube([pts[0], pts[-1]], 0.005, None, seg=4, name="lead")
 	K.winter_glass(cx, cy + 0.01, z0, z1, w, axis="y", panes=(4, 5), out=0.18, seed=3, frost=0.45)
+	for o in bpy.data.objects:
+		if o.name.startswith("icicle"):
+			o["outside"] = True     # they hang outside the glass
 	# deep reveal with an inner sill and its clutter
 	with tag(K.WOOD, 0.4, grain=(1, 0, 0)):
 		L.box((w + 0.18, 0.34, 0.06), (cx, 2.4, z0 - 0.03), None, name="sill")
@@ -213,7 +216,7 @@ def window():
 	K.candle((cx + 0.05, 2.36, z0), h=0.07, r=0.03, lit=True)
 	K.jar((cx - 0.08, 2.43, z0), 0.04, 0.12, POTIONS[3], fill=0.5)
 	# the crow outside on the snowy sill, looking in
-	with tag(K.IRON, 0.03, grain=(0, 1, 0)):
+	with U.outdoors(), tag(K.IRON, 0.03, grain=(0, 1, 0)):
 		bx, by, bz = cx + 0.22, 2.83, z0 + 0.05
 		L.sphere(0.07, (bx, by, bz + 0.1), None, scale=(0.75, 1.0, 0.85), sub=2, name="crow")
 		L.sphere(0.045, (bx, by - 0.06, bz + 0.19), None, sub=2, name="crowhead")
@@ -221,7 +224,7 @@ def window():
 		L.box((0.05, 0.14, 0.012), (bx, by + 0.1, bz + 0.07), None, name="crowtail").rotation_euler.x = -0.4
 		for sx in (-0.02, 0.02):
 			L.tube([(bx + sx, by, bz + 0.04), (bx + sx, by, bz)], 0.004, None, seg=4, name="crowleg")
-	with tag(K.FROST, 1.0, bright=True):
+	with U.outdoors(), tag(K.FROST, 1.0, bright=True):
 		L.sphere(0.008, (bx - 0.015, by - 0.09, bz + 0.2), None, sub=1, name="eye")
 
 
@@ -462,8 +465,9 @@ def floor_things():
 
 # ------------------------------------------------------------------ the night outside
 def outside():
-	K.night_view(2.75, x_range=(-45, 45), band=(34, 70), n=55, hmin=5, hmax=9,
-		framing=[(-3.2, 11, 10), (4.0, 14, 12), (1.2, 22, 9), (-6.5, 18, 11)], seed=2, base=0.0, drop=0.03)
+	with U.outdoors():
+		K.night_view(2.75, x_range=(-45, 45), band=(34, 70), n=55, hmin=5, hmax=9,
+			framing=[(-3.2, 11, 10), (4.0, 14, 12), (1.2, 22, 9), (-6.5, 18, 11)], seed=2, base=0.0, drop=0.03)
 
 
 def markers():

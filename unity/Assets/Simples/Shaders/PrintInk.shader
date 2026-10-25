@@ -1,5 +1,6 @@
-// Most of the world: printed in indigo on paper. Tone comes from the light;
-// it is cut as paper, carved lines along the surface's grain, or solid ink.
+// Most of the world: printed in ink on paper (indigo outdoors, the house's ink
+// indoors). Tone comes from the light; it is cut as paper, carved lines along
+// the surface's grain, or solid ink.
 Shader "Simples/Print Ink"
 {
 	Properties
@@ -29,7 +30,7 @@ Shader "Simples/Print Ink"
 				float albedo = i.color.r;
 				float tone = albedo * PrintLight(i.positionWS, i.normalWS);
 				float ink = PrintInkCoverage(tone, i.uv, cls);
-				return half4(PrintColour(ink), 1.0);
+				return half4(PrintColour(ink, i.outside), 1.0);
 			}
 			ENDHLSL
 		}
