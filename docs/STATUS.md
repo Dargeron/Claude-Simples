@@ -1,5 +1,25 @@
 # Status
 
+## Simples in 3D (Unity): where things stand
+
+*Updated 2026-10-25.*
+
+- **The game is moving to Unity, in 3D first person, PC first.** The Lab design is in `docs/LAB_DESIGN.md`; how the Unity project works and builds is in `unity/README.md`. The Godot game below stays as the reference for systems and content.
+- **Look test 0.3** (Android APK and earlier a Windows build): a walkable corner of the Lab in the linocut look. Nothing in it can be handled yet.
+  - Albert's verdict: it moves and feels really well.
+  - Settled: navy outdoors, bistre in the house, amber flames, plants and potions in colour; marks fixed to surfaces, few specks.
+- **Proposed next steps (awaiting Albert's go-ahead):** a vertical slice of the Lab, "one order by hand", built in this order:
+  1. a paper test of the degree arithmetic with coins as jetons;
+  2. hands (look, pick up, carry, set down, put into, pour, inspect);
+  3. the hearth and time;
+  4. the balance and weights;
+  5. the lectern (recipe book, herbal, counting board);
+  6. the door hatch, a hand-written label, the bed and the morning note.
+
+  Alongside: the rules as tested C# (ported from `brew.gd`, `genome.gd` and `requests.gd` where they fit), interactable props as separate prefabs, a liquid shader, a sound bed, a save skeleton. Not yet: the other rooms, the map, more art polish, content volume.
+
+## The Godot game (2D)
+
 *Updated 2026-10-17, at the move from the Cowork session to Claude Code.*
 
 ## Where things stand

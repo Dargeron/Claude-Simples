@@ -2,8 +2,8 @@
 
 The first-person 3D version of Simples, starting with a look test: a walkable
 corner of the Lab printed as a linocut on cream paper. Outdoors is cut in
-indigo, the house in its own ink (still being chosen: see "Trying inks"),
-flames in amber, and only plants and potions in full colour. The design is in
+indigo, the house in bistre, flames in amber, and only plants and potions in
+full colour. The design is in
 `docs/LAB_DESIGN.md`. The Godot game in `game/` stays as the reference for
 the systems.
 
@@ -83,10 +83,9 @@ unity/Builds/Linux/Simples.x86_64 -force-glcore -screen-fullscreen 0 -screen-wid
 
 ## Trying inks
 
-- In the game, **I** (or a three-finger tap) cycles the house's ink
-  through the candidates in `InkTrial`; `-ink <n>` starts on candidate n.
+- The house ink is bistre (chosen 25 October 2026; `PrintGlobals.inkInside`).
 - `Capture.Run -palettes "name=#indoor,#outdoor;..."` renders every pose in
-  each palette (`shot_name_0.png` ...). The first study is in
+  each palette (`shot_name_0.png` ...). The study that chose bistre is in
   `art/ink_study/`.
 
 ## The Android APK

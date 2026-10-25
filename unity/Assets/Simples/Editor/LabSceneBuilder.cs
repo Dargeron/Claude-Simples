@@ -52,7 +52,6 @@ namespace Simples.EditorTools
 
 			var globals = new GameObject("Print").AddComponent<PrintGlobals>();
 			globals.gameObject.AddComponent<Hint>();
-			globals.gameObject.AddComponent<InkTrial>();
 			globals.gameObject.AddComponent<AutoCapture>();
 			globals.moon = marks.TryGetValue("Moon", out var moon) ? moon : null;
 

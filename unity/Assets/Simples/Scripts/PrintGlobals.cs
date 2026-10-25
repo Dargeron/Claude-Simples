@@ -11,8 +11,8 @@ namespace Simples
 		public Color paper = new Color32(241, 234, 217, 255);
 		[Tooltip("Outdoors: the snow, the pines, the sky")]
 		public Color ink = new Color32(30, 36, 72, 255);
-		[Tooltip("Indoors: everything in the house")]
-		public Color inkInside = new Color32(30, 36, 72, 255);
+		[Tooltip("Indoors: everything in the house (bistre, chosen 25 Oct 2026)")]
+		public Color inkInside = new Color32(54, 39, 29, 255);
 		public Color amber = new Color32(236, 150, 52, 255);
 
 		[Header("Tone")]

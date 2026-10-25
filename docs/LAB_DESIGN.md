@@ -373,3 +373,8 @@ None of these ends the game or kills anyone. They cost time, material or a littl
 3. **Tasting is allowed**, as real apothecaries did, with the twins making it risky.
 4. **Timeless late medieval.** Hourglasses, nested weights, pill tiles and spagyrics are all allowed; no steampunk machinery.
 5. **Colour: option A.** Indigo and amber inks on cream paper; plants and potions in full colour. The style reference is house concept 7 (the snow hut linocut), not the bland colour test.
+
+## Decided after the Unity look test (25 October 2026)
+
+1. **Two inks by place.** The outdoors (snow, pines, sky, anything beyond the glass) stays indigo; the house is printed in **bistre** (#36271D), a warm soot-brown like old herbal ink. Amber stays for flames only; plants and potions keep their colours. (Study: `art/ink_study/`.)
+2. **Few specks.** Marks belong to surfaces and move with them. Keep the small gouge traces in the wood; white specks only now and then.

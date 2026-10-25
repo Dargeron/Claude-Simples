@@ -76,9 +76,10 @@ float PrintFleckOctave(float2 p, float level, float density)
 	return on * (1.0 - smoothstep(r - aa, r + aa, d));
 }
 
-// Specks where the ink didn't take, fixed to the surface like any mark on it.
-// The finest cells are 3 mm; further away coarser cells fade in, so a fleck
-// stays a couple of pixels across instead of shimmering.
+// Specks where the ink didn't take, fixed to the surface like any mark on it,
+// and only a few of them (Albert found more of them odd). The finest cells
+// are 3 mm; further away coarser cells fade in, so a fleck stays a couple of
+// pixels across instead of shimmering.
 float PrintFlecks(float2 lines)
 {
 	float2 p = lines / 0.003;
@@ -87,7 +88,7 @@ float PrintFlecks(float2 lines)
 	float n = floor(lvl);
 	float f = lvl - n;
 	float s = exp2(-n);
-	return lerp(PrintFleckOctave(p * s, n, 0.016), PrintFleckOctave(p * s * 0.5, n + 1.0, 0.016), f);
+	return lerp(PrintFleckOctave(p * s, n, 0.002), PrintFleckOctave(p * s * 0.5, n + 1.0, 0.002), f);
 }
 
 // The printed tone of a surface: 1 = ink, 0 = paper. `tone` is the lit
