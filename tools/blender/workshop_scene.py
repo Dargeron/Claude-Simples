@@ -9,12 +9,14 @@ Passes:
   soft      EEVEE, soft two-tone washes with pigment variation (watercolour)
   lines     EEVEE, white everything with clean Freestyle lines
   wobble    EEVEE, white everything with hand-wobbled, thicker Freestyle lines
+  living    EEVEE mask: plants and potions white, everything else black
+  warm      EEVEE, white diffuse lit by the fire alone (where firelight falls)
   layout    Workbench, quick check of the composition
 
 The style images are then put together by tools/blender/style_post.py.
 EEVEE passes need an X display (run under xvfb-run).
 """
-import bpy, bmesh, math, random, sys
+import bpy, bmesh, math, os, random, sys
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["layout", "/tmp/layout.png"]
@@ -36,6 +38,7 @@ PALETTE = {
 	"page": "f4ebd6", "dried": "9a9150", "string": "c8b48a", "steam": "f4f1ea",
 	"sky": "d6e6ef", "basket": "b8925a", "beam": "6e4a30",
 }
+LIVING = {"leaf", "leaf2", "stem", "flower", "dried", "brew", "bubble", "potion"}
 EMISSIVE = {"flame": 6.0, "flame_in": 9.0, "sky": 1.6, "brew": 0.6, "bubble": 0.4}
 GLASS = {"amber", "jgreen", "jblue", "jclear", "bottle"}
 
@@ -456,6 +459,17 @@ def assign(kind):
 			elif kind == "white":
 				cache[key] = cache.get("_white") or mat_emit("white", (1, 1, 1, 1), 1.0)
 				cache["_white"] = cache[key]
+			elif kind == "living":
+				# mask: plants and potions white, everything else black
+				on = key in LIVING
+				cache[key] = mat_emit("live_" + key, (1, 1, 1, 1) if on else (0, 0, 0, 1), 1.0)
+			elif kind == "warm":
+				# plain white diffuse, so the render is the firelight alone
+				m = bpy.data.materials.new("warm_" + key)
+				m.use_nodes = True
+				m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.8, 0.8, 0.8, 1)
+				m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 1.0
+				cache[key] = mat_emit("warm_" + key, (1, 1, 1, 1), 1.0) if key in EMISSIVE and key.startswith("flame") else m
 		o.data.materials.clear()
 		o.data.materials.append(cache[key])
 
@@ -534,6 +548,20 @@ def setup(kind):
 		s.view_settings.look = "None"
 		if kind in ("toon", "soft"):
 			assign(kind)
+		elif kind == "living":
+			assign("living")
+			bg.inputs["Color"].default_value = (0, 0, 0, 1)
+		if kind in ("toon", "living") and os.environ.get("NOGLASS"):
+			# glass drawn only by the line pass, so the contents show through
+			for o in bpy.data.objects:
+				if o.type == "MESH" and o.get("key") in GLASS:
+					o.hide_render = True
+		elif kind == "warm":
+			assign("warm")
+			sun.data.energy = 0.0
+			win.data.energy = 0.0
+			fire.data.energy = 420
+			bg.inputs["Strength"].default_value = 0.0
 		else:
 			# lines: everything white, Freestyle draws the edges
 			assign("white")
