@@ -53,8 +53,15 @@ unity/Builds/Linux/Simples.x86_64 -force-glcore -screen-fullscreen 0 -screen-wid
 - When testing input in the Linux player under xvfb, the window never gets
   focus. Set `InputSystem.settings.backgroundBehavior` to `IgnoreFocus`, or
   the Input System drops every event.
-- The Android build fetches the Android Gradle plugin from Google's Maven
-  the first time. The JVM proxy settings in `JAVA_TOOL_OPTIONS` cover it.
+- The Android build fetches the Android Gradle plugin and its libraries the
+  first time; the JVM proxy settings in `JAVA_TOOL_OPTIONS` cover that.
+  - In a cloud container, Maven Central may answer Gradle's bursts with
+    429 Too Many Requests.
+  - The fix is a user-level init script, `~/.gradle/init.d/maven-mirror.gradle`.
+    In `beforeSettings` it adds `google()` and Google's Maven Central mirror
+    (`https://maven-central.storage-download.googleapis.com/maven2`) ahead
+    of the project's repositories, for both `pluginManagement` and
+    `dependencyResolutionManagement`.
 - To free disk, the Android module's `Variations/mono` and
   `Variations/il2cpp/Development` folders may have been deleted. Repair them
   with `unity install-modules -e 6000.3.27f1 -m android --reinstall` before
