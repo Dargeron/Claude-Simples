@@ -334,7 +334,21 @@ def printink(out, mask, ink_col, dens):
 	return out * (1 - k * (1 - ink_col[None, None, :] / 255.0))
 
 
-out = printink(out, shift(rough(amber), 3, 2), AMBER, 0.95)
+# warm-light treatment (HOUSE_WARM): default = amber pools; flames = amber only
+# on flames and lantern panes; ochre = pools in a muted red-ochre ink; glow =
+# no warm ink on surfaces, a pale warm tint on the paper around lights
+WARM_MODE = os.environ.get("HOUSE_WARM", "default")
+if WARM_MODE == "flames":
+	out = printink(out, shift(rough(flame), 3, 2), AMBER, 0.95)
+elif WARM_MODE == "ochre":
+	out = printink(out, shift(rough(amber), 3, 2), np.array([168, 84, 52], np.float32), 0.8)
+elif WARM_MODE == "glow":
+	g = ndi.gaussian_filter(acov * (~sky) * (alive < 0.5), 6.0 * S)
+	tint = np.array([248, 206, 150], np.float32)
+	out = out * (1 - (0.75 * g)[..., None] * (1 - tint[None, None, :] / 255.0))
+	out = printink(out, shift(rough(flame), 3, 2), AMBER, 0.95)
+else:
+	out = printink(out, shift(rough(amber), 3, 2), AMBER, 0.95)
 out = printink(out, rough(ink, 0.17), INDIGO, 0.97)
 
 # hand tint: flat colour multiplied over the print, off register, pooled at edges
