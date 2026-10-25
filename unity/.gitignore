@@ -23,3 +23,8 @@
 .idea/
 .vscode/
 crashlytics-build.properties
+
+# Written by the performance-testing package at each player build
+/Assets/Resources/PerformanceTestRun*
+# Scratch folder of the Android native build
+/.utmp/

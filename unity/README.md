@@ -54,9 +54,13 @@ unity/Builds/Linux/Simples.x86_64 -force-glcore -screen-fullscreen 0 -screen-wid
   focus. Set `InputSystem.settings.backgroundBehavior` to `IgnoreFocus`, or
   the Input System drops every event.
 - The Android build fetches the Android Gradle plugin and its libraries the
-  first time; the JVM proxy settings in `JAVA_TOOL_OPTIONS` cover that.
-  - In a cloud container, Maven Central may answer Gradle's bursts with
-    429 Too Many Requests.
+  first time. In a cloud container behind an HTTPS proxy:
+  - Unity starts Gradle without `JAVA_TOOL_OPTIONS`. Put the proxy and the
+    trust store holding the proxy's CA in `~/.gradle/gradle.properties` as
+    `systemProp.https.proxyHost`/`proxyPort` and
+    `systemProp.javax.net.ssl.trustStore`/`trustStoreType`. Take the values
+    from the proxy status (see `/root/.ccr/README.md`).
+  - Maven Central may answer Gradle's bursts with 429 Too Many Requests.
   - The fix is a user-level init script, `~/.gradle/init.d/maven-mirror.gradle`.
     In `beforeSettings` it adds `google()` and Google's Maven Central mirror
     (`https://maven-central.storage-download.googleapis.com/maven2`) ahead
