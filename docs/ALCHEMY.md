@@ -4,6 +4,22 @@
 
 *Status of each part: **decided** = Albert said so; **proposal** = for him to judge.*
 
+## 0. Decided after the first review (26 October 2026)
+
+- **The Table is design 2:** a brass, astrolabe-like instrument (`art/alchemy_table/2_astrolabe.jpg`).
+- **Triangulation is option B,** the centre of the triangle, found with the brass tools.
+- **Players do it by hand.** An Ingredient's exact place (for example *Q·13*) is known only once it has been made. Before that, the plant's element words are the guide to which path to try. The player sets the tokens on the Table and draws the lines with its tools to see where a potion would land. Brewing at random is still allowed.
+- **A sparse Table in regions.** The Table is divided into an odd grid of regions (glamours, warding and so on), with a near-empty central region: not enough magic there. Each region keeps its stronger, crazier magic in its outer layers, which are much harder to reach.
+- **Growth.** A later tool doubles one Ingredient's elements. The Table grows, with empty space around the grid where such Ingredients lie, and that is how the outer layers are reached. This replaces the "spread" proposal in section 1.
+
+### How big (checked with `tools/alchemy/table_size.py`, ten prototype plants)
+
+| Table | Plain plants reach | With one Ingredient doubled | With two doubled | Random brews landing in the empty centre (plain) |
+|---|---|---|---|---|
+| 21 × 21 (regions of 7 × 7) | inner layers, most of the middle | nearly all | all | 64% |
+| **27 × 27 (regions of 9 × 9)** | **inner layers only** | **middle layers, a quarter of the outer** | **most of the outer** | **81%** |
+| 33 × 33 (regions of 11 × 11) | part of the inner layers | inner and some middle | middle, a sixth of the outer | 93% |
+
 ## 1. The Table (decided, with one tuning knob proposed)
 
 - **Map:** Air to the right, Earth to the left, Fire up, Water down. The grid is 20 × 20 squares; each square is one unit of element.
