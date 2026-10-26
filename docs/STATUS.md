@@ -8,8 +8,9 @@
 - **Look test 0.3** (Android APK and earlier a Windows build): a walkable corner of the Lab in the linocut look. Nothing in it can be handled yet.
   - Albert's verdict: it moves and feels really well.
   - Settled: navy outdoors, bistre in the house, amber flames, plants and potions in colour; marks fixed to surfaces, few specks.
-- **Proposed next steps (awaiting Albert's go-ahead):** a vertical slice of the Lab, "one order by hand", built in this order:
-  1. a paper test of the degree arithmetic with coins as jetons;
+- **Brewing is now witchcraft, not medicine** (decided 26 October 2026): a map of the four elements, plants that push the brew, a shared pantry, and dark choices at the door. See `docs/BREWING.md`.
+- **Next steps (agreed with Albert on 26 October):** a vertical slice of the Lab, "one order by hand", built in this order:
+  1. a paper test of the brewing rules, "The Witch's Night" (`docs/paper_test/`);
   2. hands (look, pick up, carry, set down, put into, pour, inspect);
   3. the hearth and time;
   4. the balance and weights;

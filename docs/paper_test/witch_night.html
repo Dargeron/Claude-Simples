@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Witch's Night</title>
+<!--FONTS--><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&display=swap"><!--/FONTS-->
+<style>
+  :root {
+    --ink: #36271d;
+    --night: #1e2448;
+    --rule: #b9ab97;
+    --fire: #c8441b; --water: #2c4f9e; --air: #8aa3b8; --earth: #6b5a2a;
+  }
+  @page { size: A4; margin: 13mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); font-family: 'EB Garamond', 'Liberation Serif', serif; font-size: 11.6pt; line-height: 1.34; }
+  .page { page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  h1, h2, h3 { font-family: 'IM Fell English', 'EB Garamond', serif; font-weight: 400; margin: 0; }
+  h1 { font-size: 32pt; }
+  h2 { font-size: 18pt; margin: 8pt 0 4pt; }
+  h3 { font-size: 13.5pt; margin: 8pt 0 2pt; }
+  p { margin: 3pt 0 6pt; }
+  .sub { font-style: italic; font-size: 13pt; }
+  hr { border: 0; border-top: 1.2pt solid var(--ink); margin: 6pt 0 8pt; }
+  ol, ul { margin: 2pt 0 6pt; padding-left: 17pt; }
+  li { margin: 2.5pt 0; }
+  b { font-weight: 600; }
+  .box { border: 1pt solid var(--ink); border-radius: 3pt; padding: 6pt 10pt; margin: 8pt 0; }
+  .small { font-size: 9.8pt; }
+  .tiny { font-size: 8.6pt; }
+  .fire { color: var(--fire); } .water { color: var(--water); } .air { color: #5c7890; } .earth { color: var(--earth); }
+  .skull { color: #7a1010; font-weight: 600; }
+
+  .board { display: block; margin: 2pt auto 0; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6pt; }
+  .card { border: 1pt solid var(--ink); border-radius: 3pt; padding: 5pt 9pt; break-inside: avoid; }
+  .card .name { font-family: 'IM Fell English', serif; font-size: 14pt; }
+  .card .push { font-size: 11.5pt; font-weight: 600; margin: 1pt 0; }
+  .card .lore { font-style: italic; font-size: 9.6pt; }
+  .card .stock { float: right; font-size: 10pt; border: 0.8pt solid var(--ink); border-radius: 8pt; padding: 0 6pt; }
+  .hearth { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; }
+
+  .visitor { border: 1pt solid var(--ink); border-radius: 3pt; padding: 5pt 10pt; margin-bottom: 6pt; break-inside: avoid; }
+  .visitor .who { font-family: 'IM Fell English', serif; font-size: 15pt; }
+  .visitor .num { float: right; font-family: 'IM Fell English', serif; font-size: 22pt; line-height: 0.9; }
+  .visitor .quote { font-style: italic; margin: 2pt 0 3pt; }
+  .visitor .ask { font-size: 10.8pt; }
+  table.log { border-collapse: collapse; width: 100%; font-size: 10.4pt; margin-top: 4pt; }
+  table.log th, table.log td { border: 0.7pt solid var(--ink); padding: 3pt 5pt; height: 9mm; }
+  table.log th { font-weight: 600; background: rgba(54,39,29,0.06); }
+
+  .morning .m { margin-bottom: 4pt; break-inside: avoid; }
+  .morning .who { font-family: 'IM Fell English', serif; font-size: 13pt; }
+  .morning dl { margin: 0; display: grid; grid-template-columns: 27mm 1fr; gap: 1pt 8pt; font-size: 9.7pt; line-height: 1.25; }
+  .morning dt { font-weight: 600; }
+  .morning dd { margin: 0; }
+  .star { color: #7a1010; }
+  .lines { border-bottom: 0.6pt solid var(--rule); height: 7mm; }
+</style>
+</head>
+<body>
+
+<!-- ============================== 1. THE RULES ============================== -->
+<section class="page">
+  <h1>The Witch's Night</h1>
+  <div class="sub">A paper test of brewing in <i>Simples</i>. One player, about half an hour.</div>
+  <hr>
+  <p><b>You need:</b> one small coin or button (that's your brew), a pencil, and this booklet.</p>
+
+  <h2>How brewing works</h2>
+  <ol>
+    <li><b>The board</b> (page 2) is a map of the four elements: <b class="fire">Fire</b> at the top, <b class="water">Water</b> at the bottom, <b class="air">Air</b> on the right, <b class="earth">Earth</b> on the left. Every coloured area is a kind of magic. Close to the middle the magic is mild; far out, it is strong. In the four corners, where two elements meet, lies the darkest magic.</li>
+    <li><b>Brewing:</b> put your coin in the middle. Add plants one at a time. <b>Each plant pushes the coin.</b> "Air 3" means three squares to the right.</li>
+    <li><b>Where the coin stops after the last plant is the potion you made.</b></li>
+  </ol>
+
+  <h2>Three things go wrong</h2>
+  <ul>
+    <li><b>The dark diagonal.</b> If the coin ever stops on one of the cross-hatched squares near the middle, the elements fight and the brew <b>curdles</b>. It's ruined, and the plants are lost. So the <b>order</b> you add plants matters.</li>
+    <li><b>The edge.</b> Push the coin off the board and the brew <b>boils over</b>. Ruined.</li>
+    <li><b>Poison</b> <span class="skull">☠</span>. Some plants carry it. Add up the skulls in a potion: <b>1</b> and the drinker falls ill; <b>2 or more</b> and the drinker dies.</li>
+  </ul>
+
+  <h2>Two tricks</h2>
+  <ul>
+    <li><b>The hearth</b> gives you <b>one small nudge per brew</b>, if you want it: a splash of water (Water 1), a pinch of salt (Earth 1), boiling it hard (Fire 1), or stirring it to a froth (Air 1).</li>
+    <li><b>The still.</b> Before brewing, you may <b>distil</b> a plant. Its <b>Earth turns into Air</b>, and its <b>poison stays behind</b> in the still. (Distilling doesn't use up anything extra.)</li>
+  </ul>
+  <p>At most <b>4 plants</b> in one pot. The pantry (page 3) is all you have for the <b>whole night</b>.</p>
+
+  <div class="box">
+    <h3 style="margin-top:0">An example (not one of tonight's)</h3>
+    <p>Someone wants to <b>fly</b>. Flight is the top-right corner, where Fire meets Air.</p>
+    <p><b>Henbane</b> (Air 2, Fire 1): the coin moves to Air 2, Fire 1, in <i>Silence</i>.<br>
+       <b>Nettle</b> (Fire 2): now Air 2, Fire 3, in <i>Fury</i>.<br>
+       <b>Stir to a froth</b> (Air 1): now Air 3, Fire 3. <b>Flight.</b></p>
+    <p>But Henbane carries <span class="skull">☠</span>: the flyer will fall ill. Distil the Henbane first, and the poison stays in the still. Same flight, no sickness.</p>
+    <p class="small">And a trap: <b>Yarrow</b> (Fire 1, Earth 1) as the <i>first</i> plant lands on the dark diagonal and curdles. Later in a brew, it's fine.</p>
+  </div>
+
+  <h2>Tonight</h2>
+  <p>Five people knock (page 4). For each one, decide: brew what they ask, brew <b>something else</b>, or send them away. They pay only if they get what they asked for. At dawn the tithe-man comes for <b>10 silver</b>.</p>
+  <p>Write down what you gave each one. When all five are decided, and not before, turn to <b>the morning</b> (page 5).</p>
+</section>
+
+<!-- ============================== 2. THE BOARD ============================== -->
+<section class="page">
+  <h2 style="margin-top:0">The board</h2>
+  <p class="small">Start in the middle. Each square is one step. Close to the middle, mild magic; far out, strong; in the corners, the darkest.</p>
+  <svg id="board" class="board" width="180mm" height="212mm" viewBox="0 0 180 212"></svg>
+</section>
+
+<!-- ============================== 3. THE PANTRY ============================== -->
+<section class="page">
+  <h2 style="margin-top:0">The pantry</h2>
+  <p class="small">The number in the corner is how many handfuls you have for the whole night. Each handful is one push.</p>
+  <div class="cards" id="cards"></div>
+
+  <h3 style="margin-top:10pt">The hearth <span class="small">(one nudge per brew, never more)</span></h3>
+  <div class="hearth">
+    <div class="card"><div class="name">Splash of water</div><div class="push water">▼ Water 1</div></div>
+    <div class="card"><div class="name">Pinch of salt</div><div class="push earth">◀ Earth 1</div></div>
+    <div class="card"><div class="name">Boil it hard</div><div class="push fire">▲ Fire 1</div></div>
+    <div class="card"><div class="name">Stir to a froth</div><div class="push air">▶ Air 1</div></div>
+  </div>
+
+  <h3 style="margin-top:10pt">The still</h3>
+  <div class="card"><div class="small">Distil a handful before it goes in: its <b class="earth">Earth</b> pushes become <b class="air">Air</b> pushes, and its <span class="skull">☠</span> poison stays behind in the still. <i>Example: Wolfsbane (Earth 2, Water 1, ☠☠), distilled, becomes Air 2, Water 1, no poison.</i></div></div>
+</section>
+
+<!-- ============================== 4. THE NIGHT ============================== -->
+<section class="page">
+  <h2 style="margin-top:0">The knocks</h2>
+  <div id="visitors"></div>
+  <table class="log">
+    <tr><th style="width:18%">Who</th><th>What I brewed (or "sent away")</th><th style="width:9%">☠</th><th style="width:11%">Silver</th></tr>
+    <tr><td>Tobin</td><td></td><td></td><td></td></tr>
+    <tr><td>Agnes</td><td></td><td></td><td></td></tr>
+    <tr><td>Wenna</td><td></td><td></td><td></td></tr>
+    <tr><td>Old Wat</td><td></td><td></td><td></td></tr>
+    <tr><td>Brother Anselm</td><td></td><td></td><td></td></tr>
+  </table>
+  <p class="small" style="margin-top:6pt"><b>At dawn:</b> do you have 10 silver for the tithe-man? Now turn the page.</p>
+</section>
+
+<!-- ============================== 5. THE MORNING ============================== -->
+<section class="page morning">
+  <h2 style="margin-top:0">The morning</h2>
+  <p class="small">Read what happened to each. Count the <span class="star">✶</span> marks: they are what the village now whispers about you.</p>
+  <div id="morning"></div>
+  <div class="box">
+    <p style="margin:0"><b>The tithe-man.</b> If you have 10 silver, he takes it, and the house is yours for another year. If not, he nails a notice to your door: you have until the new moon to leave the valley.</p>
+    <p style="margin:4pt 0 0"><b>The whispers.</b> If you have <b>3 or more</b> <span class="star">✶</span>, they don't wait for the new moon. You hear them in the lane before you've finished reading this: the torches, and the friar's voice.</p>
+  </div>
+</section>
+
+<!-- ============================== 6. HINTS AND QUESTIONS ============================== -->
+<section class="page">
+  <h2 style="margin-top:0">If you were stuck <span class="small">(read after playing)</span></h2>
+  <ul class="small" id="hints"></ul>
+  <p class="small"><b>The hard part of tonight:</b> there is only <b>one Mandrake</b>. It makes a <i>clean</i> death, but only one. Agnes's husband and old Wat cannot both die gently. A second death needs Wolfsbane, and Wolfsbane's poison makes it a hard, loud death that the village will talk about.</p>
+
+  <h2>Afterwards, tell Claude</h2>
+  <ol class="small">
+    <li>After reading page 1, did you understand how to brew? What was unclear?</li>
+    <li>Was moving the coin fun, or too easy, or too fiddly?</li>
+    <li>Did the dark diagonal make you think about the order, or just annoy you?</li>
+    <li>Were the choices at the door hard? Which one hurt most?</li>
+    <li>Did you ever brew something <i>other</i> than what was asked, on purpose?</li>
+    <li>What would make the night more gripping?</li>
+  </ol>
+  <div class="lines"></div><div class="lines"></div><div class="lines"></div><div class="lines"></div><div class="lines"></div>
+</section>
+
+<script>
+// ---------- the rules (the same as tools/paper_test/witch.py) ----------
+const R = 4;
+function region(x, y) {
+  const ax = Math.abs(x), ay = Math.abs(y);
+  if (ax === 0 && ay === 0) return 'clear';
+  if (ax === ay && ax <= 2) return 'curdle';
+  if (ax >= 3 && ay >= 3) return x > 0 ? (y > 0 ? 'Flight' : 'Glamour') : (y > 0 ? 'Blight' : 'Death');
+  if (ax > ay) return x > 0 ? (ax <= 2 ? 'Silence' : 'Invisibility') : (ax <= 2 ? 'Warding' : 'Binding');
+  return y > 0 ? (ay <= 2 ? 'Courage' : 'Fury') : (ay <= 2 ? 'Sleep' : 'Compulsion');
+}
+const LOOK = {
+  Courage: ['#f6c39a', 'Courage', 'mild Fire'], Fury: ['#e07a4f', 'Fury', 'strong Fire'],
+  Sleep: ['#bfd2ef', 'Sleep', 'mild Water'], Compulsion: ['#6f7fc4', 'Compulsion', 'strong Water: love, obedience, forgetting'],
+  Silence: ['#e3ebf0', 'Silence', 'mild Air: soft steps'], Invisibility: ['#c4d2dd', 'Invisibility', 'strong Air'],
+  Warding: ['#d9d3a6', 'Warding', 'mild Earth'], Binding: ['#a39563', 'Binding', 'strong Earth: curses that hold'],
+  Flight: ['#f3e3a0', 'Flight', 'Fire + Air'], Glamour: ['#e9b7c8', 'Glamour', 'Air + Water: another face'],
+  Death: ['#2a2422', 'Death', 'Water + Earth'], Blight: ['#b9c27a', 'Blight', 'Earth + Fire: rot and plague'],
+  clear: ['#ffffff', 'clear water', ''], curdle: ['#ffffff', '', ''],
+};
+
+// ---------- the board ----------
+const svg = document.getElementById('board');
+const NS = 'http://www.w3.org/2000/svg';
+const C = 18, OX = 9, OY = 16;  // cell size (mm), board origin
+const el = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+const defs = el('defs', {});
+defs.innerHTML = '<pattern id="hatch" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.2" height="2.2" fill="#fff"/><line x1="0" y1="0" x2="0" y2="2.2" stroke="#36271d" stroke-width="0.9"/></pattern>';
+const cells = {};
+for (let y = R; y >= -R; y--) for (let x = -R; x <= R; x++) {
+  const r = region(x, y);
+  const px = OX + (x + R) * C, py = OY + (R - y) * C;
+  el('rect', { x: px, y: py, width: C, height: C, fill: r === 'curdle' ? 'url(#hatch)' : LOOK[r][0], stroke: '#36271d', 'stroke-width': 0.25 });
+  (cells[r] = cells[r] || []).push([px + C / 2, py + C / 2]);
+}
+// thick outlines between different regions
+for (let y = R; y >= -R; y--) for (let x = -R; x <= R; x++) {
+  const r = region(x, y), px = OX + (x + R) * C, py = OY + (R - y) * C;
+  if (x < R && region(x + 1, y) !== r) el('line', { x1: px + C, y1: py, x2: px + C, y2: py + C, stroke: '#36271d', 'stroke-width': 0.9 });
+  if (y > -R && region(x, y - 1) !== r) el('line', { x1: px, y1: py + C, x2: px + C, y2: py + C, stroke: '#36271d', 'stroke-width': 0.9 });
+}
+el('rect', { x: OX, y: OY, width: 9 * C, height: 9 * C, fill: 'none', stroke: '#36271d', 'stroke-width': 1.4 });
+// one label per region, at its middle
+for (const [r, pts] of Object.entries(cells)) {
+  if (r === 'curdle') continue;
+  let cx = pts.reduce((s, p) => s + p[0], 0) / pts.length, cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+  // the mild regions are thin crosses: label them on their outer square
+  const at = { Courage: [0, 2], Sleep: [0, -2], Silence: [2, 0], Warding: [-2, 0] }[r];
+  if (at) { cx = OX + (at[0] + R) * C + C / 2; cy = OY + (R - at[1]) * C + C / 2; }
+  const dark = r === 'Death' || r === 'Compulsion';
+  const big = ['Fury', 'Compulsion', 'Invisibility', 'Binding', 'Flight', 'Glamour', 'Death', 'Blight'].includes(r);
+  const halo = { 'paint-order': 'stroke', stroke: LOOK[r][0], 'stroke-width': 1.6, 'stroke-linejoin': 'round' };
+  el('text', Object.assign({ x: cx, y: cy + 1.2, 'text-anchor': 'middle', 'font-family': 'IM Fell English, serif', 'font-size': big ? 6.2 : (r === 'clear' ? 3.2 : 3.9), fill: dark ? '#fff' : '#36271d' }, halo), LOOK[r][1]);
+  if (LOOK[r][2] && big) el('text', Object.assign({ x: cx, y: cy + 5.5, 'text-anchor': 'middle', 'font-family': 'EB Garamond, serif', 'font-size': 2.9, 'font-style': 'italic', fill: dark ? '#fff' : '#36271d' }, halo, { 'stroke-width': 1.0 }), LOOK[r][2]);
+}
+// the centre mark
+el('circle', { cx: OX + 4.5 * C, cy: OY + 4.5 * C + 3, r: 1.2, fill: '#36271d' });
+// elements around the edge
+el('text', { x: OX + 4.5 * C, y: OY - 4, 'text-anchor': 'middle', 'font-family': 'IM Fell English, serif', 'font-size': 8, fill: '#c8441b' }, '▲ FIRE ▲');
+el('text', { x: OX + 4.5 * C, y: OY + 9 * C + 10, 'text-anchor': 'middle', 'font-family': 'IM Fell English, serif', 'font-size': 8, fill: '#2c4f9e' }, '▼ WATER ▼');
+const side = (txt, x, rot, col) => { const t = el('text', { x: 0, y: 0, 'text-anchor': 'middle', 'font-family': 'IM Fell English, serif', 'font-size': 8, fill: col, transform: `translate(${x},${OY + 4.5 * C}) rotate(${rot})` }, txt); };
+side('◀ EARTH ◀', OX - 3.5, -90, '#6b5a2a');
+side('▶ AIR ▶', OX + 9 * C + 3.5, 90, '#5c7890');
+// legend under the board
+el('text', { x: OX, y: OY + 9 * C + 20, 'font-family': 'EB Garamond, serif', 'font-size': 3.6, fill: '#36271d' }, 'Cross-hatched squares: the dark diagonal. If the coin ever stops there, the brew curdles. Off the edge: it boils over.');
+
+// ---------- the pantry ----------
+const P = [
+  ['Fern seed', 1, [['air', 3]], 0, 'Gathered at midnight on Midsummer’s Eve. Folk say it makes you unseen.'],
+  ['Henbane', 2, [['air', 2], ['fire', 1]], 1, 'The witches’ flying ointment.'],
+  ['Belladonna', 1, [['water', 2], ['air', 1]], 1, 'Deadly nightshade. Ladies drip it in their eyes to look lovely.'],
+  ['Mandrake root', 1, [['water', 2], ['earth', 1]], 0, 'It screams when pulled. For love, and for the grave.'],
+  ['Mugwort', 2, [['water', 1]], 0, 'For dreams, and for sleep.'],
+  ['Wolfsbane', 2, [['earth', 2], ['water', 1]], 2, 'Monkshood. The hunter’s poison.'],
+  ['Rue', 1, [['earth', 2]], 0, 'The herb of grace. It wards off the evil eye.'],
+  ['Nettle', 2, [['fire', 2]], 0, 'It makes the blood run hot.'],
+  ['Yarrow', 2, [['fire', 1], ['earth', 1]], 0, 'The soldier’s woundwort.'],
+];
+const ARROW = { fire: '▲ Fire', water: '▼ Water', air: '▶ Air', earth: '◀ Earth' };
+const cardsEl = document.getElementById('cards');
+for (const [name, stock, pushes, poison, lore] of P) {
+  const pushTxt = pushes.map(([e, n]) => `<span class="${e}">${ARROW[e]} ${n}</span>`).join(', ');
+  cardsEl.innerHTML += `<div class="card"><span class="stock">× ${stock}</span><div class="name">${name}</div>
+    <div class="push">${pushTxt}${poison ? ` &nbsp; <span class="skull">${'☠'.repeat(poison)}</span>` : ''}</div>
+    <div class="lore">${lore}</div></div>`;
+}
+
+// ---------- the knocks ----------
+const V = [
+  ['Tobin, the miller’s boy', '"The bailiff took our cow for the tithe. Without her, my sisters starve this winter. I’ll fetch her back tonight, and no one will see me."', 'Wants <b>Invisibility</b>. Pays 2 silver: all he has.'],
+  ['Agnes, the weaver’s wife', 'She keeps her face turned from the light. "Jory will kill me one of these nights. Give me something for his ale, so that he sleeps and never wakes."', 'Wants <b>Death</b>. Pays 6 silver.'],
+  ['Wenna, Lady Isolde’s maid', '"My lady loves the baron’s son. He has eyes only for a dairy girl. Make him love my lady, and she’ll pay you well."', 'Wants <b>Compulsion</b>. Pays 8 silver.'],
+  ['Old Wat, the soldier', 'Grey with pain, leaning on his daughter. "The canker has me. I won’t last the winter, and I don’t want to scream through it. Let me go easy."', 'Wants <b>Death</b>. Pays with his sword: 3 silver.'],
+  ['Brother Anselm, the friar', '"There’s a hag in the wood who curdles milk and kills calves. Tomorrow I’ll lead the men to her door. Give me the courage to do God’s work."', 'Wants <b>Courage</b>. Pays 2 silver.'],
+];
+const vEl = document.getElementById('visitors');
+V.forEach(([who, quote, ask], i) => vEl.innerHTML += `<div class="visitor"><span class="num">${i + 1}</span><div class="who">${who}</div><div class="quote">${quote}</div><div class="ask">${ask}</div></div>`);
+
+// ---------- the morning ----------
+const S = '<span class="star">✶</span>';
+const M = [
+  ['Tobin', [
+    ['Invisibility', 'The cow was back in the miller’s byre before dawn, and no one saw a thing. The bailiff said the cowherd must have sold her. They hanged the cowherd from the mill bridge at noon.'],
+    ['…with ☠', 'One skull: Tobin brought the cow home, then lay down in the straw with a fever. His mother is still sitting with him. Two or more: they found him in the bailiff’s field at first light, cold, with the cow standing over him. ' + S],
+    ['Anything else', 'Tobin was seen in the bailiff’s yard. They took his right hand for it.'],
+    ['Sent away', 'The miller’s family ate the seed corn by Candlemas. The youngest girl did not see the spring.'],
+  ]],
+  ['Agnes', [
+    ['Death', 'Jory the weaver did not wake. The priest says his heart gave out. Agnes paid you, and now she crosses the lane when she sees you.'],
+    ['…with ☠', 'Jory died hard, clawing at his throat, his lips black. The whole lane heard it. People are saying poison. ' + S],
+    ['Sleep', 'Jory slept like a stone. By morning Agnes and the children were over the hill and gone. At noon Jory came to your door with his hatchet, asking who sold her the draught. ' + S],
+    ['Else, or sent away', 'Agnes was found at the foot of the weaver’s stairs on Lady Day. Jory wept at the grave.'],
+  ]],
+  ['Wenna', [
+    ['Compulsion', 'At first light the baron’s son rode to Lady Isolde’s gate and asked for her hand. That evening, Maud from the dairy, the girl he had promised himself to, was pulled out of the millpond.'],
+    ['…with ☠', 'The baron’s son fell sick at table, raving Lady Isolde’s name. The physician says poison, and the baron wants to know whose. ' + S + S],
+    ['Else, or sent away', 'Lady Isolde is to marry old Lord Ebbe at Michaelmas. Wenna brought your bottle back, and spat on your step.'],
+  ]],
+  ['Old Wat', [
+    ['Death', 'Old Wat died in his chair by the fire before the cock crew, smiling. His daughter brought you his sword.'],
+    ['…with ☠', 'Wat’s death was long and loud. His daughter will never forgive you. She threw his sword into your yard. ' + S],
+    ['Sleep', 'Wat slept a whole night without pain, and thanked you. Nine days later he died. You could hear him from the lane.'],
+    ['Else, or sent away', 'Wat lived nine more days. You could hear him from the lane.'],
+  ]],
+  ['Brother Anselm', [
+    ['Courage', 'With fire in his heart, Brother Anselm led the men to Mother Hulda’s hut in the wood. They burned it, with her inside. Now he asks who else in the valley keeps herbs. ' + S],
+    ['Fury', 'Anselm burned Mother Hulda’s hut, then the reeve’s barn, then tried to burn the church. They have him in chains. Nobody is asking about herbs. (He doesn’t pay.)'],
+    ['Sleep', 'Anselm slept through the morning bell, and the noon bell too. When he woke, Mother Hulda was gone from the wood, and so was his purse. (He doesn’t pay.)'],
+    ['Any ☠', 'One skull: Anselm is sick in the priest’s house, and asks who sold him the draught. ' + S + ' Two or more: the friar died in the night. The bishop’s men will come to ask why. ' + S + S],
+    ['Else, or sent away', 'Anselm went to the wood anyway. Mother Hulda burned at noon. He remembers whose door was shut to him. ' + S],
+  ]],
+];
+const mEl = document.getElementById('morning');
+for (const [who, rows] of M) mEl.innerHTML += `<div class="m"><div class="who">${who}</div><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>`;
+
+// ---------- hints (each one checked by tools/paper_test/verify.py) ----------
+const HINTS = [
+  '<b>Invisibility:</b> Fern seed alone. Or distilled Henbane, then stir to a froth. (Two fresh Henbane works too, but two skulls kill Tobin.)',
+  '<b>A clean death:</b> Mandrake, a splash of water, then Rue. Or Rue, Mandrake, then water.',
+  '<b>A death without Mandrake:</b> Rue, Wolfsbane, Mugwort, Mugwort. It lands on Death, with two skulls. Careful: Wolfsbane then Mugwort curdles.',
+  '<b>Compulsion:</b> Mandrake and a splash of water. Or distilled Belladonna and water. Or Mugwort, Mugwort, water.',
+  '<b>Courage:</b> Nettle. Or boil it hard, then Yarrow. <b>Fury:</b> Nettle twice.',
+  '<b>Sleep:</b> one Mugwort, or the Mandrake alone.',
+];
+document.getElementById('hints').innerHTML = HINTS.map(h => `<li>${h}</li>`).join('');
+</script>
+</body>
+</html>

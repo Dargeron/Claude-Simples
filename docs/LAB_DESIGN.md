@@ -2,6 +2,8 @@
 
 *Draft for discussion, 25 October 2026. Simples in 3D (Unity, PC first). Nothing here is decided until Albert says so.*
 
+> **Superseded in part (26 October 2026):** the potions are now witchcraft, not medicine, and the brewing rules (sections 3 to 8 here) are replaced by `BREWING.md`: a map of the four elements, plants that push the brew, and dark choices at the door. The stations, tools and controls described here still stand.
+
 The Lab is the core of the game: plants come in, potions go out, and in between the player has to think, calculate, plan and stay organised. This document collects everything the Lab could contain, how each part works, and what should make it fun. The first Unity prototype will build a subset of it (see the last section).
 
 ## Decisions so far (from Albert)
