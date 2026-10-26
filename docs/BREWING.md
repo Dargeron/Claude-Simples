@@ -1,5 +1,7 @@
 # How a potion is made: the witch's version
 
+> **Superseded (26 October 2026)** for the brewing mechanics by `ALCHEMY.md`, which follows Albert's design: four hidden elements per plant part, six processes, three Ingredients triangulated on the 20 × 20 Alchemy Table, and a cauldron skill game. The darkness, the choices at the door and the plants below still stand.
+
 *26 October 2026. Replaces the first, medicinal draft of this file (it is in git history). Decided by Albert today: witch and alchemist magic, not medicine; the game may go fully dark, with life-or-death choices, like Papers, Please; a chart of the four elements; traditional witch plants. Being tried on paper first: `docs/paper_test/witch_night.pdf`.*
 
 ## 1. The idea in four lines
