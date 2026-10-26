@@ -1,54 +1,95 @@
 # The Alchemy Table, the six paths and the cauldron
 
-*26 October 2026. For Albert's review. Built on Albert's design of the same day: plant parts carry four hidden element values; six processes each keep two elements; three Ingredients are triangulated on a 20 × 20 Alchemy Table, where every square holds a potion (or nothing) to discover; the cauldron is a skill game that sets the odds. This replaces the brewing rules in `BREWING.md` (the coin-on-a-map system).*
+*26 October 2026. For Albert's review. Built on Albert's design of the same day: plant parts carry four hidden element values; six processes each keep two elements; three Ingredients are triangulated on the Alchemy Table (first 20 × 20, now 25 × 25: see section 0), where every square holds a potion (or nothing) to discover; the cauldron is a skill game that sets the odds. This replaces the brewing rules in `BREWING.md` (the coin-on-a-map system).*
 
 *Status of each part: **decided** = Albert said so; **proposal** = for him to judge.*
 
-## 0. Decided after the first review (26 October 2026)
+## 0. Decided after the reviews (26 October 2026)
 
-- **The Table is design 2:** a brass, astrolabe-like instrument (`art/alchemy_table/2_astrolabe.jpg`).
+### The Table: 25 × 25, in 24 regions of magic (second review)
+
+![The Table](../art/alchemy_table/6_table25.jpg)
+
+- **Size:** 25 × 25 squares. Columns are lettered **A–Y** from the Earth edge; rows are numbered **1–25** from the Water edge. The middle square is **M13**. A place is written like *N·16*.
+- **Regions:** the grid is cut into **5 × 5 regions of 5 × 5 squares**. That makes **24 regions of magic** around an **empty centre, Prima Materia**: too little magic there for anything to take form.
+- **Every potion is one single square.** Most squares are empty, and that's intended.
+- **About 72 potions:** 3 per region on average (Albert, second review). They're proposed, region by region, in `REGIONS.md`.
+- **Incense (suffumigation) is how potions are found.** It shows which squares in its patch hold something, and something about it. Finding a new potion is meticulous work, not luck.
+- **The Table is design 2:** a brass, astrolabe-like instrument. The region names are engraved on it; the potions inside them are not.
+- **Two rings of regions:**
+  - The **inner ring** holds eight common magics, the ones a village asks for.
+  - The **outer ring** holds sixteen great and terrible ones, much harder to reach.
+
+### The 24 regions (names are a proposal; the full write-up is in `REGIONS.md`)
+
+The map's logic: Fire up, Water down, Air right, Earth left.
+- The four **arms** (straight out from the centre) are the pure elements at full strength.
+- The four **corners** are two elements at full strength together: the darkest magic.
+- The other outer regions **blend** an arm with its neighbouring corner.
+- The inner ring is the same compass at a gentle strength.
+
+| | Earth side | | | | Air side |
+|---|---|---|---|---|---|
+| **Fire** | **Blight** · rot, murrain, plague | **Madness** · fevers of the mind | **Fury** · rage, fire in the blood | **Passion** · desire, lust | **Flight** · the witches' ride |
+| | **Stone** · iron skin, petrifying | *Strength* · vigour, endurance | *Courage* · a bold heart | *Fortune* · luck at dice and market | **Storms** · wind, hail, lightning |
+| | **Curses** · hexes, the evil eye | *Warding* · against harm and spirits | Prima Materia · nothing takes form | *Silence* · soft steps, closed mouths | **Invisibility** · unseen |
+| | **Fertility** · wombs and fields, opened or shut | *Healing* · fevers, wounds, mending | *Sleep* · rest and dreams | *Allure* · beauty, charm | **Illusion** · mist and false sights |
+| **Water** | **Death** · the last sleep | **Necromancy** · the dead speak | **Compulsion** · love, obedience, forgetting | **Prophecy** · true dreams, scrying | **Shapeshifting** · another face, another body |
+
+*Italic* = inner ring (8). **Bold** = outer ring (16): the arms Fury, Invisibility, Compulsion and Curses; the corners Flight, Shapeshifting, Death and Blight; and eight blends.
+
+The data is in `unity/Assets/Simples/Data/regions.json`, and the drawing script is `tools/alchemy/table25.py`.
+
+### Drawing on the Table by hand (proposal)
+
+![A brew on the Table](../art/alchemy_table/7_table25_brew.jpg)
+
+1. **Tokens.** A made Ingredient comes with its square stamped on its brass token (*Fern, fermented: V·14*). Set it down and it clicks into that exact point.
+2. **The halving compass.** Open it across two tokens and press: a nail goes in at their exact middle.
+3. **Silk threads.** Run a thread from the third token to that nail. Do the same for a second pair. **The two threads cross at the potion.**
+
+In the example, Wolfsbane calcined (F·20), Vervain decocted (M·15) and Fern fermented (V·14) land on **N·16, in Courage**. That's inside the patch where incense had shown something.
+
+Later instruments:
+- a **2 : 1 proportional compass**, which shows the third-ingredient window;
+- a **trigon** that finds the centre in one move, as a late-game convenience.
+
+### Reach and growth
+
+- **No repeated Ingredient** in one potion.
+- **Growth:** a later tool **doubles** one Ingredient's elements. A doubled token may lie beyond the grid, in the open rings around it. That's how the outer regions are reached. This replaces the "spread" proposal, which is dropped.
+- Checked over all 34,220 brews of the ten prototype plants:
+
+| | Inner ring reached | Outer ring reached | Brews landing in the empty centre |
+|---|---|---|---|
+| Plain plants | 195 / 200 squares | 44 / 400 | 40% |
+| One Ingredient doubled | 200 / 200 | 269 / 400 | 22% |
+| Two doubled | 200 / 200 | 387 / 400 | 15% |
+
+So:
+- Early in the game, the eight common magics are open and the outer ring is barely touched.
+- The doubling tool opens it up.
+- A random brew lands in the empty centre 40% of the time, which is why careful aiming matters.
+
+(The first review's size check, 21 / 27 / 33 squares a side, is in this file's git history.)
+
+### Decided at the first review
+
 - **Triangulation is option B,** the centre of the triangle, found with the brass tools.
-- **Players do it by hand.** An Ingredient's exact place (for example *Q·13*) is known only once it has been made. Before that, the plant's element words are the guide to which path to try. The player sets the tokens on the Table and draws the lines with its tools to see where a potion would land. Brewing at random is still allowed.
-- **A sparse Table in regions.** The Table is divided into an odd grid of regions (glamours, warding and so on), with a near-empty central region: not enough magic there. Each region keeps its stronger, crazier magic in its outer layers, which are much harder to reach.
-- **Growth.** A later tool doubles one Ingredient's elements. The Table grows, with empty space around the grid where such Ingredients lie, and that is how the outer layers are reached. This replaces the "spread" proposal in section 1.
+- **Players do it by hand.** An Ingredient's exact place is known only once it has been made. Before that, the plant's element words guide which path to try. Brewing at random is still allowed.
 
-### How big (checked with `tools/alchemy/table_size.py`, ten prototype plants)
+## 1. The Table (decided)
 
-| Table | Plain plants reach | With one Ingredient doubled | With two doubled | Random brews landing in the empty centre (plain) |
-|---|---|---|---|---|
-| 21 × 21 (regions of 7 × 7) | inner layers, most of the middle | nearly all | all | 64% |
-| **27 × 27 (regions of 9 × 9)** | **inner layers only** | **middle layers, a quarter of the outer** | **most of the outer** | **81%** |
-| 33 × 33 (regions of 11 × 11) | part of the inner layers | inner and some middle | middle, a sixth of the outer | 93% |
-
-## 1. The Table (decided, with one tuning knob proposed)
-
-- **Map:** Air to the right, Earth to the left, Fire up, Water down. The grid is 20 × 20 squares; each square is one unit of element.
+- **Map:** Air to the right, Earth to the left, Fire up, Water down. The grid is 25 × 25 squares (it was 20 × 20 before the second review); each square is one unit of element.
 - **An Ingredient** is a plant part plus one of the six processes. It sits at one exact point (to the decimal): the two elements the process keeps give its two coordinates.
 - **Opposites cancel.** A process that keeps Fire and Water lands on the vertical axis at *Fire − Water*. Air and Earth give the horizontal axis.
 - **The potion** lands at the **centre of the triangle** of its three Ingredients, which is their average. It's found with Albert's compass circles: each pair of circles marks the middle of a side; a line from each token to the opposite middle; the three lines meet at the potion. See the film `Simples-circles-explained.mp4` for why this point, and not the one where the circles' own lines meet.
 - **The third-ingredient window.** With two tokens down, the Table can show the small window where the third must go to land on a chosen square.
 - **No repeated Ingredient** in one potion. The same plant prepared two different ways counts as two different Ingredients. That's an assumption: Albert, say if not.
 
-### The spread (proposal)
-
-An average always pulls toward the middle. With the ten prototype plants, plain averaging reaches **269 of the 400 squares**, and **none** of the outermost ring.
-
-The fix is one number: the Table stretches every Ingredient's position by a **spread** factor before triangulating.
-- On the 3D table, this means ingredient tokens may lie out on the Table's broad frame, beyond the grid. Potions only ever land inside the grid.
-- A brew whose centre falls outside the grid **boils over**.
-
-| Spread | Squares reached | Outer ring reached | Brews that fall off |
-|---|---|---|---|
-| 1.0 (plain average) | 269 / 400 | 0 / 76 | 0% |
-| 1.25 | 368 / 400 | 50 / 76 | 0.2% |
-| **1.4 (prototype default)** | **392 / 400** | **68 / 76** | **0.9%** |
-| 1.6 | 399 / 400 | 75 / 76 | 3.1% |
-
-At 1.4, the third-ingredient window is about **2 × 2** squares instead of 3 × 3. The prototype will let you change the spread from its menu.
-
 ### Aiming with rough words
 
-With only the five words (very low, low, average, strong, very strong), a player aiming at a square hits it exactly **57%** of the time, and always lands on it or a neighbour. That's checked over 200,000 simulated brews. The exact-number instrument later makes aiming precise.
+With only the five words (very low, low, average, strong, very strong), a player aiming at a square hits it exactly **57%** of the time, and always lands on it or a neighbour. That's checked over 200,000 simulated brews, on the 20 × 20 Table. The exact-number instrument later makes aiming precise. Since every Ingredient's square is stamped once it's made, rough words only matter when choosing what to make.
 
 ## 2. The ten prototype plants (proposal)
 
@@ -185,6 +226,6 @@ The cauldron gives a quality *q* from 0 to 1 (time spent in the bands, weighted 
 ## 5. Open questions for Albert
 
 1. Is the **same plant prepared two ways** allowed in one potion?
-2. **Spread:** keep 1.4 as the prototype default?
+2. **The 24 regions and their 72 potions:** see the questions at the end of `REGIONS.md`.
 3. **Art:** in the game, everything is printed in two inks and only magic is in colour. Should the Alchemy Table be printed like the rest of the Lab, or be one of the few magical things in full colour?
-4. **Names:** the six paths, and the placeholder areas on the concept maps (Courage, Fury, Flight, Silence, Invisibility, Glamour, Dreams, Compulsion, Healing, Death, Binding, Warding, Blight, Small charms).
+4. **Names of the six paths.**

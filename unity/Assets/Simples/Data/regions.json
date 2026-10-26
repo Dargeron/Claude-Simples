@@ -1,0 +1,208 @@
+{
+  "note": "The 24 regions of magic on the 25 x 25 Alchemy Table, plus the empty centre (ring 0). x runs Earth (-2) to Air (+2), y Water (-2) to Fire (+2); ring 1 is the eight common magics, ring 2 the sixteen great ones. Columns A-Y from the Earth edge, rows 1-25 from the Water edge. Drawn by tools/alchemy/table25.py.",
+  "size": 25,
+  "regionSize": 5,
+  "columns": "ABCDEFGHIJKLMNOPQRSTUVWXY",
+  "regions": [
+    {
+      "name": "Blight",
+      "gist": "rot, murrain, plague",
+      "x": -2,
+      "y": 2,
+      "ring": 2,
+      "squares": "A21-E25"
+    },
+    {
+      "name": "Madness",
+      "gist": "fevers of the mind",
+      "x": -1,
+      "y": 2,
+      "ring": 2,
+      "squares": "F21-J25"
+    },
+    {
+      "name": "Fury",
+      "gist": "rage, fire in the blood",
+      "x": 0,
+      "y": 2,
+      "ring": 2,
+      "squares": "K21-O25"
+    },
+    {
+      "name": "Passion",
+      "gist": "desire, lust",
+      "x": 1,
+      "y": 2,
+      "ring": 2,
+      "squares": "P21-T25"
+    },
+    {
+      "name": "Flight",
+      "gist": "the witches' ride",
+      "x": 2,
+      "y": 2,
+      "ring": 2,
+      "squares": "U21-Y25"
+    },
+    {
+      "name": "Stone",
+      "gist": "iron skin, petrifying",
+      "x": -2,
+      "y": 1,
+      "ring": 2,
+      "squares": "A16-E20"
+    },
+    {
+      "name": "Strength",
+      "gist": "vigour, endurance",
+      "x": -1,
+      "y": 1,
+      "ring": 1,
+      "squares": "F16-J20"
+    },
+    {
+      "name": "Courage",
+      "gist": "a bold heart",
+      "x": 0,
+      "y": 1,
+      "ring": 1,
+      "squares": "K16-O20"
+    },
+    {
+      "name": "Fortune",
+      "gist": "luck at dice and market",
+      "x": 1,
+      "y": 1,
+      "ring": 1,
+      "squares": "P16-T20"
+    },
+    {
+      "name": "Storms",
+      "gist": "wind, hail, lightning",
+      "x": 2,
+      "y": 1,
+      "ring": 2,
+      "squares": "U16-Y20"
+    },
+    {
+      "name": "Curses",
+      "gist": "hexes, the evil eye",
+      "x": -2,
+      "y": 0,
+      "ring": 2,
+      "squares": "A11-E15"
+    },
+    {
+      "name": "Warding",
+      "gist": "against harm and spirits",
+      "x": -1,
+      "y": 0,
+      "ring": 1,
+      "squares": "F11-J15"
+    },
+    {
+      "name": "Prima Materia",
+      "gist": "too little magic to take form",
+      "x": 0,
+      "y": 0,
+      "ring": 0,
+      "squares": "K11-O15"
+    },
+    {
+      "name": "Silence",
+      "gist": "soft steps, closed mouths",
+      "x": 1,
+      "y": 0,
+      "ring": 1,
+      "squares": "P11-T15"
+    },
+    {
+      "name": "Invisibility",
+      "gist": "unseen",
+      "x": 2,
+      "y": 0,
+      "ring": 2,
+      "squares": "U11-Y15"
+    },
+    {
+      "name": "Fertility",
+      "gist": "wombs and fields, opened or shut",
+      "x": -2,
+      "y": -1,
+      "ring": 2,
+      "squares": "A6-E10"
+    },
+    {
+      "name": "Healing",
+      "gist": "fevers, wounds, mending",
+      "x": -1,
+      "y": -1,
+      "ring": 1,
+      "squares": "F6-J10"
+    },
+    {
+      "name": "Sleep",
+      "gist": "rest and dreams",
+      "x": 0,
+      "y": -1,
+      "ring": 1,
+      "squares": "K6-O10"
+    },
+    {
+      "name": "Allure",
+      "gist": "beauty, charm",
+      "x": 1,
+      "y": -1,
+      "ring": 1,
+      "squares": "P6-T10"
+    },
+    {
+      "name": "Illusion",
+      "gist": "mist and false sights",
+      "x": 2,
+      "y": -1,
+      "ring": 2,
+      "squares": "U6-Y10"
+    },
+    {
+      "name": "Death",
+      "gist": "the last sleep",
+      "x": -2,
+      "y": -2,
+      "ring": 2,
+      "squares": "A1-E5"
+    },
+    {
+      "name": "Necromancy",
+      "gist": "the dead speak",
+      "x": -1,
+      "y": -2,
+      "ring": 2,
+      "squares": "F1-J5"
+    },
+    {
+      "name": "Compulsion",
+      "gist": "love, obedience, forgetting",
+      "x": 0,
+      "y": -2,
+      "ring": 2,
+      "squares": "K1-O5"
+    },
+    {
+      "name": "Prophecy",
+      "gist": "true dreams, scrying",
+      "x": 1,
+      "y": -2,
+      "ring": 2,
+      "squares": "P1-T5"
+    },
+    {
+      "name": "Shapeshifting",
+      "gist": "another face, another body",
+      "x": 2,
+      "y": -2,
+      "ring": 2,
+      "squares": "U1-Y5"
+    }
+  ]
+}

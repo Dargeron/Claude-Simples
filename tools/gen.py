@@ -2,8 +2,16 @@
 """Generate an image with Vertex AI Gemini image model. usage: gen.py out.png aspect size 'prompt' [ref.png ...]"""
 import sys, json, base64, subprocess, urllib.request, os
 out, aspect, size, prompt = sys.argv[1:5]; refs=sys.argv[5:]
-P=os.environ.get('SIMPLES_GCP_PROJECT') or sys.exit('set SIMPLES_GCP_PROJECT to the Google Cloud project that has Vertex AI enabled')
 env=dict(os.environ); env.pop('CLOUDSDK_AUTH_ACCESS_TOKEN',None)
+# a service-account key (its JSON, or that JSON in base64) in SIMPLES_GCP_KEY signs gcloud in on first use;
+# the key is written only to ~/.config/gcloud, never into the repo
+key=os.environ.get('SIMPLES_GCP_KEY','').strip()
+if key and not key.startswith('{'): key=base64.b64decode(key).decode()
+if key and not subprocess.run(['gcloud','auth','list','--filter=status:ACTIVE','--format=value(account)'],env=env,capture_output=True,text=True).stdout.strip():
+    kf=os.path.expanduser('~/.config/gcloud/simples-key.json'); os.makedirs(os.path.dirname(kf),exist_ok=True)
+    with os.fdopen(os.open(kf,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600),'w') as f: f.write(key)
+    subprocess.check_call(['gcloud','auth','activate-service-account','--key-file',kf,'--quiet'],env=env)
+P=os.environ.get('SIMPLES_GCP_PROJECT') or (json.loads(key).get('project_id') if key else None) or sys.exit('set SIMPLES_GCP_KEY (a service-account key) or SIMPLES_GCP_PROJECT with gcloud logged in')
 tok=subprocess.check_output(['gcloud','auth','print-access-token'],env=env).decode().strip()
 parts=[{'text':prompt}]
 for r in refs: parts.append({'inlineData':{'mimeType':'image/png','data':base64.b64encode(open(r,'rb').read()).decode()}})

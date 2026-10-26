@@ -1,6 +1,5 @@
 {
   "note": "Prototype plants for the Alchemy Table test. Element values 1.0-10.0. Map: x = Air (+) / Earth (-), y = Fire (+) / Water (-).",
-  "spread": 1.4,
   "processes": {
     "Calcination": [
       "Fire",

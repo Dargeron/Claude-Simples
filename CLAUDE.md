@@ -58,7 +58,7 @@ docs/                DESIGN.md (design doc and build log), STATUS.md, original G
 - **Tools:**
   - Python 3 with numpy, pillow, scipy and scikit-image.
   - `ffmpeg` for the audio scripts.
-  - The `gcloud` CLI, logged in, for `tools/gen.py`. It also needs `SIMPLES_GCP_PROJECT` set to the Google Cloud project with Vertex AI enabled; ask Albert for it.
+  - The `gcloud` CLI for `tools/gen.py`, signed in to a Google Cloud project with Vertex AI enabled. In a cloud session, Albert stores a service-account key (role Vertex AI User only) in the environment variable `SIMPLES_GCP_KEY`; `gen.py` signs in with it and takes the project from it. Elsewhere, log in with gcloud and set `SIMPLES_GCP_PROJECT`.
 
 ## Build and run
 
