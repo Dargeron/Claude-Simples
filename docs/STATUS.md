@@ -17,7 +17,7 @@
   - The witch's-night coin system in `docs/BREWING.md` is superseded; its darkness and its choices at the door still stand.
 - **Next steps (agreed with Albert on 26 October; slow and steady):**
   1. **Agree the 24 regions and their 72 potions:** `docs/REGIONS.md`, with Albert's questions at its end.
-  2. **Concept art of the Table** in a new direction: chalked circles, as in Fullmetal Alchemist, with brass and aluminium instruments. About ten prototypes, made with Vertex AI (`tools/gen.py`) once Albert stores a service-account key in the environment as `SIMPLES_GCP_KEY`.
+  2. **Concept art of the Table** in a new direction: chalked circles, as in Fullmetal Alchemist, with brass and aluminium instruments. About ten prototypes, made with Vertex AI (`tools/gen.py`; working since 26 October, first probe in `art/alchemy_fma/`), after Albert reworks the regions.
   3. **The Unity prototype of the Table** in the Lab:
      - the ten plants with their element words;
      - processes picked from a menu, with an Ingredient's square stamped once it's made;

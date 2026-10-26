@@ -58,7 +58,10 @@ docs/                DESIGN.md (design doc and build log), STATUS.md, original G
 - **Tools:**
   - Python 3 with numpy, pillow, scipy and scikit-image.
   - `ffmpeg` for the audio scripts.
-  - The `gcloud` CLI for `tools/gen.py`, signed in to a Google Cloud project with Vertex AI enabled. In a cloud session, Albert stores a service-account key (role Vertex AI User only) in the environment variable `SIMPLES_GCP_KEY`; `gen.py` signs in with it and takes the project from it. Elsewhere, log in with gcloud and set `SIMPLES_GCP_PROJECT`.
+  - The `gcloud` CLI for `tools/gen.py`, signed in to a Google Cloud project with Vertex AI enabled.
+    - In a cloud session, run `gcloud auth login --no-launch-browser` (its stdin from a FIFO held open in the background), give Albert the link, and feed it the code he pastes back. Then run `gcloud config set project ...`; `gen.py` uses that project.
+    - Unset `CLOUDSDK_AUTH_ACCESS_TOKEN` first: the environment sets one that overrides the login (`gen.py` drops it itself).
+    - Alternatives: a service-account key in `SIMPLES_GCP_KEY`, or `SIMPLES_GCP_PROJECT` with any logged-in gcloud.
 
 ## Build and run
 

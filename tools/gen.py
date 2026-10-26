@@ -11,7 +11,9 @@ if key and not subprocess.run(['gcloud','auth','list','--filter=status:ACTIVE','
     kf=os.path.expanduser('~/.config/gcloud/simples-key.json'); os.makedirs(os.path.dirname(kf),exist_ok=True)
     with os.fdopen(os.open(kf,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,0o600),'w') as f: f.write(key)
     subprocess.check_call(['gcloud','auth','activate-service-account','--key-file',kf,'--quiet'],env=env)
-P=os.environ.get('SIMPLES_GCP_PROJECT') or (json.loads(key).get('project_id') if key else None) or sys.exit('set SIMPLES_GCP_KEY (a service-account key) or SIMPLES_GCP_PROJECT with gcloud logged in')
+P=(os.environ.get('SIMPLES_GCP_PROJECT') or (json.loads(key).get('project_id') if key else None)
+   or subprocess.run(['gcloud','config','get-value','project'],env=env,capture_output=True,text=True).stdout.strip()
+   or sys.exit('set SIMPLES_GCP_KEY (a service-account key), SIMPLES_GCP_PROJECT, or a gcloud project'))
 tok=subprocess.check_output(['gcloud','auth','print-access-token'],env=env).decode().strip()
 parts=[{'text':prompt}]
 for r in refs: parts.append({'inlineData':{'mimeType':'image/png','data':base64.b64encode(open(r,'rb').read()).decode()}})
