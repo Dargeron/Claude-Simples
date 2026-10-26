@@ -1,103 +1,155 @@
 {
-  "note": "The 24 regions of magic on the 25 x 25 Alchemy Table, plus the empty centre (ring 0). x runs Earth (-2) to Air (+2), y Water (-2) to Fire (+2); ring 1 is the eight common magics, ring 2 the sixteen great ones. Columns A-Y from the Earth edge, rows 1-25 from the Water edge. Drawn by tools/alchemy/table25.py.",
+  "note": "The branches of magic on the 25 x 25 Alchemy Table: 16 great branches (ring 2), 8 minor branches (ring 1) and the empty centre (ring 0). x runs Earth (-2) to Air (+2), y Water (-2) to Fire (+2). Columns A-Y from the Earth edge, rows 1-25 from the Water edge. The potions are in docs/REGIONS.md. Drawn by tools/alchemy/table25.py.",
   "size": 25,
   "regionSize": 5,
   "columns": "ABCDEFGHIJKLMNOPQRSTUVWXY",
   "regions": [
     {
-      "name": "Blight",
-      "gist": "rot, murrain, plague",
+      "name": "Forgecraft",
+      "gist": "golems, the deep forge",
       "x": -2,
       "y": 2,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Fire",
+        "Earth"
+      ],
       "squares": "A21-E25"
     },
     {
-      "name": "Madness",
-      "gist": "fevers of the mind",
+      "name": "Spiritmancy",
+      "gist": "souls, ghosts, pacts",
       "x": -1,
       "y": 2,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Fire"
+      ],
       "squares": "F21-J25"
     },
     {
-      "name": "Fury",
-      "gist": "rage, fire in the blood",
+      "name": "Evocation",
+      "gist": "flame and unmaking",
       "x": 0,
       "y": 2,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Fire"
+      ],
       "squares": "K21-O25"
     },
     {
-      "name": "Passion",
-      "gist": "desire, lust",
+      "name": "Heartcraft",
+      "gist": "feeling as a fire",
       "x": 1,
       "y": 2,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Fire"
+      ],
       "squares": "P21-T25"
     },
     {
-      "name": "Flight",
-      "gist": "the witches' ride",
+      "name": "Levinmancy",
+      "gist": "lightning, radiance",
       "x": 2,
       "y": 2,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Fire",
+        "Air"
+      ],
       "squares": "U21-Y25"
     },
     {
-      "name": "Stone",
-      "gist": "iron skin, petrifying",
+      "name": "Shaping",
+      "gist": "stone, metal, gold",
       "x": -2,
       "y": 1,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Earth"
+      ],
       "squares": "A16-E20"
     },
     {
-      "name": "Strength",
-      "gist": "vigour, endurance",
+      "name": "Hob",
+      "gist": "small things that wake",
       "x": -1,
       "y": 1,
       "ring": 1,
+      "kind": "minor",
+      "elements": [
+        "Fire",
+        "Earth"
+      ],
       "squares": "F16-J20"
     },
     {
-      "name": "Courage",
-      "gist": "a bold heart",
+      "name": "Embers",
+      "gist": "heart, hearth, spirit",
       "x": 0,
       "y": 1,
       "ring": 1,
+      "kind": "minor",
+      "elements": [
+        "Fire"
+      ],
       "squares": "K16-O20"
     },
     {
-      "name": "Fortune",
-      "gist": "luck at dice and market",
+      "name": "Glimmer",
+      "gist": "little lights and weathers",
       "x": 1,
       "y": 1,
       "ring": 1,
+      "kind": "minor",
+      "elements": [
+        "Fire",
+        "Air"
+      ],
       "squares": "P16-T20"
     },
     {
-      "name": "Storms",
-      "gist": "wind, hail, lightning",
+      "name": "Kinetics",
+      "gist": "motion and space",
       "x": 2,
       "y": 1,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Air"
+      ],
       "squares": "U16-Y20"
     },
     {
-      "name": "Curses",
-      "gist": "hexes, the evil eye",
+      "name": "Warding",
+      "gist": "seals and sanctuaries",
       "x": -2,
       "y": 0,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Earth"
+      ],
       "squares": "A11-E15"
     },
     {
-      "name": "Warding",
-      "gist": "against harm and spirits",
+      "name": "Clay",
+      "gist": "shaping and keeping",
       "x": -1,
       "y": 0,
       "ring": 1,
+      "kind": "minor",
+      "elements": [
+        "Earth"
+      ],
       "squares": "F11-J15"
     },
     {
@@ -106,102 +158,156 @@
       "x": 0,
       "y": 0,
       "ring": 0,
+      "kind": "centre",
+      "elements": [],
       "squares": "K11-O15"
     },
     {
-      "name": "Silence",
-      "gist": "soft steps, closed mouths",
+      "name": "Breath",
+      "gist": "a step, a word, an hour",
       "x": 1,
       "y": 0,
       "ring": 1,
+      "kind": "minor",
+      "elements": [
+        "Air"
+      ],
       "squares": "P11-T15"
     },
     {
-      "name": "Invisibility",
-      "gist": "unseen",
+      "name": "Logomancy",
+      "gist": "the word as power",
       "x": 2,
       "y": 0,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Air"
+      ],
       "squares": "U11-Y15"
     },
     {
-      "name": "Fertility",
-      "gist": "wombs and fields, opened or shut",
+      "name": "Fleshcraft",
+      "gist": "the body as clay",
       "x": -2,
       "y": -1,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Earth"
+      ],
       "squares": "A6-E10"
     },
     {
-      "name": "Healing",
-      "gist": "fevers, wounds, mending",
+      "name": "Hedge",
+      "gist": "the green and the furred",
       "x": -1,
       "y": -1,
       "ring": 1,
+      "kind": "minor",
+      "elements": [
+        "Water",
+        "Earth"
+      ],
       "squares": "F6-J10"
     },
     {
-      "name": "Sleep",
-      "gist": "rest and dreams",
+      "name": "Dew",
+      "gist": "health, chance, undoing",
       "x": 0,
       "y": -1,
       "ring": 1,
+      "kind": "minor",
+      "elements": [
+        "Water"
+      ],
       "squares": "K6-O10"
     },
     {
-      "name": "Allure",
-      "gist": "beauty, charm",
+      "name": "Reverie",
+      "gist": "soft dreams and faces",
       "x": 1,
       "y": -1,
       "ring": 1,
+      "kind": "minor",
+      "elements": [
+        "Water",
+        "Air"
+      ],
       "squares": "P6-T10"
     },
     {
-      "name": "Illusion",
-      "gist": "mist and false sights",
+      "name": "Mentalism",
+      "gist": "thought, memory, will",
       "x": 2,
       "y": -1,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Air"
+      ],
       "squares": "U6-Y10"
     },
     {
-      "name": "Death",
-      "gist": "the last sleep",
+      "name": "Verdancy",
+      "gist": "the wild",
       "x": -2,
       "y": -2,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Water",
+        "Earth"
+      ],
       "squares": "A1-E5"
     },
     {
-      "name": "Necromancy",
-      "gist": "the dead speak",
+      "name": "Vitamancy",
+      "gist": "life and its withering",
       "x": -1,
       "y": -2,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Water"
+      ],
       "squares": "F1-J5"
     },
     {
-      "name": "Compulsion",
-      "gist": "love, obedience, forgetting",
+      "name": "Arcanism",
+      "gist": "magic upon magic",
       "x": 0,
       "y": -2,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Water"
+      ],
       "squares": "K1-O5"
     },
     {
-      "name": "Prophecy",
-      "gist": "true dreams, scrying",
+      "name": "Fatecraft",
+      "gist": "time, chance, destiny",
       "x": 1,
       "y": -2,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Water"
+      ],
       "squares": "P1-T5"
     },
     {
-      "name": "Shapeshifting",
-      "gist": "another face, another body",
+      "name": "Oneiromancy",
+      "gist": "dreams and glamours",
       "x": 2,
       "y": -2,
       "ring": 2,
+      "kind": "great",
+      "elements": [
+        "Water",
+        "Air"
+      ],
       "squares": "U1-Y5"
     }
   ]

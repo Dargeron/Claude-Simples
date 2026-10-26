@@ -18,16 +18,18 @@ def P(x, y): return (CX + x * U, CY - y * U)
 
 # region grid: column -2..2 (Earth to Air), row 2..-2 (Fire to Water)
 REGIONS = {
-    (-2, 2): ("Blight", "rot, murrain, plague"), (-1, 2): ("Madness", "fevers of the mind"), (0, 2): ("Fury", "rage, fire in the blood"),
-    (1, 2): ("Passion", "desire, lust"), (2, 2): ("Flight", "the witches' ride"),
-    (-2, 1): ("Stone", "iron skin, petrifying"), (-1, 1): ("Strength", "vigour, endurance"), (0, 1): ("Courage", "a bold heart"),
-    (1, 1): ("Fortune", "luck at dice and market"), (2, 1): ("Storms", "wind, hail, lightning"),
-    (-2, 0): ("Curses", "hexes, the evil eye"), (-1, 0): ("Warding", "against harm and spirits"), (0, 0): ("Prima Materia", "too little magic to take form"),
-    (1, 0): ("Silence", "soft steps, closed mouths"), (2, 0): ("Invisibility", "unseen"),
-    (-2, -1): ("Fertility", "wombs and fields, opened or shut"), (-1, -1): ("Healing", "fevers, wounds, mending"), (0, -1): ("Sleep", "rest and dreams"),
-    (1, -1): ("Allure", "beauty, charm"), (2, -1): ("Illusion", "mist and false sights"),
-    (-2, -2): ("Death", "the last sleep"), (-1, -2): ("Necromancy", "the dead speak"), (0, -2): ("Compulsion", "love, obedience, forgetting"),
-    (1, -2): ("Prophecy", "true dreams, scrying"), (2, -2): ("Shapeshifting", "another face, another body"),
+    # the great branches: three along each element's side, two-element branches in the corners
+    (-2, 2): ("Forgecraft", "golems, the deep forge"), (-1, 2): ("Spiritmancy", "souls, ghosts, pacts"), (0, 2): ("Evocation", "flame and unmaking"),
+    (1, 2): ("Heartcraft", "feeling as a fire"), (2, 2): ("Levinmancy", "lightning, radiance"),
+    (-2, 1): ("Shaping", "stone, metal, gold"), (2, 1): ("Kinetics", "motion and space"),
+    (-2, 0): ("Warding", "seals and sanctuaries"), (2, 0): ("Logomancy", "the word as power"),
+    (-2, -1): ("Fleshcraft", "the body as clay"), (2, -1): ("Mentalism", "thought, memory, will"),
+    (-2, -2): ("Verdancy", "the wild"), (-1, -2): ("Vitamancy", "life and its withering"), (0, -2): ("Arcanism", "magic upon magic"),
+    (1, -2): ("Fatecraft", "time, chance, destiny"), (2, -2): ("Oneiromancy", "dreams and glamours"),
+    # the minor branches, softer echoes of the great ones
+    (-1, 1): ("Hob", "small things that wake"), (0, 1): ("Embers", "heart, hearth, spirit"), (1, 1): ("Glimmer", "little lights and weathers"),
+    (-1, 0): ("Clay", "shaping and keeping"), (0, 0): ("Prima Materia", "too little magic to take form"), (1, 0): ("Breath", "a step, a word, an hour"),
+    (-1, -1): ("Hedge", "the green and the furred"), (0, -1): ("Dew", "health, chance, undoing"), (1, -1): ("Reverie", "soft dreams and faces"),
 }
 COLS = "ABCDEFGHIJKLMNOPQRSTUVWXY"
 def square_of(x, y): return int(math.floor(x + 12.5)), int(math.floor(y + 12.5))   # col index, row index (0-based)
@@ -37,7 +39,7 @@ def sq_rect(c, r):
     x0, y0 = P(c - 12.5, r + 1 - 12.5)
     return x0, y0, U, U
 
-# the example brew: three made Ingredients (see plants.py), landing on N16 in Courage
+# the example brew: three made Ingredients (see plants.py), landing on N16 in Embers
 TOKENS = [("Wolfsbane", "calcined", (-7.2, 6.9)), ("Vervain", "decocted", (0.0, 1.8)), ("Fern", "fermented", (9.3, 1.4))]
 # (col, row) 0-based, single squares, kept clear of the lettering and of the example brew
 DISCOVERED = [(10, 19), (19, 19), (19, 10), (5, 14), (7, 9), (14, 5), (19, 6), (9, 15), (21, 19), (4, 9)]
@@ -122,7 +124,7 @@ def build(brew=True):
     # region names
     for (i, j), (nm, sub) in REGIONS.items():
         px, py = P(i * 5, j * 5)
-        size = 26 if len(nm) <= 9 else (22 if len(nm) <= 11 else 19)
+        size = 26 if len(nm) <= 7 else (23 if len(nm) <= 9 else (20 if len(nm) <= 11 else 19))
         b.append(f'<text id="n{i}_{j}" x="{px:.1f}" y="{py - 8:.1f}" font-family="Cinzel" font-weight="700" font-size="{size}" fill="{gold}" text-anchor="middle" letter-spacing="2" stroke="{deep}" stroke-width="5" paint-order="stroke">{nm.upper()}</text>')
         b.append(f'<text id="s{i}_{j}" x="{px:.1f}" y="{py + 20:.1f}" font-family="EB Garamond" font-style="italic" font-size="17" fill="#d8c08c" text-anchor="middle" stroke="{deep}" stroke-width="4" paint-order="stroke">{sub}</text>')
     # coordinates: letters along the top and bottom, numbers down the sides
@@ -154,7 +156,7 @@ def key(brew, gold, dim, deep):
                              f'<circle cx="{x + 13}" cy="{y + 13}" r="6" fill="none" stroke="#f3eee0" stroke-width="2"/><circle cx="{x + 13}" cy="{y + 13}" r="2" fill="#f3eee0"/>')
     def token(x, y): return f'<circle cx="{x + 13}" cy="{y + 13}" r="12" fill="url(#pin)" stroke="#3a260c" stroke-width="1.5"/>'
     def thread(x, y): return f'<line x1="{x}" y1="{y + 22}" x2="{x + 26}" y2="{y + 4}" stroke="#c4302a" stroke-width="2.6"/><circle cx="{x + 26}" cy="{y + 4}" r="4.5" fill="url(#pin)"/>'
-    left = [(sw("#5a4527"), "Inner ring: the eight common magics"), (sw("#3a2b17"), "Outer ring: the sixteen great ones"),
+    left = [(sw("#5a4527"), "Inner ring: the eight minor branches"), (sw("#3a2b17"), "Outer ring: the sixteen great ones"),
             (hatch, "Prima Materia: nothing takes form")]
     right = [(enamel, "A potion found: one square"), (smoke, "Incense: something lies here")]
     if brew:

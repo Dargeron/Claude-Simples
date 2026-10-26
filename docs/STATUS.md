@@ -11,12 +11,12 @@
 - **Brewing is Albert's alchemy design** (decided 26 October 2026; `docs/ALCHEMY.md`):
   - plant parts carry four hidden elements;
   - six processes turn a part into an Ingredient;
-  - three Ingredients are triangulated by hand on the brass **Alchemy Table**, 25 × 25 squares in 24 regions of magic around an empty centre;
+  - three Ingredients are triangulated by hand on the brass **Alchemy Table**, 25 × 25 squares in 24 branches of magic around an empty centre (Albert's taxonomy: 16 great, 8 minor);
   - every potion is one square, about 72 in all, found with incense;
   - the cauldron is a skill game that sets the odds.
   - The witch's-night coin system in `docs/BREWING.md` is superseded; its darkness and its choices at the door still stand.
 - **Next steps (agreed with Albert on 26 October; slow and steady):**
-  1. **Agree the 24 regions and their 72 potions:** `docs/REGIONS.md`, with Albert's questions at its end.
+  1. **Agree the branches and their 72 potions:** `docs/REGIONS.md`, with Albert's questions at its end.
   2. **Concept art of the Table** in a new direction: chalked circles, as in Fullmetal Alchemist, with brass and aluminium instruments. About ten prototypes, made with Vertex AI (`tools/gen.py`; working since 26 October, first probe in `art/alchemy_fma/`), after Albert reworks the regions.
   3. **The Unity prototype of the Table** in the Lab:
      - the ten plants with their element words;
