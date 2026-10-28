@@ -26,13 +26,13 @@ The outer ring holds Albert's **16 great branches**: three along each element's 
 
 | | Earth side | | | | Air side |
 |---|---|---|---|---|---|
-| **Fire** | **Forgecraft** | **Spiritmancy** | **Evocation** | **Heartcraft** | **Levinmancy** |
-| | **Shaping** | *Hob* | *Embers* | *Glimmer* | **Kinetics** |
-| | **Warding** | *Clay* | Prima Materia | *Breath* | **Logomancy** |
-| | **Fleshcraft** | *Hedge* | *Dew* | *Reverie* | **Mentalism** |
-| **Water** | **Verdancy** | **Vitamancy** | **Arcanism** | **Fatecraft** | **Oneiromancy** |
+| **Fire** | **Forgecraft** | **Spiritmancy** | **Destruction** | **Heartcraft** | **Storms** |
+| | **Transmutation** | *Forge* | *Fire* | *Light* | **Kinetics** |
+| | **Warding** | *Earth* | Prima Materia | *Air* | **Wordcraft** |
+| | **Fleshcraft** | *Garden* | *Water* | *Mist* | **Mentalism** |
+| **Water** | **Wilds** | **Life** | **Metamagic** | **Fatecraft** | **Dreams** |
 
-The placement and the minor names are proposals. `REGIONS.md` also proposes all 72 potions.
+The placement is decided. Eight great branches have proposed plainer names (Albert's originals are listed in `REGIONS.md`), and the minor branches and all 72 potions are proposals too.
 
 The data is in `unity/Assets/Simples/Data/regions.json`, and the drawing script is `tools/alchemy/table25.py`.
 
@@ -44,7 +44,7 @@ The data is in `unity/Assets/Simples/Data/regions.json`, and the drawing script 
 2. **The halving compass.** Open it across two tokens and press: a nail goes in at their exact middle.
 3. **Silk threads.** Run a thread from the third token to that nail. Do the same for a second pair. **The two threads cross at the potion.**
 
-In the example, Wolfsbane calcined (F·20), Vervain decocted (M·15) and Fern fermented (V·14) land on **N·16, in Embers**. That's inside the patch where incense had shown something.
+In the example, Wolfsbane calcined (F·20), Vervain decocted (M·15) and Fern fermented (V·14) land on **N·16, in the Fire branch**. That's inside the patch where incense had shown something.
 
 Later instruments:
 - a **2 : 1 proportional compass**, which shows the third-ingredient window;

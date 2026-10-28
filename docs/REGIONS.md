@@ -1,340 +1,161 @@
 # The branches of magic
 
-*26 October 2026, second draft.*
-- **Albert's (decided):** the taxonomy of the 16 great branches. A branch is far wider than a single spell. Fury, Flight, Invisibility or Shapeshifting are single potions *inside* a branch, not branches. The first draft, with 24 regions named that way, is in this file's git history.
-- **Claude's proposals, for Albert's agreement:**
-  - where each branch sits on the Table;
-  - the names of the 8 minor branches;
-  - all 72 potions: 24 minor and 48 great.
-- **Inspiration:**
-  - *Potion Craft*'s 41 effects: concrete, instantly useful magic such as Rage, Enlargement, Rejuvenation, Magical Vision and the protections.
-  - *Strange Horticulture*'s plants: folklore uses that drive mysteries, such as a fungus that forces the truth, a fruit that erases memory, a leaf that points to a lost person, one that reveals hidden writing, and a youth-giver that leaves you brittle.
+*28 October 2026, third draft.*
+- **Decided by Albert:**
+  - the taxonomy of the 16 great branches;
+  - their placement on the Table;
+  - names and descriptions as plain as Potion Craft's (Rage, Luck, Gluing, Necromancy, Healing).
+  - Descriptions are one line and deliberately open. Each story decides what a potion does in practice. These are working descriptions, not in-game text.
+- **Proposed by Claude:**
+  - clearer names for eight great branches;
+  - the eight minor branches;
+  - all 72 potions.
 
 ## The Table
 
-The 25 × 25 Table is cut into 5 × 5 regions:
-- The **great branches** make the outer ring: three along each element's side, and the four corners.
-- The **minor branches** make the inner ring, around the empty centre.
-
 | | Earth side | | | | Air side |
 |---|---|---|---|---|---|
-| **Fire** | **Forgecraft** | **Spiritmancy** | **Evocation** | **Heartcraft** | **Levinmancy** |
-| | **Shaping** | *Hob* | *Embers* | *Glimmer* | **Kinetics** |
-| | **Warding** | *Clay* | Prima Materia | *Breath* | **Logomancy** |
-| | **Fleshcraft** | *Hedge* | *Dew* | *Reverie* | **Mentalism** |
-| **Water** | **Verdancy** | **Vitamancy** | **Arcanism** | **Fatecraft** | **Oneiromancy** |
+| **Fire** | **Forgecraft** | **Spiritmancy** | **Destruction** | **Heartcraft** | **Storms** |
+| | **Transmutation** | *Forge* | *Fire* | *Light* | **Kinetics** |
+| | **Warding** | *Earth* | Prima Materia | *Air* | **Wordcraft** |
+| | **Fleshcraft** | *Garden* | *Water* | *Mist* | **Mentalism** |
+| **Water** | **Wilds** | **Life** | **Metamagic** | **Fatecraft** | **Dreams** |
 
-**Bold** = great branch (16). *Italic* = minor branch (8).
+**Bold** = great branch (16). *Italic* = minor branch (8). The centre is empty.
 
 ![Where the branches sit: a plain layout diagram, not the concept art](../art/alchemy_table/6_table25.jpg)
 
-### Why each branch sits where it does (proposal)
+- **Each element's purest branch takes the middle of its side.** The other two lean toward the corner they belong next to.
+- **Each great corner is where its two neighbours meet:**
+  - Forgecraft: Transmutation + Spiritmancy, dead matter plus stolen fire;
+  - Storms: Kinetics + Heartcraft;
+  - Dreams: Mentalism + Fatecraft;
+  - Wilds: Fleshcraft + Life.
 
-Each element's purest branch takes the middle of its side. The other two lean toward the corner they belong next to.
+## The sixteen great branches
 
-| Element | Middle of the side | Toward one corner | Toward the other corner |
-|---|---|---|---|
-| **Fire** | **Evocation**: Albert called it the purest branch | **Spiritmancy**, beside Forgecraft: a raised corpse is dead matter plus stolen fire | **Heartcraft**, beside Levinmancy: love at first sight is a *coup de foudre*, a lightning strike |
-| **Air** | **Logomancy**: words are breath | **Kinetics**, beside Levinmancy: flight beside the storm | **Mentalism**, beside Oneiromancy: thought beside dreams |
-| **Water** | **Arcanism**: magic as the deep water everything else swims in | **Fatecraft**, beside Oneiromancy: prophecy beside visions | **Vitamancy**, beside Verdancy: life beside the wild |
-| **Earth** | **Warding**: earth is the wall | **Shaping**, beside Forgecraft: metal beside the forge | **Fleshcraft**, beside Verdancy: flesh beside the beasts |
+Eight of Albert's names are already plain and stay. The other eight would say more with a plainer word (proposals):
 
-**The corners fall into place by themselves.** Each great corner is the meeting of the two great branches beside it:
-
-| Great corner | = | Its two neighbours |
+| Albert's name | Proposed | Why |
 |---|---|---|
-| **Forgecraft** | matter plus soul | Shaping + Spiritmancy |
-| **Levinmancy** | the burning sky | Kinetics + Heartcraft |
-| **Oneiromancy** | dreams | Mentalism + Fatecraft |
-| **Verdancy** | the wild | Fleshcraft + Vitamancy |
+| Shaping | **Transmutation** | The alchemist's own word for changing matter. It also can't be confused with shapeshifting, which is Fleshcraft's. |
+| Logomancy | **Wordcraft** | Says "magic of words" without Greek. |
+| Vitamancy | **Life** | Healing and disease, youth and death: all of it is life. |
+| Arcanism | **Metamagic** | Every branch is arcane; "magic about magic" is what sets this one apart. |
+| Evocation | **Destruction** | Says what it does: fire, force, unmaking. |
+| Verdancy | **Wilds** | Covers beasts as well as plants. "Verdancy" only means greenness. |
+| Levinmancy | **Storms** | "Levin" is an old word for lightning that few players know. |
+| Oneiromancy | **Dreams** | Says it in one word. |
 
-The minor corner just inside each one touches the same two branches. So Hob lies between Shaping and Spiritmancy and leads out to Forgecraft.
+Kept: Warding, Fleshcraft, Mentalism, Kinetics, Fatecraft, Heartcraft, Spiritmancy, Forgecraft.
 
-## The sixteen great branches (Albert's)
+**What each one covers (Albert's definitions, shortened):**
 
-**Earth**
-- **Shaping:** transmutation and creation of inanimate matter. Stone, metal, wood and glass; conjuring objects from nothing; petrification; dissolving walls; lead into gold.
-- **Warding:** barriers, seals, binding, circles, locks, sanctuaries and anchors. All abjuration lives here.
-- **Fleshcraft:** the body as clay. Strength and endurance, flesh-shaping, monstrous transformation, hardened skin, bodily decay. Not healing: restoring life belongs to Water, and restructuring the body belongs here.
-
-**Air**
-- **Mentalism:** thought, memory, perception and will. Telepathy, mind-reading, memory erasure, domination, illusions that deceive the mind directly.
-- **Kinetics:** motion and space itself. Flight, levitation, telekinesis, haste, teleportation, portals, gravity, pocket dimensions.
-- **Logomancy:** the word as power. True names, spoken commands, songs of power, runes and inscriptions, sound and silence, the geas and the spoken oath. Words are breath.
-
-**Water**
-- **Vitamancy:** life itself. Healing, regeneration and vigour, and their shadow: disease, blight and withering. True resurrection is its forbidden summit, and usually needs Spiritmancy's cooperation.
-- **Fatecraft:** time and probability. Prophecy, scrying, luck and curses of misfortune, slowing and hastening time, reading the past in still water; causality and destiny.
-- **Arcanism:** magic acting on magic. Counterspells, dispelling, amplification, permanency, mana-shaping, antimagic, ritual architecture. Any spell about spells lands here.
-
-**Fire**
-- **Heartcraft:** emotion as a fire. Love-charms, induced fear, calm, loyalty, grief, courage, passion. Mentalism bends thoughts and Heartcraft bends feelings; the practitioners of each insist the other is the vulgar one.
-- **Evocation:** raw destructive energy. Flame, force, disintegration, unmaking. The purest and least subtle branch.
-- **Spiritmancy:** the soul as a spark of fire. Ghosts, summoning and banishing, exorcism, pacts with demons and gods, blessings, damnation, soul transfer.
-
-**Corners**
-- **Forgecraft** (Earth and Fire): the animation of the inanimate. Golems, constructs, enchanted weapons and artefacts, lava and the deep forge, and the raising of corpses, since that is dead matter plus stolen fire.
-- **Verdancy** (Earth and Water): the wild. Plants, beasts, fertility, venom and antivenom, speaking with animals, forests that move.
-- **Levinmancy** (Air and Fire): lightning, radiance, light-bending (one school of invisibility and illusion), storms, the burning sky.
-- **Oneiromancy** (Water and Air): dreams, visions, glamours, mist, sendings into sleep, madness.
+| Branch | Element | Covers |
+|---|---|---|
+| Transmutation | Earth | Changing and making matter: stone, metal, glass; conjuring objects; lead into gold |
+| Warding | Earth | Barriers, seals, locks, binding, sanctuaries |
+| Fleshcraft | Earth | The body as clay: strength, reshaping, monstrous change, decay |
+| Mentalism | Air | Thought, memory, perception and will |
+| Kinetics | Air | Motion and space: flight, speed, teleportation, portals |
+| Wordcraft | Air | Words as power: names, commands, songs, runes, oaths, sound and silence |
+| Life | Water | Healing, youth and vigour, and their shadow, disease. Resurrection is its forbidden summit. |
+| Fatecraft | Water | Time, luck, prophecy, curses of misfortune |
+| Metamagic | Water | Magic acting on magic: dispelling, amplifying, making permanent |
+| Heartcraft | Fire | Feelings: love, fear, rage, courage, grief, loyalty |
+| Destruction | Fire | Raw destructive force: flame, blasts, disintegration |
+| Spiritmancy | Fire | Souls and spirits: ghosts, summoning, exorcism, pacts, blessings and damnation |
+| Forgecraft | Earth + Fire | Bringing the lifeless to life: golems, enchanted objects, the raised dead, the deep forge |
+| Wilds | Earth + Water | Plants, beasts, fertility, venom, the forest itself |
+| Storms | Air + Fire | Lightning, weather, light, the burning sky |
+| Dreams | Water + Air | Sleep, dreams, visions, glamours, madness |
 
 ## The eight minor branches
 
-Albert's rule: the minor branches are softer echoes of the great ones. The player starts here, so these must be the most fun to use.
+The player starts in the minor branches, so they hold the most fun, plainest magic: Potion Craft's first potions are Fire, Frost, Poison, Healing, Strength and Slowness.
 
-**A minor element branch holds one soft spell from each of its element's three great branches.**
-- Each potion sits on the side of its region that faces its great branch.
-- So Embers' Ghostlight lies toward Spiritmancy, Salamander toward Evocation, and Rekindling toward Heartcraft.
-- Finding a minor potion points the way to the great branch behind it.
+- **A minor element branch is that element's everyday magic.** It holds one potion from each of the element's three great branches. Each potion sits on the side of its region facing its great branch, so finding it points the way to the great magic.
+- **A minor corner is a smaller version of its great corner,** with three potions from near (the easiest) to far (toward the corner).
 
-**A minor corner holds three soft spells of its great corner,** at three depths:
-- *near* sits toward the centre and is the easiest to reach;
-- *far* sits toward the great corner and is the darkest.
-
-The names are proposals: small, humble words for village magic, against the great branches' learned names.
-
-### Embers · K16–O20 · minor Fire
-*Small fires: of the heart, the hearth and the spirit.*
-
-| Potion | From | What it does |
+| Minor branch | What it's for | Leads to |
 |---|---|---|
-| Ghostlight | Spiritmancy | For one night, the drinker sees the dead who linger nearby, and they see the drinker. |
-| Salamander | Evocation | A flame in a bottle. Uncorked, it burns without wood until dawn. Thrown, it catches whatever it hits. |
-| Rekindling | Heartcraft | Rekindles a feeling gone cold (love, friendship, loyalty) for one moon, if any ember of it is left. Some feelings went cold for good reason. |
+| **Fire** | Flame, feeling and spirit | Destruction, Heartcraft, Spiritmancy |
+| **Air** | Motion, words and the mind | Kinetics, Wordcraft, Mentalism |
+| **Water** | Life, luck and magic itself | Life, Fatecraft, Metamagic |
+| **Earth** | Matter, protection and the body | Transmutation, Warding, Fleshcraft |
+| **Forge** | Bringing things to life | Forgecraft |
+| **Light** | Seeing, hiding and striking | Storms |
+| **Mist** | Sleep, charm and visions | Dreams |
+| **Garden** | Plants and animals | Wilds |
 
-### Breath · P11–T15 · minor Air
-*Light things: a step, a word, an hour.*
+## The 72 potions
 
-| Potion | From | What it does |
+### Minor branches (24)
+
+| Branch | Potion | Effect |
 |---|---|---|
-| Thistledown | Kinetics | For an hour, the drinker weighs no more than thistledown: over a wall, across thin ice, down from a high window. |
-| Truthtongue | Logomancy | Until sunset, the drinker can't speak a lie. They can still keep silent, if they think to. |
-| The Lost Hour | Mentalism | The drinker forgets the last hour as if it had never happened. |
+| **Fire** | Burning | Sets things on fire. |
+| | Rage | Fills the drinker with fury. |
+| | Exorcism | Drives out ghosts and spirits. |
+| **Air** | Levitation | Makes the drinker float. |
+| | Truth | The drinker can't lie. |
+| | Forgetting | Makes the drinker forget. |
+| **Water** | Healing | Heals wounds and sickness. |
+| | Luck | Brings good luck. |
+| | Dispelling | Breaks a spell or a curse. |
+| **Earth** | Petrification | Turns the living to stone. |
+| | Protection | Protects from harm. |
+| | Strength | Gives great strength. |
+| **Forge** | Melting | Melts metal and stone. |
+| | Animation | Brings objects to life. |
+| | Necromancy | Grants control over the dead. |
+| **Light** | Night Vision | Lets the drinker see in the dark. |
+| | Invisibility | Makes the drinker invisible. |
+| | Lightning | Calls down lightning. |
+| **Mist** | Sleep | Puts the drinker to sleep. |
+| | Charm | Makes the drinker irresistible. |
+| | Visions | Fills the mind with visions. |
+| **Garden** | Growth | Makes plants grow. |
+| | Animal Speech | Lets the drinker talk with animals. |
+| | Poison | Poisons the drinker. |
 
-### Dew · K6–O10 · minor Water
-*Small mercies: health, chance and undoing.*
+### Great branches (48)
 
-| Potion | From | What it does |
-|---|---|---|
-| Mending Draught | Vitamancy | Wounds close and bones knit overnight. The drinker sleeps a day and a night and can't be woken. |
-| Quenchwater | Arcanism | Washes one small enchantment (a charm, a hex, a ward) off a person, a thing or a doorway. |
-| Borrowed Luck | Fatecraft | A day of good luck, borrowed from the next day, which goes as badly. |
+The three potions run from **near** (the inner edge, closest to the minor branches) to **rim** (the Table's outer edge, reachable only with doubled Ingredients). The rim potions are the legends.
 
-### Clay · F11–J15 · minor Earth
-*Shaping and keeping what is solid.*
-
-| Potion | From | What it does |
-|---|---|---|
-| Stonemilk | Shaping | Poured on stone or iron, it turns them soft as clay for an hour. |
-| Doorstone | Warding | Poured on a threshold, it bars whoever the household names from crossing it for a moon. |
-| Potter's Hour | Fleshcraft | For an hour, the drinker's flesh can be shaped like wet clay. Whatever shape it has when the hour ends, it keeps. |
-
-### Hob · F16–J20 · minor Forgecraft (Earth and Fire)
-*Small things that wake and work. A hob is the iron shelf beside the fire, and also the house-spirit who does the chores at night.*
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Hob's Oil | Rubbed on a tool, it makes the tool work by itself through the night: the broom sweeps, the wheel spins, the needle sews. |
-| middle | Poppet | Poured over a doll of straw or clay, it wakes the doll for a night to do one simple thing: watch, fetch or follow. |
-| far | Last Errand | Poured on something small and freshly dead, it makes it get up and run one errand before it lies down again. |
-
-### Glimmer · P16–T20 · minor Levinmancy (Air and Fire)
-*Little lights and little weathers.*
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Foxfire | A cold green light. Poured on the ground, it shows every footprint of the last day; on paper, the writing that was meant to stay hidden. |
-| middle | Dusk Cloak | While the drinker stands still in shadow, light bends around them and nobody sees them. |
-| far | Wind Knot | A cord soaked in it holds three knots. Untie one for a breeze and two for a gale. Never the third. |
-
-### Reverie · P6–T10 · minor Oneiromancy (Water and Air)
-*Soft dreams, soft faces, soft mist.*
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Poppy Mist | Uncorked, it fills a room with mist, and everyone inside sleeps until morning. |
-| middle | Moonface | For one evening, everyone sees the drinker as lovelier than they are. Mirrors don't. |
-| far | Sending | Whisper into it and name someone: tonight they dream your words. It can be a message, or a nightmare. |
-
-### Hedge · F6–J10 · minor Verdancy (Earth and Water)
-*The green and the furred.*
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Ripening Water | Watered on a crop, it brings the harvest a fortnight early, and leaves the field tired for a year. |
-| middle | Beast-Tongue | For an hour, the drinker understands animals, and they understand the drinker. The dog saw everything. |
-| far | Green Cradle | A child, a calf or a lamb comes this season. |
-
-## The forty-eight great potions
-
-**Each great branch holds three potions:**
-- **near** sits on the edge facing the minor branches: already great magic, but on the scale of one life.
-- **middle** sits in the middle of the branch.
-- **rim** sits on the Table's outer edge, reachable only with doubled Ingredients. These are the apotheoses: the stories people tell about witches.
-
-### Shaping · A16–E20 · Earth, leaning to Fire
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | The Wishing Cup | Fill it with water and name a thing small enough to fit inside it: a key, a ring, a seed. By morning it's there, and it was always there. |
-| middle | Gorgon's Tears | Until moonrise, whatever the drinker touches with bare hands turns to stone. |
-| rim | The Red Tincture | The Philosophers' Stone as a potion. One drop turns a pound of lead into gold, real gold, and the King's assayers will want to know where it came from. |
-
-### Warding · A11–E15 · Earth
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Unburning | For a day, fire can't burn the drinker. People have walked out of pyres. |
-| middle | Sanctuary | Poured around a house, it lets nothing harm anyone inside for seven days: not fire, not steel, not the King's men. |
-| rim | Solomon's Seal | A circle drawn with it holds whatever is inside (spirit, beast, demon or god) for as long as the line stays unbroken. |
-
-### Fleshcraft · A6–E10 · Earth, leaning to Water
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Giant's Draught | Until sunset, the drinker stands twice as tall and is eight times as strong. Their clothes don't grow with them. |
-| middle | Borrowed Face | Brewed with a hair from someone's head, it gives the drinker that person's face and body for a day. |
-| rim | The Wolf's Cup | The drinker becomes the beast they always were inside, and stays one until someone who loves them says their name. |
-
-### Kinetics · U16–Y20 · Air, leaning to Fire
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Seven-League Stride | Until sunset, every step carries the drinker a league. |
-| middle | Flying Ointment | The witches' own. Rubbed on, it lets the wearer ride the night air until cockcrow. |
-| rim | The Door Between | Painted as a door on any wall, it opens onto any other door the painter has ever seen. |
-
-### Logomancy · U11–Y15 · Air
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Siren's Throat | For a night, whoever hears the drinker sing must follow the song. |
-| middle | Oathwater | A promise spoken over the cup binds whoever drinks it. Breaking it kills them. |
-| rim | The True Name | The drinker learns the true name of one thing (a person, a river, a demon), and whatever has a name obeys it. |
-
-### Mentalism · U6–Y10 · Air, leaning to Water
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Open Book | For an hour, the drinker hears the thoughts of anyone they look at. |
-| middle | Lethe | The drinker loses whatever memory the brewer names (a person, a night, a crime) forever. |
-| rim | Thrall | Whoever drinks it obeys the voice of the one who gave it, until death. |
-
-### Fatecraft · P1–T5 · Water, leaning to Air
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Ill Star | The drinker's luck turns, and so does the luck of everyone near them, for seven years. |
-| middle | The Hour | Shows the day and hour of someone's death. Some people come with a name. |
-| rim | The Hourglass Turned | The drinker lives the last day again, knowing everything they knew. |
-
-### Arcanism · K1–O5 · Water
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Witchsight | For a day, the drinker sees all magic: every charm, curse and ward, the old lines under the fields, the thing that sits on the miller's shoulder. |
-| middle | Everlasting | Poured into another finished potion, it makes that potion's effect last forever. |
-| rim | The Great Unbinding | Drunk, it unmakes every enchantment in the valley at once: wards, curses, and the old bargains under the hill. Some of those bargains were holding something in. |
-
-### Vitamancy · F1–J5 · Water, leaning to Earth
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Spring Again | The drinker is ten years younger by morning, with bones as brittle as old glass. |
-| middle | Pestilence | A sickness that passes from the drinker to everyone they touch. |
-| rim | Lazarus | Poured into the mouth of the dead, it makes the body live again. Without Spiritmancy's help it comes back without its soul. |
-
-### Spiritmancy · F21–J25 · Fire, leaning to Earth
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Banishing Draught | Drives a ghost, a spirit or a possessing thing out of a house or a person. |
-| middle | Soul in a Bottle | Catches the last breath of the dying. The soul can be kept, or poured into another body. |
-| rim | Crossroads Incense | Burned where three roads meet at midnight, it summons the Devil, who will hear one bargain. |
-
-### Evocation · K21–O25 · Fire
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Dragon's Breath | The drinker breathes fire three times before sunset. |
-| middle | Thunderflask | Thrown, it bursts with the force of a cannonball. Walls fall. |
-| rim | Unmaking | Whatever it touches stops existing: stone, steel, flesh, a name in a ledger. |
-
-### Heartcraft · P21–T25 · Fire, leaning to Air
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Berserker's Cup | The drinker fights without fear or mercy until the fight ends. |
-| middle | Love Draught | The drinker loves the first person they see, completely, for a year and a day. |
-| rim | Crown of Hearts | Everyone who sees the drinker loves them and would die for them, for as long as the drinker lives. |
-
-### Forgecraft · A21–E25 · corner: Earth and Fire
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Hungry Steel | A blade quenched in it wakes. It never dulls, it fights on its own, and it's always hungry. |
-| middle | Golem's Clay | Poured into a clay figure the height of a man, it makes the figure rise and serve, obeying the word written under its tongue. |
-| rim | The Dead Legion | Poured over a graveyard, it raises every corpse there to march for whoever poured it. |
-
-### Levinmancy · U21–Y25 · corner: Air and Fire
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Bottled Lightning | Thrown, it strikes like lightning. |
-| middle | The Vanishing | Light bends around the drinker: unseen for a day, even while moving. |
-| rim | Storm-Crown | For one night, the drinker commands the storm: the wind, the hail, and where the lightning falls. |
-
-### Oneiromancy · U1–Y5 · corner: Water and Air
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Moon-Madness | For a month, the drinker can't tell dreaming from waking. Some come back as seers. |
-| middle | Glamour | In everyone's eyes, the drinker is whoever they wish to seem: a lord, a beggar, a dead man come home. |
-| rim | The Long Dream | Poured into a well, it puts the whole village to sleep in one shared dream for a hundred years. |
-
-### Verdancy · A1–E5 · corner: Earth and Water
-
-| Depth | Potion | What it does |
-|---|---|---|
-| near | Adder's Kiss | For a year, no venom or poison can touch the drinker, and the drinker's own bite becomes venomous. |
-| middle | Call of the Wild | For one night, every beast of the wood answers the drinker's call: wolves, crows, the bear. |
-| rim | The Walking Wood | The forest pulls up its roots and marches where the drinker leads. |
+| Branch | Near | Middle | Rim |
+|---|---|---|---|
+| **Transmutation** | **Conjuring**: creates an object out of nothing | **Transformation**: turns one thing into another | **Gold**: turns lead into gold |
+| **Warding** | **Fireproof**: fire can't burn the drinker | **Sealing**: seals anything shut for good | **Binding**: imprisons any being, even a god |
+| **Fleshcraft** | **Enlargement**: makes the drinker huge | **Shapeshifting**: turns the drinker into someone or something else | **Monstrosity**: turns the drinker into a monster |
+| **Kinetics** | **Swiftness**: makes the drinker incredibly fast | **Flight**: lets the drinker fly | **Teleportation**: takes the drinker anywhere, instantly |
+| **Wordcraft** | **Tongues**: lets the drinker speak every language | **Oath**: binds the drinker to a promise, on pain of death | **True Name**: reveals the true name of anything, and power over it |
+| **Mentalism** | **Mind Reading**: lets the drinker hear thoughts | **Illusion**: makes others see what isn't there | **Domination**: enslaves the drinker's will |
+| **Life** | **Youth**: makes the drinker young again | **Plague**: spreads a deadly sickness | **Resurrection**: brings the dead back to life |
+| **Fatecraft** | **Curse**: brings misfortune | **Prophecy**: shows the future | **Time Reversal**: turns back time |
+| **Metamagic** | **Magic Sight**: shows all magic | **Permanence**: makes another potion's effect permanent | **Antimagic**: ends all magic in the land |
+| **Heartcraft** | **Fear**: fills the drinker with terror | **Love**: makes the drinker fall in love | **Devotion**: makes everyone willing to die for the drinker |
+| **Destruction** | **Explosion**: explodes with great force | **Firestorm**: a fire nothing can put out | **Annihilation**: unmakes anything completely |
+| **Spiritmancy** | **Séance**: lets the drinker speak with the dead | **Soul Transfer**: moves a soul into another body | **Summoning**: summons a demon, or the Devil himself |
+| **Forgecraft** | **Enchantment**: gives an object magic powers | **Golem**: creates a servant of clay or iron | **Undead Army**: raises every corpse in a graveyard |
+| **Storms** | **Weather**: changes the weather | **Storm**: calls a great storm | **Skyfire**: brings fire down from the sky |
+| **Dreams** | **Madness**: drives the drinker mad | **Glamour**: makes the drinker look like anyone | **Endless Sleep**: puts a whole village to sleep for a hundred years |
+| **Wilds** | **Fertility**: brings children, calves and harvests | **Beast Calling**: calls the beasts of the forest | **Walking Forest**: makes the forest rise and march |
 
 ## Notes
 
-- **The player's own tools.** Several minor potions are for the herbalist as much as for customers:
-  - Truthtongue for a visitor's story;
-  - Foxfire for a theft;
-  - Beast-Tongue for the cat who saw it;
-  - Ghostlight for a death;
-  - Quenchwater to test whether a "hex" is real.
-  That's Papers, Please's inspection, done with your own potions.
-- **Potions answer each other.** Quenchwater lifts a Doorstone, and Truthtongue can catch a Lost Hour. Requests can turn on that: a neighbour wants Quenchwater for the door that bars him.
-- **Three ways to be unseen,** each with its own catch:
-  - Mentalism: they don't notice you;
-  - Levinmancy: light bends around you (Dusk Cloak);
-  - Oneiromancy: they see someone else.
-  A request to "make me unseen" has three answers and three consequences.
-- **Three kinds of curse.**
-  - misfortune (Fatecraft);
-  - binding (Warding);
-  - wasting sickness (Vitamancy).
-  The herbalist has to work out which kind a customer has.
-- **One overlap to settle: haste.** It appears in both Kinetics and Fatecraft. Proposal: Kinetics moves you faster through space; Fatecraft makes time itself run faster or slower around you.
-- **Three ways to bind a will:**
-  - Thrall takes the will (Mentalism);
-  - the Love Draught takes the heart (Heartcraft);
-  - Oathwater takes the word (Logomancy).
-  Each one breaks differently.
-- **Potions on potions.** Everlasting can be poured into any finished potion: an everlasting Moonface, an everlasting Unburning, an everlasting Thrall. It's the late game's most dangerous request.
-- **Cross-branch summits.** Lazarus raises a body without its soul unless a Soul in a Bottle goes with it. That makes Vitamancy and Spiritmancy a pair, as Albert wrote.
-- **The rim is the stuff of legend.** The Red Tincture, Solomon's Seal, The Door Between, The True Name, Thrall, The Hourglass Turned, The Great Unbinding, Lazarus, Crossroads Incense, Unmaking, Crown of Hearts, The Dead Legion, Storm-Crown, The Long Dream and The Walking Wood. Each could be a whole storyline: who asks for it, and what happens to the valley afterwards.
+- **Some minor potions are tools for the herbalist,** not only things to sell. Truth for a visitor's story; Animal Speech for the cat who saw it; Dispelling to test whether a "hex" is real; Night Vision for a search at night. That's Papers, Please's inspection, done with your own potions.
+- **Effects come in families, each answering a request differently:**
+  - unseen: Invisibility, Illusion, Glamour;
+  - a bound will: Charm, Love, Domination, Oath;
+  - a curse: Curse, Plague, Binding.
+- **Left out, for swapping in:**
+  - Potion Craft's Frost, Slowness, Stone Skin, Gluing, Slipperiness and Stench;
+  - Courage, Silence, Antidote, Regrowth, Nightmares, Disintegration, Sanctuary.
 
 ## Questions for Albert
 
-1. Is the **placement** right, especially which branch leans toward which corner?
-2. Do the **minor names** work: Embers, Breath, Dew, Clay, Hob, Glimmer, Reverie, Hedge?
-3. **The 72 potions:** keep, cut or swap any?
-   - Left-out ideas for the minor branches: Ox Strength (Clay), Hush (Breath), Steady Hand (Embers), Antidote (Hedge), Lullaby (Reverie), Rain-Call (Glimmer).
-   - Left-out ideas for the great branches: Seeker's Thread (Fatecraft: a thread that pulls toward the person you name), Babel Draught (Logomancy: every tongue for a day), Regrowth (Vitamancy: a lost hand grows back), Dread (Heartcraft: terror of shadows), and Potion Craft's playful ones such as Gluing, Slipperiness, Shrinking and Stench.
-4. **The rim potions:** should every one of them be possible to brew, or should some (the Devil, the Long Dream) need something more than three Ingredients, such as a night, a place or a sacrifice?
+1. **The eight renamed great branches:** keep the new names, keep yours, or mix?
+2. **The eight minor branches:** do Fire, Air, Water, Earth, Forge, Light, Mist and Garden work? The four element names mean "the plain magic of this element".
+3. **The 24 minor potions:** any to swap for the left-out ones?
+4. **The rim potions:** should they brew from three Ingredients like the rest, or need something more, such as a place, a night or a sacrifice?

@@ -19,17 +19,17 @@ def P(x, y): return (CX + x * U, CY - y * U)
 # region grid: column -2..2 (Earth to Air), row 2..-2 (Fire to Water)
 REGIONS = {
     # the great branches: three along each element's side, two-element branches in the corners
-    (-2, 2): ("Forgecraft", "golems, the deep forge"), (-1, 2): ("Spiritmancy", "souls, ghosts, pacts"), (0, 2): ("Evocation", "flame and unmaking"),
-    (1, 2): ("Heartcraft", "feeling as a fire"), (2, 2): ("Levinmancy", "lightning, radiance"),
-    (-2, 1): ("Shaping", "stone, metal, gold"), (2, 1): ("Kinetics", "motion and space"),
-    (-2, 0): ("Warding", "seals and sanctuaries"), (2, 0): ("Logomancy", "the word as power"),
-    (-2, -1): ("Fleshcraft", "the body as clay"), (2, -1): ("Mentalism", "thought, memory, will"),
-    (-2, -2): ("Verdancy", "the wild"), (-1, -2): ("Vitamancy", "life and its withering"), (0, -2): ("Arcanism", "magic upon magic"),
-    (1, -2): ("Fatecraft", "time, chance, destiny"), (2, -2): ("Oneiromancy", "dreams and glamours"),
-    # the minor branches, softer echoes of the great ones
-    (-1, 1): ("Hob", "small things that wake"), (0, 1): ("Embers", "heart, hearth, spirit"), (1, 1): ("Glimmer", "little lights and weathers"),
-    (-1, 0): ("Clay", "shaping and keeping"), (0, 0): ("Prima Materia", "too little magic to take form"), (1, 0): ("Breath", "a step, a word, an hour"),
-    (-1, -1): ("Hedge", "the green and the furred"), (0, -1): ("Dew", "health, chance, undoing"), (1, -1): ("Reverie", "soft dreams and faces"),
+    (-2, 2): ("Forgecraft", "bringing the lifeless to life"), (-1, 2): ("Spiritmancy", "souls and spirits"), (0, 2): ("Destruction", "fire and force"),
+    (1, 2): ("Heartcraft", "feelings"), (2, 2): ("Storms", "lightning and weather"),
+    (-2, 1): ("Transmutation", "changing matter"), (2, 1): ("Kinetics", "motion and space"),
+    (-2, 0): ("Warding", "barriers and seals"), (2, 0): ("Wordcraft", "words as power"),
+    (-2, -1): ("Fleshcraft", "the body as clay"), (2, -1): ("Mentalism", "thought and will"),
+    (-2, -2): ("Wilds", "plants and beasts"), (-1, -2): ("Life", "healing and disease"), (0, -2): ("Metamagic", "magic upon magic"),
+    (1, -2): ("Fatecraft", "time, luck, prophecy"), (2, -2): ("Dreams", "sleep, visions, madness"),
+    # the minor branches: each element's everyday magic, and smaller versions of the corners
+    (-1, 1): ("Forge", "things brought to life"), (0, 1): ("Fire", "flame, feeling, spirit"), (1, 1): ("Light", "seeing, hiding, striking"),
+    (-1, 0): ("Earth", "matter, protection, body"), (0, 0): ("Prima Materia", "too little magic to take form"), (1, 0): ("Air", "motion, words, mind"),
+    (-1, -1): ("Garden", "plants and animals"), (0, -1): ("Water", "life, luck, magic"), (1, -1): ("Mist", "sleep, charm, visions"),
 }
 COLS = "ABCDEFGHIJKLMNOPQRSTUVWXY"
 def square_of(x, y): return int(math.floor(x + 12.5)), int(math.floor(y + 12.5))   # col index, row index (0-based)
@@ -39,7 +39,7 @@ def sq_rect(c, r):
     x0, y0 = P(c - 12.5, r + 1 - 12.5)
     return x0, y0, U, U
 
-# the example brew: three made Ingredients (see plants.py), landing on N16 in Embers
+# the example brew: three made Ingredients (see plants.py), landing on N16 in the Fire branch
 TOKENS = [("Wolfsbane", "calcined", (-7.2, 6.9)), ("Vervain", "decocted", (0.0, 1.8)), ("Fern", "fermented", (9.3, 1.4))]
 # (col, row) 0-based, single squares, kept clear of the lettering and of the example brew
 DISCOVERED = [(10, 19), (19, 19), (19, 10), (5, 14), (7, 9), (14, 5), (19, 6), (9, 15), (21, 19), (4, 9)]
@@ -124,7 +124,7 @@ def build(brew=True):
     # region names
     for (i, j), (nm, sub) in REGIONS.items():
         px, py = P(i * 5, j * 5)
-        size = 26 if len(nm) <= 7 else (23 if len(nm) <= 9 else (20 if len(nm) <= 11 else 19))
+        size = 26 if len(nm) <= 7 else (23 if len(nm) <= 9 else (20 if len(nm) <= 11 else 17))
         b.append(f'<text id="n{i}_{j}" x="{px:.1f}" y="{py - 8:.1f}" font-family="Cinzel" font-weight="700" font-size="{size}" fill="{gold}" text-anchor="middle" letter-spacing="2" stroke="{deep}" stroke-width="5" paint-order="stroke">{nm.upper()}</text>')
         b.append(f'<text id="s{i}_{j}" x="{px:.1f}" y="{py + 20:.1f}" font-family="EB Garamond" font-style="italic" font-size="17" fill="#d8c08c" text-anchor="middle" stroke="{deep}" stroke-width="4" paint-order="stroke">{sub}</text>')
     # coordinates: letters along the top and bottom, numbers down the sides

@@ -6,7 +6,7 @@
   "regions": [
     {
       "name": "Forgecraft",
-      "gist": "golems, the deep forge",
+      "gist": "bringing the lifeless to life",
       "x": -2,
       "y": 2,
       "ring": 2,
@@ -19,7 +19,7 @@
     },
     {
       "name": "Spiritmancy",
-      "gist": "souls, ghosts, pacts",
+      "gist": "souls and spirits",
       "x": -1,
       "y": 2,
       "ring": 2,
@@ -30,8 +30,8 @@
       "squares": "F21-J25"
     },
     {
-      "name": "Evocation",
-      "gist": "flame and unmaking",
+      "name": "Destruction",
+      "gist": "fire and force",
       "x": 0,
       "y": 2,
       "ring": 2,
@@ -43,7 +43,7 @@
     },
     {
       "name": "Heartcraft",
-      "gist": "feeling as a fire",
+      "gist": "feelings",
       "x": 1,
       "y": 2,
       "ring": 2,
@@ -54,8 +54,8 @@
       "squares": "P21-T25"
     },
     {
-      "name": "Levinmancy",
-      "gist": "lightning, radiance",
+      "name": "Storms",
+      "gist": "lightning and weather",
       "x": 2,
       "y": 2,
       "ring": 2,
@@ -67,8 +67,8 @@
       "squares": "U21-Y25"
     },
     {
-      "name": "Shaping",
-      "gist": "stone, metal, gold",
+      "name": "Transmutation",
+      "gist": "changing matter",
       "x": -2,
       "y": 1,
       "ring": 2,
@@ -79,8 +79,8 @@
       "squares": "A16-E20"
     },
     {
-      "name": "Hob",
-      "gist": "small things that wake",
+      "name": "Forge",
+      "gist": "things brought to life",
       "x": -1,
       "y": 1,
       "ring": 1,
@@ -92,8 +92,8 @@
       "squares": "F16-J20"
     },
     {
-      "name": "Embers",
-      "gist": "heart, hearth, spirit",
+      "name": "Fire",
+      "gist": "flame, feeling, spirit",
       "x": 0,
       "y": 1,
       "ring": 1,
@@ -104,8 +104,8 @@
       "squares": "K16-O20"
     },
     {
-      "name": "Glimmer",
-      "gist": "little lights and weathers",
+      "name": "Light",
+      "gist": "seeing, hiding, striking",
       "x": 1,
       "y": 1,
       "ring": 1,
@@ -130,7 +130,7 @@
     },
     {
       "name": "Warding",
-      "gist": "seals and sanctuaries",
+      "gist": "barriers and seals",
       "x": -2,
       "y": 0,
       "ring": 2,
@@ -141,8 +141,8 @@
       "squares": "A11-E15"
     },
     {
-      "name": "Clay",
-      "gist": "shaping and keeping",
+      "name": "Earth",
+      "gist": "matter, protection, body",
       "x": -1,
       "y": 0,
       "ring": 1,
@@ -163,8 +163,8 @@
       "squares": "K11-O15"
     },
     {
-      "name": "Breath",
-      "gist": "a step, a word, an hour",
+      "name": "Air",
+      "gist": "motion, words, mind",
       "x": 1,
       "y": 0,
       "ring": 1,
@@ -175,8 +175,8 @@
       "squares": "P11-T15"
     },
     {
-      "name": "Logomancy",
-      "gist": "the word as power",
+      "name": "Wordcraft",
+      "gist": "words as power",
       "x": 2,
       "y": 0,
       "ring": 2,
@@ -199,8 +199,8 @@
       "squares": "A6-E10"
     },
     {
-      "name": "Hedge",
-      "gist": "the green and the furred",
+      "name": "Garden",
+      "gist": "plants and animals",
       "x": -1,
       "y": -1,
       "ring": 1,
@@ -212,8 +212,8 @@
       "squares": "F6-J10"
     },
     {
-      "name": "Dew",
-      "gist": "health, chance, undoing",
+      "name": "Water",
+      "gist": "life, luck, magic",
       "x": 0,
       "y": -1,
       "ring": 1,
@@ -224,8 +224,8 @@
       "squares": "K6-O10"
     },
     {
-      "name": "Reverie",
-      "gist": "soft dreams and faces",
+      "name": "Mist",
+      "gist": "sleep, charm, visions",
       "x": 1,
       "y": -1,
       "ring": 1,
@@ -238,7 +238,7 @@
     },
     {
       "name": "Mentalism",
-      "gist": "thought, memory, will",
+      "gist": "thought and will",
       "x": 2,
       "y": -1,
       "ring": 2,
@@ -249,8 +249,8 @@
       "squares": "U6-Y10"
     },
     {
-      "name": "Verdancy",
-      "gist": "the wild",
+      "name": "Wilds",
+      "gist": "plants and beasts",
       "x": -2,
       "y": -2,
       "ring": 2,
@@ -262,8 +262,8 @@
       "squares": "A1-E5"
     },
     {
-      "name": "Vitamancy",
-      "gist": "life and its withering",
+      "name": "Life",
+      "gist": "healing and disease",
       "x": -1,
       "y": -2,
       "ring": 2,
@@ -274,7 +274,7 @@
       "squares": "F1-J5"
     },
     {
-      "name": "Arcanism",
+      "name": "Metamagic",
       "gist": "magic upon magic",
       "x": 0,
       "y": -2,
@@ -287,7 +287,7 @@
     },
     {
       "name": "Fatecraft",
-      "gist": "time, chance, destiny",
+      "gist": "time, luck, prophecy",
       "x": 1,
       "y": -2,
       "ring": 2,
@@ -298,8 +298,8 @@
       "squares": "P1-T5"
     },
     {
-      "name": "Oneiromancy",
-      "gist": "dreams and glamours",
+      "name": "Dreams",
+      "gist": "sleep, visions, madness",
       "x": 2,
       "y": -2,
       "ring": 2,
