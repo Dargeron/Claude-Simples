@@ -54,7 +54,7 @@
       "squares": "P21-T25"
     },
     {
-      "name": "Storms",
+      "name": "Stormcalling",
       "gist": "lightning and weather",
       "x": 2,
       "y": 2,
@@ -79,8 +79,8 @@
       "squares": "A16-E20"
     },
     {
-      "name": "Forge",
-      "gist": "things brought to life",
+      "name": "Spark",
+      "gist": "joining, melting, waking",
       "x": -1,
       "y": 1,
       "ring": 1,
@@ -105,7 +105,7 @@
     },
     {
       "name": "Light",
-      "gist": "seeing, hiding, striking",
+      "gist": "seeing and hiding",
       "x": 1,
       "y": 1,
       "ring": 1,
@@ -249,7 +249,7 @@
       "squares": "U6-Y10"
     },
     {
-      "name": "Wilds",
+      "name": "Wildcraft",
       "gist": "plants and beasts",
       "x": -2,
       "y": -2,
@@ -262,7 +262,7 @@
       "squares": "A1-E5"
     },
     {
-      "name": "Life",
+      "name": "Vitamancy",
       "gist": "healing and disease",
       "x": -1,
       "y": -2,
@@ -274,7 +274,7 @@
       "squares": "F1-J5"
     },
     {
-      "name": "Metamagic",
+      "name": "Arcanism",
       "gist": "magic upon magic",
       "x": 0,
       "y": -2,
@@ -298,8 +298,8 @@
       "squares": "P1-T5"
     },
     {
-      "name": "Dreams",
-      "gist": "sleep, visions, madness",
+      "name": "Dreamweaving",
+      "gist": "sleep, disguise, madness",
       "x": 2,
       "y": -2,
       "ring": 2,

@@ -20,19 +20,19 @@
   - The **inner ring** holds the eight minor branches, where the player starts.
   - The **outer ring** holds the sixteen great branches, much harder to reach.
 
-### The branches of magic (Albert's taxonomy; the full write-up is in `REGIONS.md`)
+### The branches of magic (agreed; the full write-up is in `REGIONS.md`)
 
 The outer ring holds Albert's **16 great branches**: three along each element's side, and the four corners. The inner ring holds **8 minor branches**, softer echoes of the great ones, where the player starts.
 
 | | Earth side | | | | Air side |
 |---|---|---|---|---|---|
-| **Fire** | **Forgecraft** | **Spiritmancy** | **Destruction** | **Heartcraft** | **Storms** |
-| | **Transmutation** | *Forge* | *Fire* | *Light* | **Kinetics** |
+| **Fire** | **Forgecraft** | **Spiritmancy** | **Destruction** | **Heartcraft** | **Stormcalling** |
+| | **Transmutation** | *Spark* | *Fire* | *Light* | **Kinetics** |
 | | **Warding** | *Earth* | Prima Materia | *Air* | **Wordcraft** |
 | | **Fleshcraft** | *Garden* | *Water* | *Mist* | **Mentalism** |
-| **Water** | **Wilds** | **Life** | **Metamagic** | **Fatecraft** | **Dreams** |
+| **Water** | **Wildcraft** | **Vitamancy** | **Arcanism** | **Fatecraft** | **Dreamweaving** |
 
-The placement is decided. Eight great branches have proposed plainer names (Albert's originals are listed in `REGIONS.md`), and the minor branches and all 72 potions are proposals too.
+All of it is agreed (29 October): the placement, the names and the 72 potions.
 
 The data is in `unity/Assets/Simples/Data/regions.json`, and the drawing script is `tools/alchemy/table25.py`.
 
@@ -222,6 +222,6 @@ The cauldron gives a quality *q* from 0 to 1 (time spent in the bands, weighted 
 ## 5. Open questions for Albert
 
 1. Is the **same plant prepared two ways** allowed in one potion?
-2. **The branches and their 72 potions:** see the questions at the end of `REGIONS.md`.
+2. **The rim potions:** do they brew from three Ingredients, or need something more (see `REGIONS.md`)?
 3. **Art:** in the game, everything is printed in two inks and only magic is in colour. Should the Alchemy Table be printed like the rest of the Lab, or be one of the few magical things in full colour?
 4. **Names of the six paths.**

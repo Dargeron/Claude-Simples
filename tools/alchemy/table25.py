@@ -20,14 +20,14 @@ def P(x, y): return (CX + x * U, CY - y * U)
 REGIONS = {
     # the great branches: three along each element's side, two-element branches in the corners
     (-2, 2): ("Forgecraft", "bringing the lifeless to life"), (-1, 2): ("Spiritmancy", "souls and spirits"), (0, 2): ("Destruction", "fire and force"),
-    (1, 2): ("Heartcraft", "feelings"), (2, 2): ("Storms", "lightning and weather"),
+    (1, 2): ("Heartcraft", "feelings"), (2, 2): ("Stormcalling", "lightning and weather"),
     (-2, 1): ("Transmutation", "changing matter"), (2, 1): ("Kinetics", "motion and space"),
     (-2, 0): ("Warding", "barriers and seals"), (2, 0): ("Wordcraft", "words as power"),
     (-2, -1): ("Fleshcraft", "the body as clay"), (2, -1): ("Mentalism", "thought and will"),
-    (-2, -2): ("Wilds", "plants and beasts"), (-1, -2): ("Life", "healing and disease"), (0, -2): ("Metamagic", "magic upon magic"),
-    (1, -2): ("Fatecraft", "time, luck, prophecy"), (2, -2): ("Dreams", "sleep, visions, madness"),
+    (-2, -2): ("Wildcraft", "plants and beasts"), (-1, -2): ("Vitamancy", "healing and disease"), (0, -2): ("Arcanism", "magic upon magic"),
+    (1, -2): ("Fatecraft", "time, luck, prophecy"), (2, -2): ("Dreamweaving", "sleep, disguise, madness"),
     # the minor branches: each element's everyday magic, and smaller versions of the corners
-    (-1, 1): ("Forge", "things brought to life"), (0, 1): ("Fire", "flame, feeling, spirit"), (1, 1): ("Light", "seeing, hiding, striking"),
+    (-1, 1): ("Spark", "joining, melting, waking"), (0, 1): ("Fire", "flame, feeling, spirit"), (1, 1): ("Light", "seeing and hiding"),
     (-1, 0): ("Earth", "matter, protection, body"), (0, 0): ("Prima Materia", "too little magic to take form"), (1, 0): ("Air", "motion, words, mind"),
     (-1, -1): ("Garden", "plants and animals"), (0, -1): ("Water", "life, luck, magic"), (1, -1): ("Mist", "sleep, charm, visions"),
 }
