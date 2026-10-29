@@ -11,14 +11,14 @@ Albert's brief, in order:
 ## Steps
 
 **A. Table, playable** (brief 1)
-- [ ] A1. Look: brass plate with the engraved 25 × 25 grid and the branch names, silver instruments, a wooden stand. Concept frames from Vertex AI for reference (`art/alchemy_final/`).
-- [ ] A2. Unity: the Table as an object in the Lab, its plate texture made by `tools/alchemy/table25.py`, and the data from `regions.json`.
-- [ ] A3. Table view: walk up and use it, and the camera settles over the plate. Mouse and touch both work.
-- [ ] A4. Brass tokens, stamped with their square. Drag one from the tray and it clicks into its exact point when dropped near its square.
-- [ ] A5. Silver halving compass: pick two tokens and a nail goes in at their midpoint.
-- [ ] A6. Silk threads: token to nail. Two threads cross at the potion, and that square and its name light up.
-- [ ] A7. A temporary Ingredient source (plant and path from a menu), so the Table can be played before the minigames exist.
-- [ ] A8. Windows build, screenshots, commit.
+- [x] A1. Look: brass plate with the engraved 25 × 25 grid and the branch names, silver instruments, a wooden stand. Concept frames from Vertex AI for reference (`art/alchemy_final/`).
+- [x] A2. Unity: the Table as an object in the Lab, its plate texture made by `tools/alchemy/table25.py`, and the data from `regions.json`.
+- [x] A3. Table view: walk up and use it, and the camera settles over the plate. Mouse and touch both work.
+- [x] A4. Brass tokens, stamped with their square. Drag one from the tray and it clicks into its exact point when dropped near its square.
+- [x] A5. Silver halving compass: pick two tokens and a nail goes in at their midpoint.
+- [x] A6. Silk threads: token to nail. Two threads cross at the potion, and that square and its name light up.
+- [x] A7. A temporary Ingredient source (plant and path from a menu), so the Table can be played before the minigames exist.
+- [x] A8. Screenshots (`art/alchemy_final/ingame_*.jpg`) and commit. The Windows and Android builds come at the end of the night, with everything else.
 
 **B. Minigames decided** (brief 2)
 - [ ] B1. `docs/MINIGAMES.md`: one minigame per path, picked from the three ideas each in `ALCHEMY.md`, plus the cauldron. Each takes about 10 seconds, has easy, medium and hard settings, and uses physical verbs with the mouse or a finger.
@@ -37,5 +37,14 @@ Albert's brief, in order:
 ## For Albert's morning review
 *(decisions made overnight, his to overrule)*
 
+- **The Table is in colour,** as one of the few magical things in the printed room. It uses a new shader, Print Metal: two flat steps of shade, engraved lines printed in ink, and a small hard glint on the edges.
+- **Its shape follows the first Vertex concept** (`art/alchemy_final/concept_01_object.jpg`): a square brass plate (82 cm) on a round brass field (1.32 m) where doubled Ingredients can lie, on an oak stand. A lamp hangs low over it.
+- **Every potion has a square** (`unity/Assets/Simples/Data/potions.json`, made by `tools/alchemy/potions.py`).
+  - Minor potions all brew from plain Ingredients. Some have dozens of recipes (Boldness has 49); some only two (Silence, Charm, Poison), which makes those good finds.
+  - Most great potions need one doubled Ingredient; every rim potion needs two.
+- **Tokens snap** when dropped within 1.6 squares of their stamped square; elsewhere they slide back to the tray with a note of their stamp.
+- **Table view:** the camera leans over the plate. The mouse wheel or a pinch leans in toward a point, and a "Closer" button does it on touch.
+
 ## Log
 - **00:40 UTC** Names agreed and pushed (Spark and the rest). Plan written.
+- **01:30 UTC** A done: the Table plays in the Lab, with tokens, the compass, nails, threads, the lit square, zoom, the pantry and an instant brew. Demo run: `-tabledemo <prefix>` plays one brew and takes screenshots.

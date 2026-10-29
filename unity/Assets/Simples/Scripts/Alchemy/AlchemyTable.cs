@@ -1,0 +1,415 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Simples.Alchemy
+{
+	/// The Alchemy Table, built in code: an oak stand, a round brass field where
+	/// doubled Ingredients may lie, and the square brass plate engraved with the
+	/// 25 x 25 map (the engraving maps come from tools/alchemy/plate_texture.py).
+	/// It holds the state of a brew being planned: tokens on the tray or the plate,
+	/// the halving compass, nails, silk threads, and the squares already found.
+	/// TableView is how the player works it.
+	///
+	/// Local space: Y up, the plate centred over the origin, +Z toward Fire (the top
+	/// of the map), +X toward Air. Map units are squares, x and y from -12.5 to 12.5.
+	public class AlchemyTable : MonoBehaviour
+	{
+		public Material ink, metal, plateMetal, diskMetal, living;
+		public TextAsset plantsJson, potionsJson, regionsJson;
+
+		public const float OakTop = 0.87f, DiskTop = 0.886f, PlateTop = 0.9f;
+		public const float PlateSize = 0.82f, DiskRadius = 0.66f, OakSize = 1.6f;
+		public const float Cell = PlateSize * 25f / 27.4f / 25f;      // one square: about 3 cm
+		public const float TokenRadius = 0.0115f, TokenHeight = 0.006f;
+		public const float SnapSquares = 1.6f;                        // how near its square a token must be dropped
+
+		static readonly Color Brass = new Color(0.86f, 0.66f, 0.32f);
+		static readonly Color Silver = new Color(0.84f, 0.86f, 0.88f);
+		static readonly Color Silk = new Color(0.78f, 0.12f, 0.12f, 0.5f);
+
+		public class Token
+		{
+			public Ingredient ing;
+			public GameObject go;
+			public bool onPlate;
+			public int traySlot;
+		}
+		public class Nail { public Vector2 map; public GameObject go; }
+		public class Thread { public Token from; public Nail to; public GameObject go; }
+
+		public readonly List<Token> tokens = new List<Token>();
+		public readonly List<Nail> nails = new List<Nail>();
+		public readonly List<Thread> threads = new List<Thread>();
+		public readonly HashSet<Vector2Int> found = new HashSet<Vector2Int>();
+		GameObject compass, compassResting, highlight, crossMark;
+		Transform tray, built;
+
+		void Awake()
+		{
+			if (plantsJson != null)
+				AlchemyData.Load(plantsJson, potionsJson, regionsJson);
+			Build();
+		}
+
+		// ---------------------------------------------------------------- building
+
+		void Build()
+		{
+			built = new GameObject("Built").transform;
+			built.SetParent(transform, false);
+			var w = transform.localToWorldMatrix;
+
+			// the oak stand: a thick top, an apron, four legs; the grain runs across the top
+			var oak = new MeshKit(w).Paint(MeshKit.Ink(0.48f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.right);
+			oak.Box(new Vector3(0, OakTop - 0.03f, 0), new Vector3(OakSize, 0.06f, OakSize));
+			oak.Paint(MeshKit.Ink(0.36f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.up);
+			float l = OakSize * 0.5f - 0.11f;
+			foreach (var c in new[] { new Vector2(-l, -l), new Vector2(l, -l), new Vector2(-l, l), new Vector2(l, l) })
+				oak.Box(new Vector3(c.x, (OakTop - 0.06f) * 0.5f, c.y), new Vector3(0.1f, OakTop - 0.06f, 0.1f));
+			oak.Paint(MeshKit.Ink(0.32f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.right);
+			oak.Box(new Vector3(0, OakTop - 0.13f, -l), new Vector3(OakSize - 0.24f, 0.12f, 0.04f));
+			oak.Box(new Vector3(0, OakTop - 0.13f, l), new Vector3(OakSize - 0.24f, 0.12f, 0.04f));
+			oak.Paint(MeshKit.Ink(0.32f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.forward);
+			oak.Box(new Vector3(-l, OakTop - 0.13f, 0), new Vector3(0.04f, 0.12f, OakSize - 0.24f));
+			oak.Box(new Vector3(l, OakTop - 0.13f, 0), new Vector3(0.04f, 0.12f, OakSize - 0.24f));
+			// stretchers near the floor
+			oak.Box(new Vector3(0, 0.12f, -l), new Vector3(OakSize - 0.24f, 0.06f, 0.05f));
+			oak.Box(new Vector3(0, 0.12f, l), new Vector3(OakSize - 0.24f, 0.06f, 0.05f));
+			// the tray along the near edge, for tokens not yet on the map
+			oak.Paint(MeshKit.Ink(0.55f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.right);
+			oak.Box(new Vector3(0, OakTop + 0.006f, -0.72f), new Vector3(0.9f, 0.012f, 0.12f));
+			oak.Box(new Vector3(0, OakTop + 0.016f, -0.78f), new Vector3(0.9f, 0.02f, 0.012f));
+			oak.Box(new Vector3(0, OakTop + 0.016f, -0.66f), new Vector3(0.9f, 0.02f, 0.012f));
+			oak.Make("Oak stand", built, ink);
+
+			// the round brass field and the square plate on it
+			var disk = new MeshKit(w).Paint(Brass * 0.93f, MeshKit.Uv.None).Planar(Vector3.zero, new Vector2(DiskRadius * 2, DiskRadius * 2));
+			disk.Cylinder(new Vector3(0, OakTop, 0), DiskRadius, DiskTop - OakTop, 96);
+			disk.Make("Brass field", built, diskMetal);
+			var plate = new MeshKit(w).Paint(Brass, MeshKit.Uv.None).Planar(Vector3.zero, new Vector2(PlateSize, PlateSize));
+			plate.Box(new Vector3(0, (DiskTop + PlateTop) * 0.5f, 0), new Vector3(PlateSize, PlateTop - DiskTop, PlateSize));
+			plate.Make("Brass plate", built, plateMetal);
+
+			tray = new GameObject("Tray").transform;
+			tray.SetParent(transform, false);
+			tray.localPosition = new Vector3(0, OakTop + 0.012f, -0.72f);
+
+			// the instruments resting on the right of the stand: the silver compass,
+			// a spool of red silk, a dish of nails
+			compassResting = new GameObject("Compass (resting)");
+			compassResting.transform.SetParent(transform, false);
+			var cr = new MeshKit(transform.localToWorldMatrix).Paint(Silver, MeshKit.Uv.None);
+			Vector3 hinge = new Vector3(0.6f, OakTop + 0.012f, 0.2f);
+			cr.Rod(hinge, hinge + new Vector3(0.012f, 0, -0.17f), 0.008f);
+			cr.Rod(hinge, hinge + new Vector3(-0.012f, 0, -0.17f), 0.008f);
+			cr.Cylinder(hinge - new Vector3(0, 0.008f, 0), 0.012f, 0.016f, 20);
+			var crgo = cr.Make("Compass", compassResting.transform, metal);
+			crgo.AddComponent<BoxCollider>();
+			crgo.AddComponent<TablePart>().kind = TablePart.Kind.Compass;
+
+			var spool = new MeshKit(w).Paint(Brass * 0.8f, MeshKit.Uv.None);
+			Vector3 sp = new Vector3(0.62f, OakTop, -0.12f);
+			spool.Cylinder(sp, 0.026f, 0.006f, 24);
+			spool.Cylinder(sp + Vector3.up * 0.046f, 0.026f, 0.006f, 24);
+			spool.Cylinder(sp + Vector3.up * 0.006f, 0.008f, 0.04f, 12);
+			var spgo = spool.Make("Spool", built, metal);
+			var silk = new MeshKit(w).Paint(new Color(Silk.r, Silk.g, Silk.b, 0.5f), MeshKit.Uv.None);
+			silk.Cylinder(sp + Vector3.up * 0.007f, 0.019f, 0.038f, 24);
+			var sgo = silk.Make("Silk", spgo.transform, living);
+			spgo.AddComponent<BoxCollider>();
+			spgo.AddComponent<TablePart>().kind = TablePart.Kind.Thread;
+
+			var dish = new MeshKit(w).Paint(Silver * 0.9f, MeshKit.Uv.None);
+			Vector3 dp = new Vector3(0.6f, OakTop, -0.4f);
+			dish.Cylinder(dp, 0.05f, 0.012f, 28, 0.06f, true);
+			for (int k = 0; k < 7; k++)
+			{
+				float a = k * 2.4f;
+				Vector3 c = dp + new Vector3(Mathf.Cos(a) * 0.025f, 0.016f, Mathf.Sin(a) * 0.025f);
+				dish.Rod(c, c + new Vector3(Mathf.Sin(a) * 0.03f, 0.003f, Mathf.Cos(a) * 0.03f), 0.003f, 5);
+			}
+			var dgo = dish.Make("Nails", built, metal);
+			dgo.AddComponent<BoxCollider>();
+			dgo.AddComponent<TablePart>().kind = TablePart.Kind.Clear;
+
+			// a lamp hangs low over the plate, so the engraving can be read
+			var lamp = new GameObject("Lamp over the Table");
+			lamp.transform.SetParent(transform, false);
+			lamp.transform.localPosition = new Vector3(0, PlateTop + 1.35f, 0.05f);
+			var li = lamp.AddComponent<Light>();
+			li.type = LightType.Point;
+			li.color = new Color(1f, 0.8f, 0.55f);
+			li.intensity = 3.2f;
+			li.range = 4.2f;
+			li.shadows = LightShadows.Soft;
+			var lampBody = new MeshKit(w).Paint(MeshKit.Ink(0.3f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.up);
+			lampBody.Cylinder(lamp.transform.localPosition + Vector3.up * 0.06f, 0.07f, 0.12f, 16, 0.03f);
+			lampBody.Rod(lamp.transform.localPosition + Vector3.up * 0.18f, lamp.transform.localPosition + Vector3.up * 1.6f, 0.006f);
+			lampBody.Make("Lamp", built, ink, false);
+
+			var col = gameObject.AddComponent<BoxCollider>();
+			col.center = new Vector3(0, OakTop * 0.5f, 0);
+			col.size = new Vector3(OakSize, OakTop + 0.04f, OakSize);
+		}
+
+		// ---------------------------------------------------------------- map and places
+
+		/// The height of whatever surface lies under a map point.
+		public static float SurfaceAt(Vector2 map)
+		{
+			float half = PlateSize * 0.5f / Cell;
+			if (Mathf.Abs(map.x) <= half && Mathf.Abs(map.y) <= half)
+				return PlateTop;
+			return map.magnitude * Cell <= DiskRadius ? DiskTop : OakTop;
+		}
+
+		public static Vector3 MapToLocal(Vector2 map) => new Vector3(map.x * Cell, SurfaceAt(map), map.y * Cell);
+		public Vector3 MapToWorld(Vector2 map) => transform.TransformPoint(MapToLocal(map));
+		public Vector2 WorldToMap(Vector3 world)
+		{
+			Vector3 l = transform.InverseTransformPoint(world);
+			return new Vector2(l.x / Cell, l.z / Cell);
+		}
+		public static bool OnField(Vector2 map) => map.magnitude * Cell <= DiskRadius;
+
+		Vector3 TraySpot(int slot) => tray.localPosition + new Vector3(-0.39f + slot * 0.065f, TokenHeight * 0.5f, 0);
+
+		// ---------------------------------------------------------------- tokens
+
+		public Token AddToken(Ingredient ing)
+		{
+			int slot = 0;
+			while (tokens.Exists(t => !t.onPlate && t.traySlot == slot))
+				slot++;
+			var t = new Token { ing = ing, traySlot = slot };
+			var go = new GameObject("Token " + ing.Name);
+			go.transform.SetParent(transform, false);
+			var k = new MeshKit(Matrix4x4.identity).Paint(Brass * 1.02f, MeshKit.Uv.None);
+			k.Cylinder(new Vector3(0, -TokenHeight * 0.5f, 0), TokenRadius, TokenHeight, 28, TokenRadius * 0.86f);
+			k.Make("Disc", go.transform, metal);
+			var marks = new MeshKit(Matrix4x4.identity).Paint(ing.doubled ? new Color(0.35f, 0.5f, 0.9f) : new Color(0.25f, 0.2f, 0.15f), MeshKit.Uv.None);
+			marks.Cylinder(new Vector3(0, TokenHeight * 0.5f, 0), TokenRadius * 0.35f, 0.0008f, 16);
+			marks.Make("Stamp", go.transform, living, false);
+			var sc = go.AddComponent<SphereCollider>();
+			sc.radius = TokenRadius * 1.6f;
+			go.AddComponent<TablePart>().token = t;
+			go.transform.localPosition = TraySpot(slot);
+			t.go = go;
+			tokens.Add(t);
+			return t;
+		}
+
+		public Vector3 TokenRest(Token t) => t.onPlate ? MapToLocal(t.ing.Point) + Vector3.up * TokenHeight * 0.5f : TraySpot(t.traySlot);
+
+		/// Would dropping this token at map point m set it on its own square?
+		public static bool NearItsPlace(Token t, Vector2 m) => (m - t.ing.Point).magnitude <= SnapSquares;
+
+		public void SetOnPlate(Token t, bool on)
+		{
+			t.onPlate = on;
+			if (!on)
+			{
+				int slot = 0;
+				while (tokens.Exists(o => o != t && !o.onPlate && o.traySlot == slot))
+					slot++;
+				t.traySlot = slot;
+				// threads tied to it come away
+				foreach (var th in threads.FindAll(x => x.from == t))
+					RemoveThread(th);
+			}
+			StartCoroutine(Slide(t.go.transform, TokenRest(t)));
+		}
+
+		public void Remove(Token t)
+		{
+			foreach (var th in threads.FindAll(x => x.from == t))
+				RemoveThread(th);
+			tokens.Remove(t);
+			Destroy(t.go);
+		}
+
+		IEnumerator Slide(Transform tr, Vector3 to)
+		{
+			Vector3 from = tr.localPosition;
+			float lift = 0.03f;
+			for (float s = 0; s < 1f; s += Time.deltaTime / 0.25f)
+			{
+				float e = s * s * (3 - 2 * s);
+				tr.localPosition = Vector3.Lerp(from, to, e) + Vector3.up * lift * Mathf.Sin(e * Mathf.PI);
+				yield return null;
+			}
+			tr.localPosition = to;
+		}
+
+		// ---------------------------------------------------------------- the halving compass and nails
+
+		/// Open the compass across two tokens and drive a nail at their exact middle.
+		public Nail Halve(Token a, Token b)
+		{
+			Vector2 mid = (a.ing.Point + b.ing.Point) * 0.5f;
+			var existing = nails.Find(n => (n.map - mid).sqrMagnitude < 1e-4f);
+			ShowCompass(a.ing.Point, b.ing.Point);
+			if (existing != null)
+				return existing;
+			var nail = new Nail { map = mid };
+			var go = new GameObject("Nail");
+			go.transform.SetParent(transform, false);
+			var k = new MeshKit(Matrix4x4.identity).Paint(Silver, MeshKit.Uv.None);
+			k.Cylinder(Vector3.zero, 0.0016f, 0.014f, 8);
+			k.Cylinder(new Vector3(0, 0.014f, 0), 0.0045f, 0.0025f, 14);
+			k.Make("Pin", go.transform, metal);
+			go.AddComponent<SphereCollider>().radius = 0.012f;
+			go.AddComponent<TablePart>().nail = nail;
+			go.transform.localPosition = MapToLocal(mid);
+			nail.go = go;
+			nails.Add(nail);
+			return nail;
+		}
+
+		void ShowCompass(Vector2 a, Vector2 b)
+		{
+			if (compass != null)
+				Destroy(compass);
+			compassResting.SetActive(false);
+			Vector3 pa = MapToLocal(a), pb = MapToLocal(b);
+			Vector3 mid = (pa + pb) * 0.5f;
+			Vector3 side = Vector3.Cross((pb - pa).normalized, Vector3.up);
+			// the hinge stands up off the plate, toward the player's side
+			if (side.z > 0) side = -side;
+			Vector3 hinge = mid + Vector3.up * Mathf.Min(0.12f, (pb - pa).magnitude * 0.3f) + side * 0.03f;
+			var k = new MeshKit(transform.localToWorldMatrix).Paint(Silver, MeshKit.Uv.None);
+			k.Rod(hinge, pa, 0.006f);
+			k.Rod(hinge, pb, 0.006f);
+			k.Cylinder(hinge - Vector3.up * 0.009f, 0.011f, 0.018f, 18);
+			// the scribe line down to the nail
+			k.Rod(hinge, mid, 0.0015f, 4);
+			compass = k.Make("Compass (open)", transform, metal);
+		}
+
+		public void PutCompassAway()
+		{
+			if (compass != null)
+				Destroy(compass);
+			compass = null;
+			compassResting.SetActive(true);
+		}
+
+		// ---------------------------------------------------------------- threads
+
+		public Thread Tie(Token from, Nail to)
+		{
+			if (threads.Exists(t => t.from == from && t.to == to))
+				return null;
+			var th = new Thread { from = from, to = to };
+			Vector3 a = MapToLocal(from.ing.Point) + Vector3.up * TokenHeight;
+			Vector3 b = MapToLocal(to.map) + Vector3.up * 0.012f;
+			var k = new MeshKit(Matrix4x4.identity).Paint(new Color(Silk.r, Silk.g, Silk.b, 1f), MeshKit.Uv.None);
+			k.Rod(a, b, 0.0045f, 6);
+			th.go = k.Make("Silk thread", transform, living, false);
+			threads.Add(th);
+			UpdateCrossing();
+			return th;
+		}
+
+		void RemoveThread(Thread th)
+		{
+			threads.Remove(th);
+			Destroy(th.go);
+			UpdateCrossing();
+		}
+
+		/// Take up every nail and thread, and put the compass back.
+		public void ClearConstruction()
+		{
+			foreach (var th in threads)
+				Destroy(th.go);
+			threads.Clear();
+			foreach (var n in nails)
+				Destroy(n.go);
+			nails.Clear();
+			PutCompassAway();
+			UpdateCrossing();
+		}
+
+		/// Where two threads cross, if they do: the potion's point.
+		public bool Crossing(out Vector2 at)
+		{
+			at = default;
+			for (int i = 0; i < threads.Count; i++)
+				for (int j = i + 1; j < threads.Count; j++)
+					if (Intersect(threads[i].from.ing.Point, threads[i].to.map, threads[j].from.ing.Point, threads[j].to.map, out at))
+						return true;
+			return false;
+		}
+
+		static bool Intersect(Vector2 p, Vector2 p2, Vector2 q, Vector2 q2, out Vector2 at)
+		{
+			at = default;
+			Vector2 r = p2 - p, s = q2 - q;
+			float d = r.x * s.y - r.y * s.x;
+			if (Mathf.Abs(d) < 1e-6f)
+				return false;
+			Vector2 qp = q - p;
+			float t = (qp.x * s.y - qp.y * s.x) / d, u = (qp.x * r.y - qp.y * r.x) / d;
+			if (t < -0.02f || t > 1.02f || u < -0.02f || u > 1.02f)
+				return false;
+			at = p + r * t;
+			return true;
+		}
+
+		public Vector2Int? CrossedSquare { get; private set; }
+
+		void UpdateCrossing()
+		{
+			if (highlight != null)
+				Destroy(highlight);
+			if (crossMark != null)
+				Destroy(crossMark);
+			CrossedSquare = null;
+			if (!Crossing(out var at))
+				return;
+			var sq = AlchemyData.SquareOf(at);
+			if (!AlchemyData.OnGrid(sq))
+				return;
+			CrossedSquare = sq;
+			var c = AlchemyData.SquareCentre(sq);
+			var k = new MeshKit(Matrix4x4.identity).Paint(new Color(1f, 0.9f, 0.55f, 1f), MeshKit.Uv.None);
+			float h = Cell * 0.5f;
+			Vector3 p0 = MapToLocal(c) + Vector3.up * 0.0012f;
+			k.Box(p0 + new Vector3(0, 0, h - 0.0012f), new Vector3(Cell, 0.0016f, 0.0024f));
+			k.Box(p0 + new Vector3(0, 0, -h + 0.0012f), new Vector3(Cell, 0.0016f, 0.0024f));
+			k.Box(p0 + new Vector3(h - 0.0012f, 0, 0), new Vector3(0.0024f, 0.0016f, Cell));
+			k.Box(p0 + new Vector3(-h + 0.0012f, 0, 0), new Vector3(0.0024f, 0.0016f, Cell));
+			highlight = k.Make("Crossed square", transform, living, false);
+			var m = new MeshKit(Matrix4x4.identity).Paint(new Color(1f, 0.95f, 0.8f, 1f), MeshKit.Uv.None);
+			m.Cylinder(MapToLocal(at), 0.0035f, 0.003f, 14);
+			crossMark = m.Make("Crossing", transform, living, false);
+		}
+
+		// ---------------------------------------------------------------- found potions
+
+		/// Set an enamel inlay into a square whose potion has been found.
+		public void MarkFound(Vector2Int sq)
+		{
+			if (!found.Add(sq))
+				return;
+			var col = AlchemyData.BranchColour(AlchemyData.RegionOf(sq));
+			var k = new MeshKit(Matrix4x4.identity).Paint(new Color(col.r, col.g, col.b, 0.5f), MeshKit.Uv.None);
+			Vector3 p = MapToLocal(AlchemyData.SquareCentre(sq));
+			k.Box(p + Vector3.up * 0.0006f, new Vector3(Cell * 0.78f, 0.0012f, Cell * 0.78f));
+			k.Make("Enamel " + AlchemyData.SquareName(sq), built, living, false);
+		}
+	}
+
+	/// Marks what a click on the Table landed on.
+	public class TablePart : MonoBehaviour
+	{
+		public enum Kind { Token, Nail, Compass, Thread, Clear }
+		public Kind kind;
+		AlchemyTable.Token tok;
+		AlchemyTable.Nail nl;
+		public AlchemyTable.Token token { get => tok; set { tok = value; kind = Kind.Token; } }
+		public AlchemyTable.Nail nail { get => nl; set { nl = value; kind = Kind.Nail; } }
+	}
+}

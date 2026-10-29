@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using Simples.Alchemy;
 
 namespace Simples.EditorTools
 {
@@ -49,6 +50,7 @@ namespace Simples.EditorTools
 			MakeLights(marks);
 			MakeWalls();
 			var cam = MakePlayer(marks);
+			MakeAlchemyTable(mats, cam);
 
 			var globals = new GameObject("Print").AddComponent<PrintGlobals>();
 			globals.gameObject.AddComponent<Hint>();
@@ -86,6 +88,9 @@ namespace Simples.EditorTools
 				{ "Bright", "Simples/Print Bright" },
 				{ "Sky", "Simples/Print Sky" },
 				{ "Post", "Simples/Print Post" },
+				{ "Metal", "Simples/Print Metal" },
+				{ "MetalPlate", "Simples/Print Metal" },
+				{ "MetalDisk", "Simples/Print Metal" },
 			};
 			var mats = new Dictionary<string, Material>();
 			foreach (var kv in shaders)
@@ -242,6 +247,57 @@ namespace Simples.EditorTools
 			Box("dresser", new Vector3(2.33f, 1.85f, 0.65f), new Vector3(0.5f, 0.75f, 1.3f));
 			Box("shelves", new Vector3(-1.1f, 2.25f, 1.2f), new Vector3(1.8f, 0.3f, 2.4f));
 			Box("woodpile", new Vector3(-2.2f, 0.2f, 0.25f), new Vector3(0.5f, 0.5f, 0.5f));
+		}
+
+		const string TextureDir = "Assets/Simples/Textures";
+		const string DataDir = "Assets/Simples/Data";
+
+		/// The Alchemy Table, in the free floor between the player and the hearth, its
+		/// near side (where the tray is) toward the player.
+		static void MakeAlchemyTable(Dictionary<string, Material> mats, Camera cam)
+		{
+			Texture2D Tex(string name)
+			{
+				string path = TextureDir + "/" + name + ".png";
+				var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+				if (imp != null && (imp.anisoLevel != 8 || imp.maxTextureSize != 2048))
+				{
+					imp.anisoLevel = 8;
+					imp.maxTextureSize = 2048;
+					imp.mipmapEnabled = true;
+					imp.SaveAndReimport();
+				}
+				return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+			}
+			mats["MetalPlate"].SetTexture("_MainTex", Tex("TablePlate"));
+			mats["MetalDisk"].SetTexture("_MainTex", Tex("TableDisk"));
+			EditorUtility.SetDirty(mats["MetalPlate"]);
+			EditorUtility.SetDirty(mats["MetalDisk"]);
+
+			var go = new GameObject("Alchemy Table");
+			go.transform.position = B(-0.85f, -1.1f, 0f);
+			go.transform.rotation = Quaternion.LookRotation(new Vector3(1f, 0f, 0.06f));
+			var table = go.AddComponent<AlchemyTable>();
+			table.ink = mats["Ink"];
+			table.metal = mats["Metal"];
+			table.plateMetal = mats["MetalPlate"];
+			table.diskMetal = mats["MetalDisk"];
+			table.living = mats["Living"];
+			table.plantsJson = AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "/plants.json");
+			table.potionsJson = AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "/potions.json");
+			table.regionsJson = AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "/regions.json");
+
+			var player = cam.GetComponentInParent<FirstPersonWalker>();
+			var view = player.gameObject.AddComponent<TableView>();
+			view.table = table;
+			view.walker = player;
+			view.cam = cam;
+			player.gameObject.AddComponent<TableDemo>().view = view;
+			// face the Table from the spawn point
+			Vector3 to = go.transform.position - player.transform.position;
+			to.y = 0;
+			player.transform.rotation = Quaternion.LookRotation(to);
+			cam.transform.localEulerAngles = new Vector3(28f, 0, 0);
 		}
 
 		static Camera MakePlayer(Dictionary<string, Transform> marks)
