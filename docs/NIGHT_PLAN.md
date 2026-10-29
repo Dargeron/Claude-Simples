@@ -28,10 +28,10 @@ Albert's brief, in order:
 - [x] C2. Scene rebuilt, walk-through screenshots.
 
 **D. The first prototype** (brief 3)
-- [ ] D1. Five or six plants in pots: harvest a part, which shows its element words.
-- [ ] D2–D7. The six path minigames, one per stint, each turning a part into an Ingredient token.
-- [ ] D8. The cauldron game: three Ingredients go in, cooking sets the quality, and the outcome is success, useless, or the unknown neighbouring square.
-- [ ] D9. A bottle with the potion's name in-world; a labelled square on the Table.
+- [x] D1. Five or six plants in pots: harvest a part, which shows its element words.
+- [x] D2–D7. The six path minigames, one per stint, each turning a part into an Ingredient token.
+- [x] D8. The cauldron game: three Ingredients go in, cooking sets the quality, and the outcome is success, useless, or the unknown neighbouring square.
+- [x] D9. A bottle with the potion's name in-world; a labelled square on the Table.
 - [ ] D10. Windows build and Android APK for Albert's morning, with a short summary.
 
 ## For Albert's morning review
@@ -57,6 +57,15 @@ Albert's brief, in order:
   - The six stations: the furnace (Calcination) and a brazier (Decoction) on the hearth's sides, the crock (Fermentation) on a stand by the fire, the mortar (Trituration) on the west worktable, and the still (Distillation) and the aludel (Sublimation) on a brick stove bench on the east wall.
   - Plants on a bench under the west window; the Alchemy Table in the south-east corner on a rug.
   - The first look test (`lab_corner.py`, `LabCorner.unity`) is kept as it was.
+- **The six plants:** Mandrake (root), Belladonna (berry), Wolfsbane (root), Vervain (flower), Yarrow (flower) and Fern (seed), in pots on the bench under the window. Together they reach 23 of the 24 minor potions; only Silence is out of reach. A harvested part grows back in 15 seconds (no seasons yet).
+- **Working a station:** walk up and press E, click or tap; the view settles on the apparatus. Choose a part from the pouch and a difficulty, play about ten seconds, and a won Ingredient's token goes to the Table's tray. Esc, the right button or "Step back" leaves; leaving mid-game spends the part.
+- **The cauldron brews the three tokens on the Table's map.** The Table is where a brew is planned; its "Brew" button now sends you to the cauldron. The tokens go into the pot when the fire is lit, and walking away mid-brew spoils it.
+  - The heat it wants follows the Fire–Water axis: Fire potions a hard boil, Water potions a shiver.
+  - Setting: the point drifts outward and a little round, harder in the outer ring. Keys: Space or Up for the bellows, the arrows (or WASD) for the four pushes, Enter or E to add; on touch, big hold-pads.
+  - Quality weighs the phases 20% / 30% / 50%.
+  - An unknown potion's bottle is labelled "?"; the game keeps what it really is, for some later way of identifying it.
+- **Finished bottles stand on the dresser by the door,** and the potion's square is enamelled on the Table, so its name shows when threads cross there.
+- **The pantry stays,** folded away, as a testing aid for the Table.
 - **Table view:** the camera leans over the plate. The mouse wheel or a pinch leans in toward a point, and a "Closer" button does it on touch.
 
 ## Log
@@ -64,3 +73,4 @@ Albert's brief, in order:
 - **01:10 UTC** A done: the Table plays in the Lab, with tokens, the compass, nails, threads, the lit square, zoom, the pantry and an instant brew. Demo run: `-tabledemo <prefix>` plays one brew and takes screenshots.
 - **01:20 UTC** B done: `docs/MINIGAMES.md`.
 - **01:26 UTC** C done: the bigger Lab, built and walked through.
+- **02:20 UTC** D1–D9 done: plants, the six stations, the cauldron game and bottles all play in the Lab. Demo run: `-stationdemo <prefix>` harvests, plays every station and the cauldron by bot and takes screenshots (all six won, Boldness brewed at quality 90%).

@@ -2,29 +2,27 @@
 
 ## Simples in 3D (Unity): where things stand
 
-*Updated 2026-10-26.*
+*Updated 2026-10-29 (the night shift: `docs/NIGHT_PLAN.md`).*
 
 - **The game is moving to Unity, in 3D first person, PC first.** The Lab design is in `docs/LAB_DESIGN.md`; how the Unity project works and builds is in `unity/README.md`. The Godot game below stays as the reference for systems and content.
-- **Look test 0.3** (Android APK and earlier a Windows build): a walkable corner of the Lab in the linocut look. Nothing in it can be handled yet.
-  - Albert's verdict: it moves and feels really well.
-  - Settled: navy outdoors, bistre in the house, amber flames, plants and potions in colour; marks fixed to surfaces, few specks.
-- **Brewing is Albert's alchemy design** (decided 26 October 2026; `docs/ALCHEMY.md`):
+- **Prototype 0.4** (Windows build and Android APK, 29 October): the first playable Lab. The whole loop plays:
+  1. harvest one of six plants on the bench under the window (its part goes into the pouch, with its elements in words);
+  2. make an Ingredient at one of the six path stations, each a ten-second minigame at three difficulties (`docs/MINIGAMES.md`); its brass token goes to the Alchemy Table's tray;
+  3. on the Alchemy Table, set three tokens on their squares and find their point with the silver compass and silk threads;
+  4. brew them at the cauldron (raise the heat, add in the band, hold the point on its square in the brass mirror); a finished potion stands as a bottle on the dresser, and its square is enamelled on the Table.
+  - The Lab is the bigger room: 10 × 8 m, the cauldron in the middle under a tall hood (`tools/blender/unity/lab_room.py`).
+  - Test by bot: `-stationdemo <prefix>` (the whole loop) and `-tabledemo <prefix>` (the Table alone) take screenshots; `-tour <prefix>` photographs the room.
+  - Not yet tried by Albert. His morning review list is in `docs/NIGHT_PLAN.md`.
+- **Look test 0.3** before it: a walkable corner of the Lab in the linocut look. Albert's verdict: it moves and feels really well. Settled: navy outdoors, bistre in the house, amber flames, plants and potions in colour; marks fixed to surfaces, few specks.
+- **Brewing is Albert's alchemy design** (`docs/ALCHEMY.md`; the branches and the 72 potions agreed on 28 October in `docs/REGIONS.md`):
   - plant parts carry four hidden elements;
-  - six processes turn a part into an Ingredient;
-  - three Ingredients are triangulated by hand on the brass **Alchemy Table**, 25 × 25 squares in 24 branches of magic around an empty centre (Albert's taxonomy: 16 great, 8 minor);
-  - every potion is one square, about 72 in all, found with incense;
+  - six paths turn a part into an Ingredient;
+  - three Ingredients are triangulated by hand on the brass **Alchemy Table**, 25 × 25 squares in 24 branches of magic around an empty centre (16 great, 8 minor);
+  - every potion is one square;
   - the cauldron is a skill game that sets the odds.
+  - The Table is brass and silver instruments, no chalk (Albert, 28 October).
   - The witch's-night coin system in `docs/BREWING.md` is superseded; its darkness and its choices at the door still stand.
-- **Next steps (agreed with Albert on 26 October; slow and steady):**
-  1. **Agree the branches and their 72 potions:** `docs/REGIONS.md`, with Albert's questions at its end.
-  2. **Concept art of the Table** in a new direction: chalked circles, as in Fullmetal Alchemist, with brass and aluminium instruments. About ten prototypes, made with Vertex AI (`tools/gen.py`; working since 26 October, first probe in `art/alchemy_fma/`), after Albert reworks the regions.
-  3. **The Unity prototype of the Table** in the Lab:
-     - the ten plants with their element words;
-     - processes picked from a menu, with an Ingredient's square stamped once it's made;
-     - token placement, the halving compass and threads;
-     - potions made instantly.
-  4. **Later:** the ingredient minigames and the cauldron. Customers and stories come after that.
-  - The earlier vertical-slice plan (hands, hearth, balance, lectern, door) waits until the Table works.
+- **Next steps:** Albert plays 0.4 and says what to change. Open after that: the other plants (the ten in `plants.json`), finding potions with incense, quantities for stronger potions, customers and stories; the earlier vertical-slice plan (hands, hearth, balance, lectern, door).
 
 ## The Godot game (2D)
 

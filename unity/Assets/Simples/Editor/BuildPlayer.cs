@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Simples.EditorTools
 {
-	/// Builds the look test for Windows or Android:
+	/// Builds the Lab prototype for Windows or Android:
 	///   Unity -batchmode -projectPath unity -executeMethod Simples.EditorTools.BuildPlayer.Windows [-out Builds/Windows/Simples.exe]
 	///   Unity -batchmode -buildTarget Android -projectPath unity -executeMethod Simples.EditorTools.BuildPlayer.Android [-out Builds/Android/Simples.apk]
 	public static class BuildPlayer
@@ -14,12 +14,12 @@ namespace Simples.EditorTools
 		[MenuItem("Simples/Build for Android")]
 		public static void Android()
 		{
-			string outPath = Arg("-out", "Builds/Android/Simples-LookTest.apk");
+			string outPath = Arg("-out", "Builds/Android/Simples-Prototype.apk");
 			var android = UnityEditor.Build.NamedBuildTarget.Android;
 			PlayerSettings.companyName = "Karoteno";
 			PlayerSettings.productName = "Simples";
-			PlayerSettings.bundleVersion = "0.3-look-test";
-			PlayerSettings.Android.bundleVersionCode = 3;     // +1 for every APK given out
+			PlayerSettings.bundleVersion = "0.4-prototype";
+			PlayerSettings.Android.bundleVersionCode = 4;     // +1 for every APK given out
 			PlayerSettings.SetApplicationIdentifier(android, "org.karoteno.simples3d");
 			PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
 			PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -74,7 +74,7 @@ namespace Simples.EditorTools
 			string outPath = Arg("-out", "Builds/Windows/Simples.exe");
 			PlayerSettings.companyName = "Karoteno";
 			PlayerSettings.productName = "Simples";
-			PlayerSettings.bundleVersion = "0.1-look-test";
+			PlayerSettings.bundleVersion = "0.4-prototype";
 			PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
 			PlayerSettings.resizableWindow = true;
 			PlayerSettings.runInBackground = false;

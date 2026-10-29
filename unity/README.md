@@ -1,10 +1,12 @@
 # Simples in 3D: the Unity project
 
-The first-person 3D version of Simples, starting with a look test: a walkable
-corner of the Lab printed as a linocut on cream paper. Outdoors is cut in
-indigo, the house in bistre, flames in amber, and only plants and potions in
-full colour. The design is in
-`docs/LAB_DESIGN.md`. The Godot game in `game/` stays as the reference for
+The first-person 3D version of Simples: the Lab, printed as a linocut on
+cream paper, where plants are harvested, Ingredients made at six stations,
+brews planned on the brass Alchemy Table and made in the cauldron. Outdoors
+is cut in indigo, the house in bistre, flames in amber, and only plants,
+potions and the Table's metals in colour. The design is in
+`docs/LAB_DESIGN.md`, `docs/ALCHEMY.md`, `docs/REGIONS.md` and
+`docs/MINIGAMES.md`. The Godot game in `game/` stays as the reference for
 the systems.
 
 - **Unity 6000.3.27f1 LTS** with URP 17.3 and the Input System.
@@ -12,16 +14,17 @@ the systems.
 
 ## How the look is made
 
-1. **Blender builds the room** (`tools/blender/unity/lab_corner.py`, using
-   `unity_export.py`). It bends every line a little ("crookify") and bakes
+1. **Blender builds the room** (`tools/blender/unity/lab_room.py`, using
+   `unity_export.py`; the first look test's corner is `lab_corner.py`). It bends every line a little ("crookify") and bakes
    each surface's grey tone, class (wood, plaster, stone...) and grain
    direction into vertex colours and a UV map. A second UV map flags what is
    outside the house: snow, pines and anything built inside
    `with U.outdoors():`. It exports
-   `Assets/Simples/Models/LabCorner.fbx` with marker empties for the
-   lights and the spawn point:
+   `Assets/Simples/Models/LabRoom.fbx` with marker empties for the
+   lights, the spawn point, the cauldron, the Table, the six stations and
+   the six plants:
    ```bash
-   LAB_PREVIEW=preview.png blender -b --factory-startup --python tools/blender/unity/lab_corner.py -- unity/Assets/Simples/Models/LabCorner.fbx
+   LAB_PREVIEW=preview.png xvfb-run -a blender -b --factory-startup --python tools/blender/unity/lab_room.py -- unity/Assets/Simples/Models/LabRoom.fbx
    ```
 2. **The print shaders** (`Assets/Simples/Shaders`) turn lit tone into
    paper, carved lines or solid ink. `PrintPost` adds the key lines, a
@@ -35,9 +38,30 @@ the systems.
      `PrintPost` draws each outline in the right ink. The sky never writes
      there and keeps the cleared alpha of 1, which also means outside.
 3. **`LabSceneBuilder` builds the scene** from the model: materials,
-   renderer settings, lights, invisible walls, the player and the sky. It
-   writes `Assets/Scenes/LabCorner.unity`. Rerun it after a new export
-   (menu *Simples*, or the command below).
+   renderer settings, lights, invisible walls, the player and the sky, and
+   at their markers the things worked in code (the Table, the cauldron, the
+   stations, the plants). It writes `Assets/Scenes/Lab.unity`. Rerun it
+   after a new export or a change to what it places (menu *Simples*, or the
+   command below).
+
+## The prototype's code (`Assets/Simples/Scripts/Alchemy`)
+
+- `AlchemyData`: the rules (plants, paths, the 25 × 25 map, regions,
+  potions), loaded from `Assets/Simples/Data/*.json`.
+- `MeshKit`: builds meshes in code with the data the print shaders read.
+- `AlchemyTable` and `TableView`: the brass Table, its tokens, compass,
+  nails and threads, and using it.
+- `Workplace`: a place you walk up to and use (E, click or tap); `Station`
+  is a path's station, and `Calcination` ... `Sublimation` are its six
+  minigames (`HearthStation` places their view). `CauldronGame` brews.
+- `Plant` (harvest into the `Pouch`), `PouchHud`, `Bottle`, `Brew` (the
+  glowing surface and bubbles), `WorkplaceRig` (on the player).
+- One MonoBehaviour per file, named as its class: Unity needs that to save
+  it in a scene, and a mismatch shows only as a "corrupted" scene in the
+  player.
+- Test demos, run on a player build: `-stationdemo <prefix>` (the whole
+  loop, by bot; `-only <path|Cauldron>` for one), `-tabledemo <prefix>`,
+  `-tour <prefix>`.
 
 ## Commands
 
@@ -52,11 +76,13 @@ $UE -batchmode -force-glcore -projectPath unity -executeMethod Simples.EditorToo
     -scene Assets/Scenes/LabCorner.unity -out shot.png -poses "-0.95,1.6,1.05,145,10"
 # Windows build -> unity/Builds/Windows/Simples.exe
 $UE -batchmode -force-glcore -projectPath unity -executeMethod Simples.EditorTools.BuildPlayer.Windows -logFile win.log
-# Android build -> unity/Builds/Android/Simples-LookTest.apk
+# Android build -> unity/Builds/Android/Simples-Prototype.apk
 $UE -batchmode -force-glcore -buildTarget Android -projectPath unity -executeMethod Simples.EditorTools.BuildPlayer.Android -logFile android.log
 # Linux build, for testing the player here; -autocapture takes one screenshot and quits
 $UE -batchmode -force-glcore -projectPath unity -executeMethod Simples.EditorTools.BuildPlayer.Linux -logFile linux.log
 unity/Builds/Linux/Simples.x86_64 -force-glcore -screen-fullscreen 0 -screen-width 1600 -screen-height 1000 -autocapture shot.png
+# the whole loop played by bot, with screenshots demo_*.png (about 8 minutes in software GL)
+unity/Builds/Linux/Simples.x86_64 -force-glcore -screen-fullscreen 0 -screen-width 1600 -screen-height 1000 -stationdemo demo -logFile player.log
 ```
 
 - `unity/Builds/` is ignored by git.
@@ -97,6 +123,8 @@ unity/Builds/Linux/Simples.x86_64 -force-glcore -screen-fullscreen 0 -screen-wid
 - Controls:
   - A Bluetooth keyboard and mouse work as on PC.
   - On the touch screen, a finger on the left half walks (like a stick,
-    from where it landed) and a finger on the right half looks.
+    from where it landed) and a finger on the right half looks. Tap a
+    thing to use it. In the minigames a finger is the hand (Sublimation
+    takes one on each half of the screen); the cauldron has pads to hold.
 - `MobileResolution` draws about 1080 lines and lets the screen scale up,
   so the carved lines keep their PC size on a sharp tablet screen.

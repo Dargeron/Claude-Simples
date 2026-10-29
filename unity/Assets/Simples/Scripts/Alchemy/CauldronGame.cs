@@ -183,6 +183,10 @@ namespace Simples.Alchemy
 			else
 			{
 				bellows = Held("bellows", Key.Space, Key.UpArrow) || (stage == Stage.Setting && Held("bellows", Key.W));
+				// while raising and adding, holding the button anywhere off the panels works the bellows too
+				var mouse = Mouse.current;
+				if (stage != Stage.Setting && mouse != null && mouse.leftButton.isPressed && !OverGui(mouse.position.ReadValue()))
+					bellows = true;
 				var kb = Keyboard.current;
 				add = kb != null && (kb.enterKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame);
 				water = Held("water", Key.DownArrow, Key.S);
@@ -360,7 +364,7 @@ namespace Simples.Alchemy
 			}
 
 			// what each phase asks, and its gauges
-			string ask = stage == Stage.Raising ? "Raising: pump the bellows until the bubbles hold in the glowing band."
+			string ask = stage == Stage.Raising ? "Raising: pump the bellows (hold the button or Space) until the bubbles hold in the band."
 				: stage == Stage.Adding ? "Adding: drop each Ingredient in while the heat is in the band. " + (3 - added) + " to go."
 				: "Setting: keep the brew's point on its square in the mirror. Bellows: Fire. Water: Water. Whisk: Air. Salt: Earth.";
 			var hr = new Rect(u * 0.5f, Screen.height - u * 2.1f, Screen.width - u * 7f, u * 1.7f);
