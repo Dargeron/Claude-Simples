@@ -21,7 +21,7 @@ Albert's brief, in order:
 - [x] A8. Screenshots (`art/alchemy_final/ingame_*.jpg`) and commit. The Windows and Android builds come at the end of the night, with everything else.
 
 **B. Minigames decided** (brief 2)
-- [ ] B1. `docs/MINIGAMES.md`: one minigame per path, picked from the three ideas each in `ALCHEMY.md`, plus the cauldron. Each takes about 10 seconds, has easy, medium and hard settings, and uses physical verbs with the mouse or a finger.
+- [x] B1. `docs/MINIGAMES.md`: one minigame per path, picked from the three ideas each in `ALCHEMY.md`, plus the cauldron. Each takes about 10 seconds, has easy, medium and hard settings, and uses physical verbs with the mouse or a finger.
 
 **C. The Lab, bigger** (brief 4)
 - [ ] C1. Blender: a larger room with the cauldron in the middle under a tall hood and chimney, and places for the Table, the 6 path stations and the plants.
@@ -43,8 +43,18 @@ Albert's brief, in order:
   - Minor potions all brew from plain Ingredients. Some have dozens of recipes (Boldness has 49); some only two (Silence, Charm, Poison), which makes those good finds.
   - Most great potions need one doubled Ingredient; every rim potion needs two.
 - **Tokens snap** when dropped within 1.6 squares of their stamped square; elsewhere they slide back to the tray with a note of their stamp.
+- **The minigames** (`docs/MINIGAMES.md`): one per path, each testing a different skill.
+  - Calcination: White heat (timing).
+  - Fermentation: Burp the crock (rhythm).
+  - Distillation: Catch the heart (reading a change).
+  - Trituration: Steady circles (gesture).
+  - Decoction: The simmer (steady control).
+  - Sublimation: Hot below, cold above (two things at once).
+  - The cauldron: raise the heat, add the three Ingredients in band, then hold the brew's point on its square with bellows, water, whisk and salt.
+  - Failure spends the Components at every difficulty.
 - **Table view:** the camera leans over the plate. The mouse wheel or a pinch leans in toward a point, and a "Closer" button does it on touch.
 
 ## Log
 - **00:40 UTC** Names agreed and pushed (Spark and the rest). Plan written.
-- **01:30 UTC** A done: the Table plays in the Lab, with tokens, the compass, nails, threads, the lit square, zoom, the pantry and an instant brew. Demo run: `-tabledemo <prefix>` plays one brew and takes screenshots.
+- **01:17 UTC** A done: the Table plays in the Lab, with tokens, the compass, nails, threads, the lit square, zoom, the pantry and an instant brew. Demo run: `-tabledemo <prefix>` plays one brew and takes screenshots.
+- **01:25 UTC** B done: `docs/MINIGAMES.md`.
