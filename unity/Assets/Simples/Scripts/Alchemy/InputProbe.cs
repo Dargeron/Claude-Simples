@@ -9,13 +9,16 @@ namespace Simples.Alchemy
 	/// with -inputprobe <prefix> and it feeds keyboard and mouse events into the
 	/// Input System (as the devices would), playing a short round the way a player
 	/// does: E to harvest and to use things, Space and the mouse in the minigames,
-	/// a token dragged on the Table, the cauldron by its keys. Only the on-screen
+	/// a token dragged on the Table, the cauldron by its keys, then taps and a finger
+	/// on a touch screen. Only the on-screen
 	/// buttons are pressed by calling what they call. It logs "InputProbe: ok" or
 	/// "InputProbe: FAILED" for each check, takes screenshots, and quits.
 	public class InputProbe : MonoBehaviour
 	{
 		Keyboard kb;
 		Mouse mouse;
+		Touchscreen touch;
+		int touchId;
 		FirstPersonWalker walker;
 		Camera cam;
 		string prefix;
@@ -201,6 +204,27 @@ namespace Simples.Alchemy
 			Check("the keys brew at the cauldron", pot.Finished);
 			Debug.Log("InputProbe: the cauldron says: " + (pot.Result ?? "").Replace("\n", " / "));
 			yield return Shot("5_brewed");
+			yield return Press(Key.Escape);
+			yield return Settle();
+
+			// 7. a touch screen, as on the tablet: tap to harvest, tap to use, a finger to play
+			touch = InputSystem.AddDevice<Touchscreen>("ProbeTouch");
+			Vector2 mid = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+			yield return new WaitForSeconds(16f);    // the Mandrake grows back
+			TestKeys.GoTo(walker, 0);
+			yield return Frames(3);
+			yield return Tap(mid);
+			Check("a tap harvests the Mandrake", Pouch.Count("Mandrake") == 1);
+			TestKeys.GoTo(walker, 1);
+			yield return Frames(3);
+			yield return Tap(mid);
+			yield return Settle();
+			Check("a tap uses the furnace", Workplace.Current == calc);
+			calc.Choose("Mandrake", Station.Level.Medium);
+			yield return new WaitForSeconds(1.5f);
+			yield return Tap(new Vector2(Screen.width * 0.6f, Screen.height * 0.4f));
+			yield return Frames(3);
+			Check("a finger pulls the crucible (too early)", calc.Finished && calc.Outcome.StartsWith("Too early"));
 			Debug.Log("InputProbe: " + (failures == 0 ? "all checks passed" : failures + " checks FAILED"));
 			Application.Quit();
 		}
@@ -218,6 +242,16 @@ namespace Simples.Alchemy
 			var st = new MouseState { position = pos, delta = pos - mousePos }.WithButton(MouseButton.Left, l).WithButton(MouseButton.Right, r);
 			InputSystem.QueueStateEvent(mouse, st);
 			mousePos = pos;
+		}
+
+		/// A finger down and up again at one place.
+		IEnumerator Tap(Vector2 at)
+		{
+			touchId++;
+			InputSystem.QueueStateEvent(touch, new TouchState { touchId = touchId, phase = UnityEngine.InputSystem.TouchPhase.Began, position = at });
+			yield return Frames(2);
+			InputSystem.QueueStateEvent(touch, new TouchState { touchId = touchId, phase = UnityEngine.InputSystem.TouchPhase.Ended, position = at });
+			yield return Frames(2);
 		}
 
 		IEnumerator Press(Key k)
