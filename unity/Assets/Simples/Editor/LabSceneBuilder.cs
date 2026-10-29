@@ -249,6 +249,8 @@ namespace Simples.EditorTools
 				var go = new GameObject(name);
 				go.transform.SetParent(root);
 				go.transform.position = B(centreB.x, centreB.y, centreB.z);
+				// they stop the walker, but not the eye: what you look at and click is behind them
+				go.layer = 2;   // Ignore Raycast
 				var c = go.AddComponent<BoxCollider>();
 				c.size = BSize(sizeB.x, sizeB.y, sizeB.z);
 			}
@@ -350,6 +352,8 @@ namespace Simples.EditorTools
 			rig.walker = player;
 			player.gameObject.AddComponent<PouchHud>();
 			player.gameObject.AddComponent<StationDemo>();
+			player.gameObject.AddComponent<TestKeys>();
+			player.gameObject.AddComponent<InputProbe>();
 
 			// (station, toward the open floor in Blender x/y, what to look at, distance, height)
 			void Station<T>(string name, Vector2 openB, Vector3 look, float dist, float height) where T : HearthStation

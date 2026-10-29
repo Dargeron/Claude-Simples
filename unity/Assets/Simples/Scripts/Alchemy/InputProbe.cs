@@ -1,0 +1,250 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+namespace Simples.Alchemy
+{
+	/// For testing the game's own input handling with nobody at the keyboard: run
+	/// with -inputprobe <prefix> and it feeds keyboard and mouse events into the
+	/// Input System (as the devices would), playing a short round the way a player
+	/// does: E to harvest and to use things, Space and the mouse in the minigames,
+	/// a token dragged on the Table, the cauldron by its keys. Only the on-screen
+	/// buttons are pressed by calling what they call. It logs "InputProbe: ok" or
+	/// "InputProbe: FAILED" for each check, takes screenshots, and quits.
+	public class InputProbe : MonoBehaviour
+	{
+		Keyboard kb;
+		Mouse mouse;
+		FirstPersonWalker walker;
+		Camera cam;
+		string prefix;
+		int failures;
+		Vector2 mousePos;
+
+		IEnumerator Start()
+		{
+			string[] a = System.Environment.GetCommandLineArgs();
+			for (int i = 0; i < a.Length - 1; i++)
+				if (a[i] == "-inputprobe")
+					prefix = a[i + 1];
+			if (prefix == null)
+				yield break;
+			TestKeys.ListenWithoutFocus();
+			// fresh devices of its own, which become the current keyboard and mouse
+			kb = InputSystem.AddDevice<Keyboard>("ProbeKeyboard");
+			mouse = InputSystem.AddDevice<Mouse>("ProbeMouse");
+			walker = GetComponent<FirstPersonWalker>();
+			cam = GetComponentInChildren<Camera>();
+			yield return new WaitForSeconds(2f);
+
+			// 1. harvest with E
+			TestKeys.GoTo(walker, 0);
+			yield return Frames(3);
+			yield return Press(Key.E);
+			Check("E harvests the Mandrake", Pouch.Count("Mandrake") == 1);
+
+			// 2. the furnace: E to use it, Space too early, Esc to leave
+			var calc = FindAnyObjectByType<Calcination>();
+			TestKeys.GoTo(walker, 1);
+			yield return Frames(3);
+			yield return Press(Key.E);
+			yield return Settle();
+			Check("E uses the furnace", Workplace.Current == calc);
+			calc.Choose("Mandrake", Station.Level.Medium);
+			yield return new WaitForSeconds(1.5f);
+			yield return Press(Key.Space);
+			yield return Frames(3);
+			Check("Space pulls the crucible (too early)", calc.Finished && calc.Outcome.StartsWith("Too early"));
+			yield return Shot("1_furnace");
+			yield return Press(Key.Escape);
+			yield return Settle();
+			Check("Esc steps back", Workplace.Current == null);
+
+			// 3. the mortar: hold the button and circle round it
+			var trit = FindAnyObjectByType<Trituration>();
+			Pouch.Add("Mandrake");
+			TestKeys.GoTo(walker, 5);
+			yield return Frames(3);
+			yield return Press(Key.E);
+			yield return Settle();
+			Check("E uses the mortar", Workplace.Current == trit);
+			trit.Choose("Mandrake", Station.Level.Medium);
+			yield return Frames(2);
+			Vector2 c = cam.WorldToScreenPoint(trit.transform.TransformPoint(new Vector3(0, 0.12f, 0)));
+			float t0 = Time.time;
+			bool shot = false;
+			while (!trit.Finished && Time.time - t0 < 20f)
+			{
+				float ang = (Time.time - t0) * Mathf.PI * 2f * 1.1f;
+				Point(c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * Screen.height * 0.12f, true, false);
+				if (!shot && Time.time - t0 > 3f)
+				{
+					shot = true;
+					yield return Shot("2_mortar");
+				}
+				yield return null;
+			}
+			Point(c, false, false);
+			Check("circling the mouse grinds a paste", trit.Finished && trit.Outcome.StartsWith("A smooth"));
+			yield return Press(Key.Escape);
+			yield return Settle();
+
+			// 4. the aludel: A and L, and the right button doesn't step back
+			var sub = FindAnyObjectByType<Sublimation>();
+			Pouch.Add("Fern");
+			walker.Face(sub.transform.position + new Vector3(1.0f, -0.92f, 0f), sub.transform.position + Vector3.up * 0.15f);
+			yield return Frames(3);
+			yield return Press(Key.E);
+			yield return Settle();
+			Check("E uses the aludel", Workplace.Current == sub);
+			sub.Choose("Fern", Station.Level.Medium);
+			yield return Frames(2);
+			Point(mousePos, false, true);
+			yield return Frames(3);
+			Point(mousePos, false, false);
+			Check("the right button works the cloth, not stepping back", Workplace.Current == sub);
+			t0 = Time.time;
+			while (!sub.Finished && Time.time - t0 < 20f)
+			{
+				var keys = new System.Collections.Generic.List<Key>();
+				if (sub.Hot < sub.HotMid) keys.Add(Key.A);
+				if (sub.Cold > sub.ColdMid) keys.Add(Key.L);
+				Keys(keys.ToArray());
+				yield return null;
+			}
+			Keys();
+			Check("A and L sublime it", sub.Finished && sub.Outcome.StartsWith("White flowers"));
+			yield return Press(Key.Escape);
+			yield return Settle();
+
+			// 5. the Table: three tokens dragged onto their squares
+			var table = AlchemyTable.Instance;
+			var view = FindAnyObjectByType<TableView>();
+			AlchemyTable.Token T(string plant, AlchemyData.Path path) => table.AddToken(new Ingredient(System.Array.Find(AlchemyData.Plants, x => x.name == plant), path));
+			var trio = new[] { T("Wolfsbane", AlchemyData.Path.Calcination), T("Yarrow", AlchemyData.Path.Fermentation), T("Fern", AlchemyData.Path.Fermentation) };
+			TestKeys.GoTo(walker, 3);
+			yield return Frames(3);
+			yield return Press(Key.E);
+			yield return Settle();
+			Check("E uses the Table", TableView.InUse);
+			foreach (var tok in trio)
+			{
+				Vector2 from = cam.WorldToScreenPoint(tok.go.transform.position);
+				Vector2 to = cam.WorldToScreenPoint(table.MapToWorld(tok.ing.Point));
+				Point(from, false, false);
+				yield return Frames(2);
+				Point(from, true, false);
+				yield return Frames(2);
+				for (int i = 1; i <= 8; i++)
+				{
+					Point(Vector2.Lerp(from, to, i / 8f), true, false);
+					yield return Frames(1);
+				}
+				Point(to, false, false);
+				yield return Frames(4);
+				Check("a token dragged to " + tok.ing.Stamp + " sits on the map", tok.onPlate);
+			}
+			yield return Shot("3_table");
+			yield return Press(Key.Escape);
+			yield return Settle();
+			Check("Esc leaves the Table", !TableView.InUse);
+
+			// 6. the cauldron: the bellows on Space, Enter to add, the arrows to set
+			var pot = FindAnyObjectByType<CauldronGame>();
+			TestKeys.GoTo(walker, 2);
+			yield return Frames(3);
+			yield return Press(Key.E);
+			yield return Settle();
+			Check("E uses the cauldron", Workplace.Current == pot);
+			if (Workplace.Current == pot)
+				pot.Light();
+			t0 = Time.time;
+			bool setShot = false;
+			float lastAdd = -9f;
+			while (!pot.Finished && Time.time - t0 < 60f)
+			{
+				var keys = new System.Collections.Generic.List<Key>();
+				if (pot.Phase == "Setting")
+				{
+					Vector2 off = pot.Off;
+					if (off.y < -0.15f) keys.Add(Key.UpArrow);
+					if (off.y > 0.15f) keys.Add(Key.DownArrow);
+					if (off.x < -0.15f) keys.Add(Key.RightArrow);
+					if (off.x > 0.15f) keys.Add(Key.LeftArrow);
+					if (!setShot && Time.time - t0 > 1f)
+					{
+						setShot = true;
+						Keys(keys.ToArray());
+						yield return Shot("4_cauldron");
+					}
+				}
+				else
+				{
+					if (pot.Heat < pot.Want) keys.Add(Key.Space);
+					if (pot.Phase == "Adding" && Mathf.Abs(pot.Heat - pot.Want) < pot.Band * 0.5f && Time.time - lastAdd > 1f)
+					{
+						keys.Add(Key.Enter);
+						lastAdd = Time.time;
+					}
+				}
+				Keys(keys.ToArray());
+				yield return null;
+				if (keys.Contains(Key.Enter))
+				{
+					keys.Remove(Key.Enter);
+					Keys(keys.ToArray());
+					yield return null;
+				}
+			}
+			Keys();
+			Check("the keys brew at the cauldron", pot.Finished);
+			Debug.Log("InputProbe: the cauldron says: " + (pot.Result ?? "").Replace("\n", " / "));
+			yield return Shot("5_brewed");
+			Debug.Log("InputProbe: " + (failures == 0 ? "all checks passed" : failures + " checks FAILED"));
+			Application.Quit();
+		}
+
+		void Check(string what, bool ok)
+		{
+			if (!ok) failures++;
+			Debug.Log("InputProbe: " + (ok ? "ok    " : "FAILED ") + what);
+		}
+
+		void Keys(params Key[] keys) => InputSystem.QueueStateEvent(kb, new KeyboardState(keys));
+
+		void Point(Vector2 pos, bool l, bool r)
+		{
+			var st = new MouseState { position = pos, delta = pos - mousePos }.WithButton(MouseButton.Left, l).WithButton(MouseButton.Right, r);
+			InputSystem.QueueStateEvent(mouse, st);
+			mousePos = pos;
+		}
+
+		IEnumerator Press(Key k)
+		{
+			Keys(k);
+			yield return Frames(2);
+			Keys();
+			yield return Frames(2);
+		}
+
+		static IEnumerator Frames(int n)
+		{
+			for (int i = 0; i < n; i++)
+				yield return null;
+		}
+
+		/// Long enough for the view to settle on a workplace or come back.
+		static IEnumerator Settle()
+		{
+			yield return new WaitForSeconds(0.9f);
+		}
+
+		IEnumerator Shot(string name)
+		{
+			yield return new WaitForEndOfFrame();
+			ScreenCapture.CaptureScreenshot(prefix + "_" + name + ".png");
+			yield return new WaitForSeconds(0.3f);
+		}
+	}
+}

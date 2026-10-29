@@ -74,6 +74,9 @@ namespace Simples.Alchemy
 				phase = Phase.Choosing;   // walking away abandons the attempt (the parts are already spent)
 		}
 
+		/// What the level buttons do (and the input probe, which can't press them).
+		public void Choose(string plant, Level lvl) => Play(plant, lvl);
+
 		/// For the test demo: put a part in the pouch, choose it and play perfectly.
 		public void PlayAsBot(string plant, Level lvl)
 		{

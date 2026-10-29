@@ -44,6 +44,21 @@ namespace Simples
 			Grab(true);
 		}
 
+		/// Stand at feet (a point on the floor) and look at target: for tests.
+		public void Face(Vector3 feet, Vector3 target)
+		{
+			if (body == null)
+				body = GetComponent<CharacterController>();
+			body.enabled = false;
+			transform.position = feet + Vector3.up * 0.9f;
+			body.enabled = true;
+			Vector3 d = target - head.position;
+			Vector3 flat = new Vector3(d.x, 0f, d.z);
+			transform.rotation = Quaternion.LookRotation(flat);
+			pitch = -Mathf.Atan2(d.y, flat.magnitude) * Mathf.Rad2Deg;
+			head.localEulerAngles = new Vector3(pitch, 0f, 0f);
+		}
+
 		void Grab(bool on)
 		{
 			Cursor.lockState = on ? CursorLockMode.Locked : CursorLockMode.None;

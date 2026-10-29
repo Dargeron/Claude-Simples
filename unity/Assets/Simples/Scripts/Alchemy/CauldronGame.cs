@@ -46,6 +46,14 @@ namespace Simples.Alchemy
 		protected override Vector3 ViewEye => transform.position + new Vector3(0f, 0.95f, 0.8f);
 		protected override float ViewFov => 52f;
 
+		// for the input probe, which plays by reading the gauges and the mirror as a player would
+		public void Light() => Begin();
+		public string Phase => stage.ToString();
+		public float Heat => heat;
+		public float Want => want;
+		public float Band => band;
+		public Vector2 Off => point - AlchemyData.SquareCentre(square);
+
 		public bool Finished => stage == Stage.Done;
 		public bool Setting => stage == Stage.Setting;
 		public string Result => result;

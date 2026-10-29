@@ -60,8 +60,12 @@ the systems.
   it in a scene, and a mismatch shows only as a "corrupted" scene in the
   player.
 - Test demos, run on a player build: `-stationdemo <prefix>` (the whole
-  loop, by bot; `-only <path|Cauldron>` for one), `-tabledemo <prefix>`,
-  `-tour <prefix>`.
+  loop, by bot; `-only <path|Cauldron>` for one), `-inputprobe <prefix>`
+  (a round played through keyboard and mouse events, logging "InputProbe:
+  ok" or "FAILED" per check), `-tabledemo <prefix>`, `-tour <prefix>`.
+  `-testkeys` puts the player in front of things with F1 to F6.
+- The invisible walls are on the Ignore Raycast layer: they stop the walker
+  but not the eye, so what you look at, click or tap is behind them.
 
 ## Commands
 
@@ -87,8 +91,12 @@ unity/Builds/Linux/Simples.x86_64 -force-glcore -screen-fullscreen 0 -screen-wid
 
 - `unity/Builds/` is ignored by git.
 - When testing input in the Linux player under xvfb, the window never gets
-  focus. Set `InputSystem.settings.backgroundBehavior` to `IgnoreFocus`, or
-  the Input System drops every event.
+  focus, so the Input System switches the keyboard and mouse off at the
+  start. Setting `InputSystem.settings.backgroundBehavior` to `IgnoreFocus`
+  later doesn't switch them back on: enable them too
+  (`TestKeys.ListenWithoutFocus`). Fake X input (XTest) still didn't reach
+  the game without a window manager; feeding events into the Input System
+  does (`InputProbe`).
 - The Android build fetches the Android Gradle plugin and its libraries the
   first time. In a cloud container behind an HTTPS proxy:
   - Unity starts Gradle without `JAVA_TOOL_OPTIONS`. Put the proxy and the

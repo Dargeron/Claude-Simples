@@ -13,6 +13,12 @@ namespace Simples.Alchemy
 
 		protected override string HowTo => "Two hands: hold the left button (A, or the left half of the screen) to pump the bellows, the right (L, or the right half) to cool the lid.";
 
+		// for the input probe, which plays by reading the gauges as a player would
+		public float Hot => hot;
+		public float Cold => cold;
+		public float HotMid => (HotLo + HotHi) * 0.5f;
+		public float ColdMid => (ColdLo + ColdHi) * 0.5f;
+
 		float HotLo => Mathf.Lerp(0.5f, 0.58f, Hardness);
 		float HotHi => Mathf.Lerp(0.85f, 0.76f, Hardness);
 		float ColdLo => Mathf.Lerp(0.1f, 0.16f, Hardness);
