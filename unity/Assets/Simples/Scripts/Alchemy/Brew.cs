@@ -1,0 +1,73 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Simples.Alchemy
+{
+	/// The brew in the great cauldron: a glowing surface in the potion's colour
+	/// and bubbles that rise and burst. How hard it bubbles (0 = still, 1 = a
+	/// rolling boil) is the cauldron's heat made visible.
+	public class Brew : MonoBehaviour
+	{
+		public Material living;
+		public float radius = 0.43f;
+		public Color colour = new Color(0.38f, 0.82f, 0.44f);
+		[Range(0, 1)] public float heat = 0.35f;
+
+		Mesh surface;
+		Color shown;
+		readonly List<Transform> bubbles = new List<Transform>();
+		readonly List<float> life = new List<float>();
+
+		void Awake()
+		{
+			var k = new MeshKit(Matrix4x4.identity).Paint(new Color(colour.r, colour.g, colour.b, 1f), MeshKit.Uv.None);
+			k.Cylinder(new Vector3(0, -0.01f, 0), radius, 0.01f, 40);
+			var go = k.Make("Surface", transform, living, false);
+			surface = go.GetComponent<MeshFilter>().sharedMesh;
+			shown = colour;
+			for (int i = 0; i < 9; i++)
+			{
+				var b = new MeshKit(Matrix4x4.identity).Paint(new Color(colour.r, colour.g, colour.b, 1f), MeshKit.Uv.None);
+				b.Cylinder(new Vector3(0, -0.012f, 0), 0.02f, 0.024f, 10, 0.006f);
+				var bg = b.Make("Bubble", transform, living, false);
+				bubbles.Add(bg.transform);
+				life.Add(Random.value);
+			}
+		}
+
+		void Update()
+		{
+			if (shown != colour)
+			{
+				var cols = new Color[surface.vertexCount];
+				for (int i = 0; i < cols.Length; i++)
+					cols[i] = new Color(colour.r, colour.g, colour.b, 1f);
+				surface.colors = cols;
+				foreach (var b in bubbles)
+				{
+					var m = b.GetComponent<MeshFilter>().sharedMesh;
+					var bc = new Color[m.vertexCount];
+					for (int i = 0; i < bc.Length; i++)
+						bc[i] = new Color(colour.r * 1.15f, colour.g * 1.15f, colour.b * 1.15f, 1f);
+					m.colors = bc;
+				}
+				shown = colour;
+			}
+			// bubbles swell and burst; more and faster the hotter it is
+			float rate = Mathf.Lerp(0.15f, 2.2f, heat);
+			for (int i = 0; i < bubbles.Count; i++)
+			{
+				life[i] += Time.deltaTime * rate * (0.7f + 0.6f * ((i * 0.37f) % 1f));
+				if (life[i] >= 1f)
+				{
+					life[i] -= 1f;
+					float a = Random.value * Mathf.PI * 2, r = Mathf.Sqrt(Random.value) * radius * 0.8f;
+					bubbles[i].localPosition = new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
+				}
+				bool active = i < Mathf.CeilToInt(bubbles.Count * Mathf.Clamp01(heat * 1.2f + 0.1f));
+				float s = active ? Mathf.Sin(life[i] * Mathf.PI) * Mathf.Lerp(0.6f, 1.6f, heat) : 0f;
+				bubbles[i].localScale = new Vector3(s, s, s);
+			}
+		}
+	}
+}

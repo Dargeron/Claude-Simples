@@ -24,8 +24,8 @@ Albert's brief, in order:
 - [x] B1. `docs/MINIGAMES.md`: one minigame per path, picked from the three ideas each in `ALCHEMY.md`, plus the cauldron. Each takes about 10 seconds, has easy, medium and hard settings, and uses physical verbs with the mouse or a finger.
 
 **C. The Lab, bigger** (brief 4)
-- [ ] C1. Blender: a larger room with the cauldron in the middle under a tall hood and chimney, and places for the Table, the 6 path stations and the plants.
-- [ ] C2. Scene rebuilt, walk-through screenshots.
+- [x] C1. Blender: a larger room with the cauldron in the middle under a tall hood and chimney, and places for the Table, the 6 path stations and the plants.
+- [x] C2. Scene rebuilt, walk-through screenshots.
 
 **D. The first prototype** (brief 3)
 - [ ] D1. Five or six plants in pots: harvest a part, which shows its element words.
@@ -52,9 +52,15 @@ Albert's brief, in order:
   - Sublimation: Hot below, cold above (two things at once).
   - The cauldron: raise the heat, add the three Ingredients in band, then hold the brew's point on its square with bellows, water, whisk and salt.
   - Failure spends the Components at every difficulty.
+- **The bigger Lab** (`tools/blender/unity/lab_room.py`, screenshots in `art/lab_room/`):
+  - 10 × 8 m with a 3.4 m ceiling. The cauldron hangs in the middle of the room on a long chain, under a plastered hood on four oak posts; the hood's mouth is 2.5 m up, and the chimney goes through the ceiling.
+  - The six stations: the furnace (Calcination) and a brazier (Decoction) on the hearth's sides, the crock (Fermentation) on a stand by the fire, the mortar (Trituration) on the west worktable, and the still (Distillation) and the aludel (Sublimation) on a brick stove bench on the east wall.
+  - Plants on a bench under the west window; the Alchemy Table in the south-east corner on a rug.
+  - The first look test (`lab_corner.py`, `LabCorner.unity`) is kept as it was.
 - **Table view:** the camera leans over the plate. The mouse wheel or a pinch leans in toward a point, and a "Closer" button does it on touch.
 
 ## Log
 - **00:40 UTC** Names agreed and pushed (Spark and the rest). Plan written.
-- **01:17 UTC** A done: the Table plays in the Lab, with tokens, the compass, nails, threads, the lit square, zoom, the pantry and an instant brew. Demo run: `-tabledemo <prefix>` plays one brew and takes screenshots.
-- **01:25 UTC** B done: `docs/MINIGAMES.md`.
+- **01:10 UTC** A done: the Table plays in the Lab, with tokens, the compass, nails, threads, the lit square, zoom, the pantry and an instant brew. Demo run: `-tabledemo <prefix>` plays one brew and takes screenshots.
+- **01:20 UTC** B done: `docs/MINIGAMES.md`.
+- **01:26 UTC** C done: the bigger Lab, built and walked through.

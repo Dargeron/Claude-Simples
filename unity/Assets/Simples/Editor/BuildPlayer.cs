@@ -33,7 +33,7 @@ namespace Simples.EditorTools
 			EditorUserBuildSettings.buildAppBundle = false;
 			var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
 			{
-				scenes = new[] { "Assets/Scenes/LabCorner.unity" },
+				scenes = new[] { "Assets/Scenes/Lab.unity" },
 				locationPathName = outPath,
 				target = BuildTarget.Android,
 				options = BuildOptions.None,
@@ -58,7 +58,7 @@ namespace Simples.EditorTools
 			PlayerSettings.runInBackground = true;   // xvfb has no window manager to give focus
 			var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
 			{
-				scenes = new[] { "Assets/Scenes/LabCorner.unity" },
+				scenes = new[] { "Assets/Scenes/Lab.unity" },
 				locationPathName = "Builds/Linux/Simples.x86_64",
 				target = BuildTarget.StandaloneLinux64,
 				options = BuildOptions.None,
@@ -81,7 +81,7 @@ namespace Simples.EditorTools
 			PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
 			var options = new BuildPlayerOptions
 			{
-				scenes = new[] { "Assets/Scenes/LabCorner.unity" },
+				scenes = new[] { "Assets/Scenes/Lab.unity" },
 				locationPathName = outPath,
 				target = BuildTarget.StandaloneWindows64,
 				options = BuildOptions.None,

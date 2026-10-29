@@ -9,19 +9,21 @@ using Simples.Alchemy;
 
 namespace Simples.EditorTools
 {
-	/// Builds the Lab corner look test from the FBX exported by
-	/// tools/blender/unity/lab_corner.py: renderer settings, materials, lights at
-	/// the exported markers, the player, invisible walls and the sky.
+	/// Builds the Lab from the FBX exported by tools/blender/unity/lab_room.py:
+	/// renderer settings, materials, lights at the exported markers, the player,
+	/// invisible walls, the sky, and the things that are worked in code at their
+	/// markers: the Alchemy Table, the cauldron's brew. (The first look test,
+	/// lab_corner.py and LabCorner.unity, is kept as it was.)
 	///   Unity -batchmode -projectPath unity -executeMethod Simples.EditorTools.LabSceneBuilder.Build
 	public static class LabSceneBuilder
 	{
-		const string ModelPath = "Assets/Simples/Models/LabCorner.fbx";
+		const string ModelPath = "Assets/Simples/Models/LabRoom.fbx";
 		const string MaterialDir = "Assets/Simples/Materials";
-		const string ScenePath = "Assets/Scenes/LabCorner.unity";
+		const string ScenePath = "Assets/Scenes/Lab.unity";
 		const string RpAssetPath = "Assets/Settings/PC_RPAsset.asset";
 		const string RendererPath = "Assets/Settings/PC_Renderer.asset";
 
-		[MenuItem("Simples/Build Lab Corner Scene")]
+		[MenuItem("Simples/Build Lab Scene")]
 		public static void Build()
 		{
 			AssetDatabase.Refresh();
@@ -31,7 +33,7 @@ namespace Simples.EditorTools
 			var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 			var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
 			var model = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-			model.name = "LabCorner";
+			model.name = "Lab";
 
 			var marks = new Dictionary<string, Transform>();
 			foreach (var t in model.GetComponentsInChildren<Transform>())
@@ -50,7 +52,8 @@ namespace Simples.EditorTools
 			MakeLights(marks);
 			MakeWalls();
 			var cam = MakePlayer(marks);
-			MakeAlchemyTable(mats, cam);
+			MakeAlchemyTable(mats, cam, marks);
+			MakeBrew(mats, marks);
 
 			var globals = new GameObject("Print").AddComponent<PrintGlobals>();
 			globals.gameObject.AddComponent<Hint>();
@@ -202,17 +205,24 @@ namespace Simples.EditorTools
 				var flicker = go.AddComponent<Flicker>();
 				if (n == "Light_fire")
 				{
-					l.intensity = 3.4f;
-					l.range = 7.5f;
+					l.intensity = 4.6f;
+					l.range = 11f;
 					l.shadows = LightShadows.Soft;
 					flicker.amount = 0.22f;
 				}
-				else if (n == "Light_lantern")
+				else if (n.StartsWith("Light_lantern"))
 				{
-					l.intensity = 2.0f;
-					l.range = 3.8f;
-					l.shadows = LightShadows.Soft;
+					l.intensity = 2.2f;
+					l.range = 5f;
+					l.shadows = n == "Light_lantern0" ? LightShadows.Soft : LightShadows.None;
 					flicker.amount = 0.08f;
+				}
+				else if (n == "Light_furnace")
+				{
+					l.intensity = 1.6f;
+					l.range = 2.6f;
+					l.shadows = LightShadows.None;
+					flicker.amount = 0.3f;
 				}
 				else
 				{
@@ -236,17 +246,26 @@ namespace Simples.EditorTools
 				var c = go.AddComponent<BoxCollider>();
 				c.size = BSize(sizeB.x, sizeB.y, sizeB.z);
 			}
-			Box("floor", new Vector3(0, 0.2f, -0.1f), new Vector3(5.6f, 4.8f, 0.2f));
-			Box("ceiling", new Vector3(0, 0.2f, 2.7f), new Vector3(5.6f, 4.8f, 0.2f));
-			Box("back wall", new Vector3(0, 2.5f, 1.45f), new Vector3(5.6f, 0.3f, 2.9f));
-			Box("front wall", new Vector3(0, -2.1f, 1.45f), new Vector3(5.6f, 0.3f, 2.9f));
-			Box("hearth wall", new Vector3(-2.7f, 0.2f, 1.45f), new Vector3(0.3f, 4.8f, 2.9f));
-			Box("right wall", new Vector3(2.7f, 0.2f, 1.45f), new Vector3(0.3f, 4.8f, 2.9f));
-			Box("hearth", new Vector3(-2.25f, 1.35f, 1.25f), new Vector3(0.7f, 2.0f, 2.5f));
-			Box("worktable", new Vector3(-0.05f, 0.84f, 0.45f), new Vector3(2.05f, 0.85f, 0.9f));
-			Box("dresser", new Vector3(2.33f, 1.85f, 0.65f), new Vector3(0.5f, 0.75f, 1.3f));
-			Box("shelves", new Vector3(-1.1f, 2.25f, 1.2f), new Vector3(1.8f, 0.3f, 2.4f));
-			Box("woodpile", new Vector3(-2.2f, 0.2f, 0.25f), new Vector3(0.5f, 0.5f, 0.5f));
+			// the room (lab_room.py: inside faces at x = -5..5, y = -4..4, ceiling 3.42)
+			Box("floor", new Vector3(0, 0, -0.1f), new Vector3(10.6f, 8.6f, 0.2f));
+			Box("ceiling", new Vector3(0, 0, 3.55f), new Vector3(10.6f, 8.6f, 0.2f));
+			Box("back wall", new Vector3(0, 4.15f, 1.7f), new Vector3(10.6f, 0.3f, 3.4f));
+			Box("front wall", new Vector3(0, -4.15f, 1.7f), new Vector3(10.6f, 0.3f, 3.4f));
+			Box("west wall", new Vector3(-5.15f, 0, 1.7f), new Vector3(0.3f, 8.6f, 3.4f));
+			Box("east wall", new Vector3(5.15f, 0, 1.7f), new Vector3(0.3f, 8.6f, 3.4f));
+			// the hearth: the fire and the cauldron, the hood's four posts, the furnace and the brazier
+			Box("cauldron", new Vector3(0, 0.6f, 0.6f), new Vector3(1.3f, 1.3f, 1.2f));
+			foreach (var p in new[] { new Vector2(-1.3f, -0.7f), new Vector2(1.3f, -0.7f), new Vector2(-1.3f, 1.9f), new Vector2(1.3f, 1.9f) })
+				Box("hood post", new Vector3(p.x, p.y, 1.3f), new Vector3(0.22f, 0.22f, 2.6f));
+			Box("furnace", new Vector3(-1.75f, 0.5f, 0.35f), new Vector3(0.6f, 0.6f, 0.7f));
+			Box("brazier", new Vector3(1.75f, 0.5f, 0.3f), new Vector3(0.55f, 0.55f, 0.6f));
+			Box("crock stand", new Vector3(-1.6f, -1.25f, 0.25f), new Vector3(0.5f, 0.5f, 0.5f));
+			Box("woodpile", new Vector3(-0.35f, 2.35f, 0.25f), new Vector3(1.0f, 0.7f, 0.5f));
+			// furniture along the walls
+			Box("worktable", new Vector3(-4.35f, 0.2f, 0.45f), new Vector3(1.0f, 3.2f, 0.9f));
+			Box("stove bench", new Vector3(4.35f, 0.35f, 0.45f), new Vector3(1.0f, 3.7f, 0.9f));
+			Box("plant bench", new Vector3(-2.5f, 3.5f, 0.4f), new Vector3(3.0f, 0.6f, 0.85f));
+			Box("dresser", new Vector3(0.6f, -3.72f, 0.6f), new Vector3(1.4f, 0.5f, 1.2f));
 		}
 
 		const string TextureDir = "Assets/Simples/Textures";
@@ -254,7 +273,7 @@ namespace Simples.EditorTools
 
 		/// The Alchemy Table, in the free floor between the player and the hearth, its
 		/// near side (where the tray is) toward the player.
-		static void MakeAlchemyTable(Dictionary<string, Material> mats, Camera cam)
+		static void MakeAlchemyTable(Dictionary<string, Material> mats, Camera cam, Dictionary<string, Transform> marks)
 		{
 			Texture2D Tex(string name)
 			{
@@ -275,8 +294,8 @@ namespace Simples.EditorTools
 			EditorUtility.SetDirty(mats["MetalDisk"]);
 
 			var go = new GameObject("Alchemy Table");
-			go.transform.position = B(-0.85f, -1.1f, 0f);
-			go.transform.rotation = Quaternion.LookRotation(new Vector3(1f, 0f, 0.06f));
+			go.transform.position = marks["Table"].position;
+			go.transform.rotation = Quaternion.LookRotation(new Vector3(-1f, 0f, 0f));
 			var table = go.AddComponent<AlchemyTable>();
 			table.ink = mats["Ink"];
 			table.metal = mats["Metal"];
@@ -293,11 +312,17 @@ namespace Simples.EditorTools
 			view.walker = player;
 			view.cam = cam;
 			player.gameObject.AddComponent<TableDemo>().view = view;
-			// face the Table from the spawn point
-			Vector3 to = go.transform.position - player.transform.position;
-			to.y = 0;
-			player.transform.rotation = Quaternion.LookRotation(to);
-			cam.transform.localEulerAngles = new Vector3(28f, 0, 0);
+			player.gameObject.AddComponent<Tour>();
+		}
+
+		/// The brew in the great cauldron: a glowing surface and its bubbles.
+		static void MakeBrew(Dictionary<string, Material> mats, Dictionary<string, Transform> marks)
+		{
+			var go = new GameObject("Brew");
+			go.transform.position = marks["Cauldron"].position;
+			var brew = go.AddComponent<Brew>();
+			brew.living = mats["Living"];
+			brew.radius = 0.43f;
 		}
 
 		static Camera MakePlayer(Dictionary<string, Transform> marks)
