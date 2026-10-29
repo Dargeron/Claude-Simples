@@ -16,7 +16,7 @@ namespace Simples.Alchemy
 	/// - The dish of nails clears the nails and threads.
 	/// - Esc, the right button or "Step back" returns to walking.
 	/// Until the path minigames exist, the pantry on the left makes Ingredients, and
-	/// "Brew" turns the three tokens on the map into a potion at once.
+	/// "Brew" sends the player to the cauldron, which brews the three tokens on the map.
 	public class TableView : MonoBehaviour
 	{
 		public AlchemyTable table;
@@ -25,6 +25,7 @@ namespace Simples.Alchemy
 		public float reach = 2.6f;
 
 		public bool Active { get; private set; }
+		public static bool InUse { get; private set; }
 		enum Tool { None, Compass, Thread }
 		Tool tool;
 		AlchemyTable.Token picked;          // first token chosen for the compass or a thread
@@ -48,6 +49,7 @@ namespace Simples.Alchemy
 		float pinchFrom = -1f;
 		const float FarFov = 56f, NearFov = 17f;
 
+		bool pantryOpen;
 		void Say(string s) { message = s; messageTime = Time.time; }
 
 		void Update()
@@ -57,7 +59,7 @@ namespace Simples.Alchemy
 			if (!Active)
 			{
 				lookingAtTable = false;
-				if (table == null || cam == null)
+				if (table == null || cam == null || Workplace.Current != null)
 					return;
 				var ray = new Ray(cam.transform.position, cam.transform.forward);
 				if (Physics.Raycast(ray, out var hit, reach) && hit.collider.GetComponentInParent<AlchemyTable>() == table)
@@ -114,9 +116,9 @@ namespace Simples.Alchemy
 
 		public void Enter()
 		{
-			if (Active)
+			if (Active || Workplace.Current != null)
 				return;
-			Active = true;
+			Active = InUse = true;
 			if (walker != null)
 				walker.enabled = false;
 			Cursor.lockState = CursorLockMode.None;
@@ -147,7 +149,7 @@ namespace Simples.Alchemy
 			moving = StartCoroutine(MoveCamera(walkPos, walkRot, 62f, () =>
 			{
 				cam.transform.localPosition = new Vector3(0, 0.7f, 0);
-				Active = false;
+				Active = InUse = false;
 				if (walker != null)
 					walker.enabled = true;
 				Cursor.lockState = CursorLockMode.Locked;
@@ -345,6 +347,7 @@ namespace Simples.Alchemy
 
 		// ---------------------------------------------------------------- brewing (for now, at once)
 
+		/// The instant brew of the first Table prototype (the test demo still uses it).
 		void Brew()
 		{
 			var on = table.tokens.FindAll(t => t.onPlate);
@@ -443,41 +446,46 @@ namespace Simples.Alchemy
 			}
 
 			// the pantry: make an Ingredient from a plant and a path
-			var pr = new Rect(u * 0.4f, u * 0.4f, u * 9.5f, Screen.height - u * 0.8f);
+			var pr = new Rect(u * 0.4f, u * 0.4f, u * 9.5f, pantryOpen ? Screen.height - u * 0.8f : u * 1.9f);
 			guiRects.Add(pr);
 			GUI.Box(pr, GUIContent.none, box);
-			GUILayout.BeginArea(new Rect(pr.x + u * 0.3f, pr.y + u * 0.3f, pr.width - u * 0.6f, pr.height - u * 0.6f));
-			GUILayout.Label("The pantry (until the paths have their own games)", small);
-			doubleNext = GUILayout.Toggle(doubleNext, " Double the next Ingredient", label);
-			pantryScroll = GUILayout.BeginScrollView(pantryScroll);
-			var plants = AlchemyData.Plants;
-			if (plants != null)
-				for (int i = 0; i < plants.Length; i++)
-				{
-					var p = plants[i];
-					if (GUILayout.Button(p.name + " " + p.part, button))
-						pantryPlant = pantryPlant == i ? -1 : i;
-					if (pantryPlant != i)
-						continue;
-					GUILayout.Label("Fire " + AlchemyData.Word(p.fire) + " · Water " + AlchemyData.Word(p.water) + "\nAir " + AlchemyData.Word(p.air) + " · Earth " + AlchemyData.Word(p.earth), small);
-					for (int k = 0; k < AlchemyData.Paths.Length; k++)
+			if (GUI.Button(new Rect(pr.x + u * 0.3f, pr.y + u * 0.25f, pr.width - u * 0.6f, u * 1.4f), pantryOpen ? "Close the pantry" : "The pantry (for testing)", button))
+				pantryOpen = !pantryOpen;
+			if (pantryOpen)
+			{
+				GUILayout.BeginArea(new Rect(pr.x + u * 0.3f, pr.y + u * 1.9f, pr.width - u * 0.6f, pr.height - u * 2.2f));
+				GUILayout.Label("Ingredients without the stations: for testing the Table.", small);
+				doubleNext = GUILayout.Toggle(doubleNext, " Double the next Ingredient", label);
+				pantryScroll = GUILayout.BeginScrollView(pantryScroll);
+				var plants = AlchemyData.Plants;
+				if (plants != null)
+					for (int i = 0; i < plants.Length; i++)
 					{
-						if (GUILayout.Button(AlchemyData.Paths[k] + " (keeps " + AlchemyData.PathKeeps[k] + ")", button))
+						var p = plants[i];
+						if (GUILayout.Button(p.name + " " + p.part, button))
+							pantryPlant = pantryPlant == i ? -1 : i;
+						if (pantryPlant != i)
+							continue;
+						GUILayout.Label("Fire " + AlchemyData.Word(p.fire) + " · Water " + AlchemyData.Word(p.water) + "\nAir " + AlchemyData.Word(p.air) + " · Earth " + AlchemyData.Word(p.earth), small);
+						for (int k = 0; k < AlchemyData.Paths.Length; k++)
 						{
-							if (table.tokens.FindAll(t => !t.onPlate).Count >= 12)
-								Say("The tray is full.");
-							else
+							if (GUILayout.Button(AlchemyData.Paths[k] + " (keeps " + AlchemyData.PathKeeps[k] + ")", button))
 							{
-								var ing = new Ingredient(p, AlchemyData.Paths[k]) { doubled = doubleNext };
-								table.AddToken(ing);
-								doubleNext = false;
-								Say(ing.Name + ": its token is stamped " + ing.Stamp + ".");
+								if (table.TrayFree <= 0)
+									Say("The tray is full.");
+								else
+								{
+									var ing = new Ingredient(p, AlchemyData.Paths[k]) { doubled = doubleNext };
+									table.AddToken(ing);
+									doubleNext = false;
+									Say(ing.Name + ": its token is stamped " + ing.Stamp + ".");
+								}
 							}
 						}
 					}
-				}
-			GUILayout.EndScrollView();
-			GUILayout.EndArea();
+				GUILayout.EndScrollView();
+				GUILayout.EndArea();
+			}
 
 			// tools along the bottom
 			float bw = u * 5f, bh = u * 1.5f, by = Screen.height - bh - u * 0.4f;
@@ -485,7 +493,16 @@ namespace Simples.Alchemy
 			Rect B(int i) { var r = new Rect(bx + i * (bw + u * 0.3f), by, bw, bh); guiRects.Add(r); return r; }
 			if (GUI.Button(B(0), tool == Tool.Compass ? "[Compass]" : "Compass", button)) { tool = Tool.Compass; picked = null; Say("The compass: choose two tokens on the map."); }
 			if (GUI.Button(B(1), tool == Tool.Thread ? "[Silk]" : "Silk", button)) { tool = Tool.Thread; picked = null; Say("The silk: choose a token, then a nail."); }
-			if (GUI.Button(B(2), "Brew", button)) Brew();
+			if (GUI.Button(B(2), "Brew", button))
+			{
+				if (table.tokens.FindAll(t => t.onPlate).Count != 3)
+					Say("A brew takes exactly three tokens on the map.");
+				else
+				{
+					Exit();
+					Pouch.News("Three on the map: now to the cauldron, to brew them.");
+				}
+			}
 			if (GUI.Button(B(3), zoomGoal > 0.5f ? "Whole field" : "Closer", button))
 			{
 				if (zoomGoal > 0.5f)

@@ -1,0 +1,236 @@
+using UnityEngine;
+
+namespace Simples.Alchemy
+{
+	/// A path's station (docs/MINIGAMES.md): choose a plant part from the pouch and
+	/// a difficulty, play about ten seconds, and a made Ingredient's token goes to
+	/// the Alchemy Table's tray.
+	///   Easy: 2 parts in, 1 Ingredient out, wide margins.
+	///   Medium: 1 in, 1 out.  Hard: 1 in, 2 out, narrow margins.
+	/// Failure spends the parts. Each path's minigame is a subclass.
+	public abstract class Station : Workplace
+	{
+		public AlchemyData.Path path;
+		public Material ink, metal, living, glass;
+		public enum Level { Easy, Medium, Hard }
+
+		protected enum Phase { Choosing, Playing, Done }
+		protected Phase phase;
+		protected Level level;
+		protected float playTime;           // seconds since the game began
+		protected bool bot;                 // played by the test demo
+		string chosen;
+		string outcome;
+		MiniInput last;
+		Vector2 listScroll;
+
+		/// Margins and speeds read this: 0 on Easy, 0.5 on Medium, 1 on Hard.
+		protected float Hardness => level == Level.Easy ? 0f : level == Level.Medium ? 0.5f : 1f;
+
+		protected abstract void Build();
+		protected abstract void Begin();
+		/// One frame of play. Return null while playing, or the end: (true, "...") or (false, "...").
+		protected abstract (bool, string)? Tick(MiniInput input);
+		/// What a perfect hand would do this frame (for the test demo).
+		protected abstract MiniInput BotInput();
+		/// Cues drawn over the scene while playing.
+		protected virtual void PlayGUI() { }
+		/// A one-line reminder of how to play.
+		protected abstract string HowTo { get; }
+
+		public bool Playing => phase == Phase.Playing;
+		public bool Finished => phase == Phase.Done;
+		public string Outcome => outcome;
+
+		protected virtual void Start()
+		{
+			Build();
+			var c = gameObject.GetComponent<BoxCollider>();
+			if (c == null)
+			{
+				// a box round the apparatus, in the station's own (turned) space
+				c = gameObject.AddComponent<BoxCollider>();
+				var b = new Bounds(Vector3.zero, Vector3.zero);
+				foreach (var r in GetComponentsInChildren<Renderer>())
+				{
+					var wb = r.bounds;
+					for (int i = 0; i < 8; i++)
+						b.Encapsulate(transform.InverseTransformPoint(wb.center + Vector3.Scale(wb.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1))));
+				}
+				c.center = b.center;
+				c.size = b.size + Vector3.one * 0.06f;
+			}
+		}
+
+		protected override void OnEnter()
+		{
+			phase = Phase.Choosing;
+			outcome = null;
+		}
+
+		protected override void OnExit()
+		{
+			if (phase == Phase.Playing)
+				phase = Phase.Choosing;   // walking away abandons the attempt (the parts are already spent)
+		}
+
+		/// For the test demo: put a part in the pouch, choose it and play perfectly.
+		public void PlayAsBot(string plant, Level lvl)
+		{
+			bot = true;
+			Pouch.Add(plant, lvl == Level.Easy ? 2 : 1);
+			Play(plant, lvl);
+		}
+
+		void Play(string plant, Level lvl)
+		{
+			int need = lvl == Level.Easy ? 2 : 1;
+			if (!TrayHas(lvl) || !Pouch.Take(plant, need))
+				return;
+			chosen = plant;
+			level = lvl;
+			phase = Phase.Playing;
+			playTime = 0f;
+			last = new MiniInput { held = true };   // a held button from the click on "Begin" doesn't count
+			Begin();
+		}
+
+		/// Room on the Table's tray for what this level makes.
+		static bool TrayHas(Level lvl) => AlchemyTable.Instance == null || AlchemyTable.Instance.TrayFree >= (lvl == Level.Hard ? 2 : 1);
+
+		protected override void ActiveUpdate()
+		{
+			if (phase != Phase.Playing)
+				return;
+			playTime += Time.deltaTime;
+			var input = bot ? BotInput() : MiniInput.Read(last);
+			if (!bot && input.press && OverGui(input.pos))
+				input.press = false;
+			last = input;
+			var end = Tick(input);
+			if (end == null)
+				return;
+			phase = Phase.Done;
+			var (won, why) = end.Value;
+			if (won)
+			{
+				var plant = System.Array.Find(AlchemyData.Plants, p => p.name == chosen);
+				int n = level == Level.Hard ? 2 : 1;
+				string stamp = "";
+				for (int i = 0; i < n; i++)
+				{
+					var ing = new Ingredient(plant, path);
+					stamp = ing.Stamp;
+					if (AlchemyTable.Instance != null)
+						AlchemyTable.Instance.AddToken(ing);
+				}
+				outcome = why + "\n" + plant.name + " " + plant.part + ", " + AlchemyData.PathPast[(int)path] + (n > 1 ? " (two)" : "") +
+					": the token is stamped " + stamp + " and waits on the Table's tray.";
+			}
+			else
+				outcome = why + "\nThe " + (level == Level.Easy ? "parts are" : "part is") + " spent.";
+		}
+
+		protected override void ActiveGUI()
+		{
+			float u = Screen.height / 30f;
+			var title = AlchemyData.Paths[(int)path] + " (keeps " + AlchemyData.PathKeeps[(int)path] + ")";
+			var tr = new Rect(Screen.width * 0.5f - u * 9, u * 0.4f, u * 18, u * 1.6f);
+			Panel(tr);
+			GUI.Label(tr, title, big);
+			if (phase == Phase.Choosing)
+			{
+				var r = new Rect(u, u * 2.4f, u * 12f, Screen.height - u * 5f);
+				Panel(r);
+				GUILayout.BeginArea(new Rect(r.x + u * 0.4f, r.y + u * 0.4f, r.width - u * 0.8f, r.height - u * 0.8f));
+				GUILayout.Label(HowTo, small);
+				GUILayout.Space(u * 0.4f);
+				GUILayout.Label("From the pouch:", label);
+				if (!TrayHas(Level.Medium))
+					GUILayout.Label("The Table's tray is full: brew or put away some tokens first.", small);
+				listScroll = GUILayout.BeginScrollView(listScroll);
+				bool any = false;
+				foreach (var p in AlchemyData.Plants)
+				{
+					int have = Pouch.Count(p.name);
+					if (have == 0)
+						continue;
+					any = true;
+					GUILayout.Label(p.name + " " + p.part + " ×" + have, label);
+					GUILayout.BeginHorizontal();
+					foreach (Level lv in System.Enum.GetValues(typeof(Level)))
+					{
+						int need = lv == Level.Easy ? 2 : 1;
+						GUI.enabled = have >= need && TrayHas(lv);
+						string t = lv + (lv == Level.Easy ? " (2 → 1)" : lv == Level.Medium ? " (1 → 1)" : " (1 → 2)");
+						if (GUILayout.Button(t, button))
+							Play(p.name, lv);
+						GUI.enabled = true;
+					}
+					GUILayout.EndHorizontal();
+				}
+				if (!any)
+					GUILayout.Label("The pouch is empty. Harvest a plant on the bench under the west window.", label);
+				GUILayout.EndScrollView();
+				GUILayout.EndArea();
+			}
+			else if (phase == Phase.Playing)
+			{
+				var hr = new Rect(u * 0.5f, Screen.height - u * 2.1f, Screen.width - u * 7f, u * 1.7f);
+				GUI.Box(hr, GUIContent.none, box);
+				GUI.Label(new Rect(hr.x + u * 0.4f, hr.y, hr.width - u * 0.8f, hr.height), HowTo, new GUIStyle(label) { alignment = TextAnchor.MiddleLeft });
+				PlayGUI();
+			}
+			else
+			{
+				var r = new Rect(Screen.width * 0.5f - u * 9, Screen.height * 0.3f, u * 18, u * 7);
+				Panel(r);
+				GUI.Label(new Rect(r.x + u * 0.6f, r.y + u * 0.4f, r.width - u * 1.2f, r.height - u * 2.4f), outcome, new GUIStyle(label) { alignment = TextAnchor.MiddleCenter });
+				if (Button(new Rect(r.center.x - u * 2.6f, r.yMax - u * 1.9f, u * 5.2f, u * 1.4f), "Again"))
+					phase = Phase.Choosing;
+			}
+		}
+
+		// ---------------------------------------------------------------- helpers for the minigames
+
+		/// Paint every vertex of a mesh one colour (alpha 1 makes a living surface glow).
+		protected static void Recolour(MeshFilter mf, Color c)
+		{
+			var m = mf.sharedMesh;
+			var cols = new Color[m.vertexCount];
+			for (int i = 0; i < cols.Length; i++)
+				cols[i] = c;
+			m.colors = cols;
+		}
+
+		/// A bar for a minigame's gauge: a band to keep inside, and where the value is.
+		protected void Gauge(Rect r, float value, float bandLo, float bandHi, string name, Color fill)
+		{
+			Panel(r);
+			var inner = new Rect(r.x + 4, r.y + 4, r.width - 8, r.height - 8);
+			var old = GUI.color;
+			bool vertical = r.height > r.width;
+			Rect Part(float a, float b) => vertical
+				? new Rect(inner.x, inner.yMax - inner.height * b, inner.width, inner.height * (b - a))
+				: new Rect(inner.x + inner.width * a, inner.y, inner.width * (b - a), inner.height);
+			GUI.color = new Color(0.55f, 0.75f, 0.45f, 0.55f);
+			GUI.DrawTexture(Part(bandLo, bandHi), Texture2D.whiteTexture);
+			GUI.color = fill;
+			float v = Mathf.Clamp01(value);
+			GUI.DrawTexture(vertical ? Part(Mathf.Max(0, v - 0.015f), Mathf.Min(1, v + 0.015f)) : Part(Mathf.Max(0, v - 0.01f), Mathf.Min(1, v + 0.01f)), Texture2D.whiteTexture);
+			GUI.color = old;
+			if (!string.IsNullOrEmpty(name))
+				GUI.Label(new Rect(r.x, vertical ? r.yMax + 2 : r.y - 22, Mathf.Max(r.width, 120), 24), name, small);
+		}
+
+		protected void Progress(Rect r, float value, string name)
+		{
+			Panel(r);
+			var old = GUI.color;
+			GUI.color = new Color(0.62f, 0.44f, 0.2f, 0.9f);
+			GUI.DrawTexture(new Rect(r.x + 4, r.y + 4, (r.width - 8) * Mathf.Clamp01(value), r.height - 8), Texture2D.whiteTexture);
+			GUI.color = old;
+			GUI.Label(new Rect(r.x, r.y - 24, r.width, 24), name, small);
+		}
+	}
+}

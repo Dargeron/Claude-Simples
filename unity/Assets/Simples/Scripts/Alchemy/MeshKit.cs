@@ -134,6 +134,31 @@ namespace Simples.Alchemy
 			return this;
 		}
 
+		/// A sphere (or, scaled, an egg or a berry) of rings x segments faces.
+		public MeshKit Sphere(Vector3 centre, float radius, int rings = 8, int segs = 12, Vector3? scale = null)
+		{
+			Vector3 sc = scale ?? Vector3.one;
+			Vector3 P(int r, int s)
+			{
+				float th = Mathf.PI * r / rings, ph = 2 * Mathf.PI * s / segs;
+				return new Vector3(Mathf.Sin(th) * Mathf.Cos(ph), Mathf.Cos(th), Mathf.Sin(th) * Mathf.Sin(ph));
+			}
+			for (int r = 0; r < rings; r++)
+				for (int s = 0; s < segs; s++)
+				{
+					Vector3 a = P(r, s), b = P(r, s + 1), c = P(r + 1, s + 1), d = P(r + 1, s);
+					Vector3 n = (a + b + c + d).normalized;
+					Vector3 W(Vector3 v) => centre + Vector3.Scale(v * radius, sc);
+					if (r == 0)
+						Tri(W(a), W(c), W(d), n);
+					else if (r == rings - 1)
+						Tri(W(a), W(b), W(d), n);
+					else
+						Quad(W(a), W(b), W(c), W(d), n);
+				}
+			return this;
+		}
+
 		/// A rod between two points, square in section: legs of instruments, threads.
 		public MeshKit Rod(Vector3 a, Vector3 b, float thick, int seg = 6)
 		{

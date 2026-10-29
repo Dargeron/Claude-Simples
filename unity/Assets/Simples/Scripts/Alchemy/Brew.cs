@@ -18,7 +18,7 @@ namespace Simples.Alchemy
 		readonly List<Transform> bubbles = new List<Transform>();
 		readonly List<float> life = new List<float>();
 
-		void Awake()
+		void Start()
 		{
 			var k = new MeshKit(Matrix4x4.identity).Paint(new Color(colour.r, colour.g, colour.b, 1f), MeshKit.Uv.None);
 			k.Cylinder(new Vector3(0, -0.01f, 0), radius, 0.01f, 40);

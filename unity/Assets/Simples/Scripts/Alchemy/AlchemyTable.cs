@@ -45,8 +45,11 @@ namespace Simples.Alchemy
 		GameObject compass, compassResting, highlight, crossMark;
 		Transform tray, built;
 
+		public static AlchemyTable Instance { get; private set; }
+
 		void Awake()
 		{
+			Instance = this;
 			if (plantsJson != null)
 				AlchemyData.Load(plantsJson, potionsJson, regionsJson);
 			Build();
@@ -172,6 +175,9 @@ namespace Simples.Alchemy
 			return new Vector2(l.x / Cell, l.z / Cell);
 		}
 		public static bool OnField(Vector2 map) => map.magnitude * Cell <= DiskRadius;
+
+		public const int TraySlots = 12;
+		public int TrayFree => TraySlots - tokens.FindAll(t => !t.onPlate).Count;
 
 		Vector3 TraySpot(int slot) => tray.localPosition + new Vector3(-0.39f + slot * 0.065f, TokenHeight * 0.5f, 0);
 

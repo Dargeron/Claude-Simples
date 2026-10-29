@@ -54,9 +54,15 @@ namespace Simples.EditorTools
 			var cam = MakePlayer(marks);
 			MakeAlchemyTable(mats, cam, marks);
 			MakeBrew(mats, marks);
+			MakeWorkplaces(mats, cam, marks);
 
 			var globals = new GameObject("Print").AddComponent<PrintGlobals>();
-			globals.gameObject.AddComponent<Hint>();
+			var hint = globals.gameObject.AddComponent<Hint>();
+			hint.showFor = 16f;
+			hint.text = "WASD or arrows to walk  ·  mouse to look  ·  E or click: use or harvest  ·  Esc to step back\n" +
+				"Harvest the plants under the window, make Ingredients at the six stations, set three on the Alchemy Table's map, brew at the cauldron.";
+			hint.touchText = "Drag on the left to walk  ·  drag on the right to look  ·  tap a thing to use it\n" +
+				"Harvest the plants under the window, make Ingredients at the six stations, set three on the Alchemy Table's map, brew at the cauldron.";
 			globals.gameObject.AddComponent<AutoCapture>();
 			globals.moon = marks.TryGetValue("Moon", out var moon) ? moon : null;
 
@@ -315,7 +321,8 @@ namespace Simples.EditorTools
 			player.gameObject.AddComponent<Tour>();
 		}
 
-		/// The brew in the great cauldron: a glowing surface and its bubbles.
+		/// The brew in the great cauldron, a glowing surface and its bubbles, and the
+		/// cauldron game that makes potions in it.
 		static void MakeBrew(Dictionary<string, Material> mats, Dictionary<string, Transform> marks)
 		{
 			var go = new GameObject("Brew");
@@ -323,6 +330,63 @@ namespace Simples.EditorTools
 			var brew = go.AddComponent<Brew>();
 			brew.living = mats["Living"];
 			brew.radius = 0.43f;
+			var game = go.AddComponent<CauldronGame>();
+			game.brew = brew;
+			game.ink = mats["Ink"];
+			game.metal = mats["Metal"];
+			game.living = mats["Living"];
+			// finished bottles line up on the dresser by the door
+			game.shelfStart = B(0.02f, -3.56f, 1.2f);
+			game.shelfStep = B(0.13f, 0f, 0f);
+		}
+
+		/// The six paths' stations at their markers, each turned so its front (-z)
+		/// faces the open floor, and the six plants on the bench under the window.
+		static void MakeWorkplaces(Dictionary<string, Material> mats, Camera cam, Dictionary<string, Transform> marks)
+		{
+			var player = cam.GetComponentInParent<FirstPersonWalker>();
+			var rig = player.gameObject.AddComponent<WorkplaceRig>();
+			rig.cam = cam;
+			rig.walker = player;
+			player.gameObject.AddComponent<PouchHud>();
+			player.gameObject.AddComponent<StationDemo>();
+
+			// (station, toward the open floor in Blender x/y, what to look at, distance, height)
+			void Station<T>(string name, Vector2 openB, Vector3 look, float dist, float height) where T : HearthStation
+			{
+				var go = new GameObject(name);
+				go.transform.position = marks["Station_" + name].position;
+				Vector3 open = B(openB.x, openB.y, 0f).normalized;
+				go.transform.rotation = Quaternion.LookRotation(-open);
+				var st = go.AddComponent<T>();
+				st.path = (AlchemyData.Path)System.Enum.Parse(typeof(AlchemyData.Path), name);
+				st.title = "the " + name.ToLowerInvariant();
+				st.ink = mats["Ink"];
+				st.metal = mats["Metal"];
+				st.living = mats["Living"];
+				st.glass = mats["Glass"];
+				st.lookAt = look;
+				st.viewDistance = dist;
+				st.viewHeight = height;
+			}
+			Station<Calcination>("Calcination", new Vector2(-0.35f, -1f), new Vector3(0, 0.06f, 0), 0.8f, 0.5f);
+			Station<Fermentation>("Fermentation", new Vector2(0.2f, -1f), new Vector3(0, 0.2f, 0), 0.95f, 0.7f);
+			Station<Distillation>("Distillation", new Vector2(-1f, 0f), new Vector3(0.16f, 0.16f, 0), 0.95f, 0.45f);
+			Station<Trituration>("Trituration", new Vector2(1f, 0f), new Vector3(0, 0.1f, 0), 0.7f, 0.6f);
+			Station<Decoction>("Decoction", new Vector2(0.35f, -1f), new Vector3(0, 0.1f, 0), 0.8f, 0.62f);
+			Station<Sublimation>("Sublimation", new Vector2(-1f, 0f), new Vector3(0, 0.2f, 0), 0.9f, 0.4f);
+
+			string[] plants = { "Mandrake", "Belladonna", "Wolfsbane", "Vervain", "Yarrow", "Fern" };
+			for (int i = 0; i < plants.Length; i++)
+			{
+				var go = new GameObject("Plant " + plants[i]);
+				go.transform.position = marks["Plant_" + i].position;
+				go.transform.rotation = Quaternion.Euler(0, i * 47f, 0);
+				var pl = go.AddComponent<Plant>();
+				pl.plantName = plants[i];
+				pl.ink = mats["Ink"];
+				pl.living = mats["Living"];
+			}
 		}
 
 		static Camera MakePlayer(Dictionary<string, Transform> marks)
