@@ -33,7 +33,7 @@ Albert's brief, in order:
 - [x] D8. The cauldron game: three Ingredients go in, cooking sets the quality, and the outcome is success, useless, or the unknown neighbouring square.
 - [x] D9. A bottle with the potion's name in-world; a labelled square on the Table.
 - [x] D10. Windows build and Android APK (0.4-prototype) built at 02:33 UTC; they go to Albert with the morning summary.
-- [ ] D11. Check the prototype with real input, not only the bot: fake mouse and keys sent through the X server to the Linux player (enter a station and click its buttons, play by hand, drag a token on the Table, use the cauldron's pads). Fix what it finds and rebuild.
+- [x] D11. Check the prototype with real input, not only the bot: fake mouse and keys sent through the X server to the Linux player (enter a station and click its buttons, play by hand, drag a token on the Table, use the cauldron's pads). Fix what it finds and rebuild.
 
 ## For Albert's morning review
 *(decisions made overnight, his to overrule)*
@@ -78,3 +78,4 @@ Albert's brief, in order:
 - **02:33 UTC** D10: Windows zip (43 MB) and Android APK (39 MB, versionCode 4) built after a clean bot run. Added D11: the bot calls the games directly, so real clicks and keys haven't been through them yet.
 - **03:05 UTC** D11, first finding: the cauldron could never be used. The invisible box that keeps the walker out of the fire also stopped the look ray, so E, a click or a tap never reached it. The walls are now on the Ignore Raycast layer. New `-inputprobe` test: 16 checks of real keyboard and mouse handling (harvest, three stations, the right button, token drags on the Table, a cauldron brew by keys); all pass. The 02:33 builds have the bug, so they will be rebuilt.
 - **03:10 UTC** The input probe now also taps and plays with a finger on a touch screen, as on the tablet: 19 checks, all pass. Rebuilding Windows and Android with the fix.
+- **03:24 UTC** D11 done. Windows and Android rebuilt with the fix after another clean bot run; every step of the plan is done. Morning summary sent, routine switched off.
