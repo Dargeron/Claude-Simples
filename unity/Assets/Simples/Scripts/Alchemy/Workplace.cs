@@ -14,7 +14,10 @@ namespace Simples.Alchemy
 	public abstract class Workplace : MonoBehaviour
 	{
 		public static Workplace Current { get; private set; }
-		public static bool Busy => Current != null || TableView.InUse;
+		public static bool Busy => Current != null || TableView.InUse || Night.Blocking;
+
+		/// Before the scene is loaded again: nobody is at any workplace.
+		public static void Forget() { Current = null; TableView.Forget(); }
 		public static Camera Cam;
 		public static FirstPersonWalker Walker;
 
@@ -70,6 +73,9 @@ namespace Simples.Alchemy
 			}
 			ActiveUpdate();
 		}
+
+		/// What the prompt says one does here: "use the furnace", "open the door".
+		protected virtual string Verb => "use";
 
 		/// Minigames that use the right button themselves say so.
 		protected virtual bool WantsRightButton => false;
@@ -128,36 +134,11 @@ namespace Simples.Alchemy
 
 		// ---------------------------------------------------------------- the screen
 
-		protected static GUIStyle box, label, small, big, button;
-
-		public static void Styles()
-		{
-			if (box != null)
-				return;
-			Texture2D Flat(Color c) { var t = new Texture2D(1, 1); t.SetPixel(0, 0, c); t.Apply(); return t; }
-			int fs = Mathf.Max(13, Screen.height / 52);
-			var ink = new Color(0.21f, 0.15f, 0.11f);
-			var paperInk = new Color(0.95f, 0.92f, 0.85f);
-			box = new GUIStyle(GUI.skin.box) { normal = { background = Flat(new Color(0.95f, 0.92f, 0.85f, 0.93f)) } };
-			label = new GUIStyle(GUI.skin.label) { fontSize = fs, wordWrap = true, normal = { textColor = ink } };
-			small = new GUIStyle(label) { fontSize = Mathf.Max(11, fs * 4 / 5) };
-			big = new GUIStyle(label) { fontSize = fs * 3 / 2, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-			var face = Flat(new Color(0.86f, 0.8f, 0.68f, 0.97f));
-			var hover = Flat(new Color(0.8f, 0.72f, 0.58f, 0.97f));
-			var down = Flat(new Color(0.21f, 0.15f, 0.11f, 0.97f));
-			button = new GUIStyle(GUI.skin.button)
-			{
-				fontSize = fs,
-				normal = { background = face, textColor = ink },
-				hover = { background = hover, textColor = ink },
-				active = { background = down, textColor = paperInk },
-				focused = { background = face, textColor = ink },
-				onNormal = { background = down, textColor = paperInk },
-				onHover = { background = down, textColor = paperInk },
-				border = new RectOffset(2, 2, 2, 2),
-				padding = new RectOffset(fs / 2, fs / 2, fs / 4, fs / 4),
-			};
-		}
+		protected static GUIStyle box => Ui.box;
+		protected static GUIStyle label => Ui.label;
+		protected static GUIStyle small => Ui.small;
+		protected static GUIStyle big => Ui.big;
+		protected static GUIStyle button => Ui.button;
 
 		protected bool OverGui(Vector2 screen)
 		{
@@ -177,28 +158,24 @@ namespace Simples.Alchemy
 		protected void Panel(Rect r)
 		{
 			guiRects.Add(r);
-			GUI.Box(r, GUIContent.none, box);
+			Ui.Panel(r);
 		}
 
 		void OnGUI()
 		{
-			Styles();
+			Ui.Begin();
 			if (!Active)
 			{
 				if (looking && !Busy)
-				{
-					var r = new Rect(Screen.width * 0.3f, Screen.height * 0.62f, Screen.width * 0.4f, Screen.height * 0.06f);
-					GUI.Box(r, GUIContent.none, box);
-					GUI.Label(r, (Application.isMobilePlatform ? "Tap: use " : "E or click: use ") + title, new GUIStyle(label) { alignment = TextAnchor.MiddleCenter });
-				}
+					Ui.Prompt(Ui.Use + Verb + " " + title);
 				return;
 			}
 			guiRects.Clear();
 			if (Moving)
 				return;
 			ActiveGUI();
-			float u = Screen.height / 30f;
-			if (Button(new Rect(Screen.width - u * 5.4f, Screen.height - u * 1.9f, u * 5f, u * 1.5f), "Step back"))
+			float u = Ui.U;
+			if (Button(new Rect(Screen.width - u * 5.4f, Screen.height - u * 2.0f, u * 5f, u * 1.6f), "Step back"))
 				Exit();
 		}
 	}

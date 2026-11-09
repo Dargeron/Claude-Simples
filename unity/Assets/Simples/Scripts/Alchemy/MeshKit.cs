@@ -22,8 +22,13 @@ namespace Simples.Alchemy
 		readonly List<int> tri = new List<int>();
 		readonly Matrix4x4 toWorld;
 
+		bool outside;
+
 		/// toWorld places the finished mesh in the world, for the line coordinates.
 		public MeshKit(Matrix4x4 toWorld) { this.toWorld = toWorld; }
+
+		/// For things out of doors: they print in the night's ink, not the house's.
+		public MeshKit Outside() { outside = true; return this; }
 
 		public static Color Ink(float tone, int cls) => new Color(tone, tone, tone, (cls + 0.5f) / 16f);
 
@@ -178,7 +183,10 @@ namespace Simples.Alchemy
 			m.SetNormals(nrm);
 			m.SetColors(col);
 			m.SetUVs(0, uv0);
-			var place = new List<Vector2>(new Vector2[pos.Count]);
+			var place = new Vector2[pos.Count];
+			if (outside)
+				for (int i = 0; i < place.Length; i++)
+					place[i] = new Vector2(1f, 0f);
 			m.SetUVs(1, place);
 			m.SetTriangles(tri, 0);
 			m.RecalculateBounds();

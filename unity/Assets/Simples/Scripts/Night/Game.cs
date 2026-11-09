@@ -1,0 +1,159 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace Simples
+{
+	/// The numbers the game is tuned by, in one place (docs/DIRECTION.md says why).
+	public static class Rules
+	{
+		public const int LastNight = 5;            // the chapter's last night; the epilogue follows its dawn
+		public const int PartsPerNight = 2;        // what each plant bears, regrown at every dusk
+		public const int CandleNotches = 14;       // the night's length: the candle burns one notch per...
+		public const int StationCost = 1;          // ...attempt at a path's station,
+		public const int BrewCost = 1;             // ...and brew at the cauldron
+		public const int KnockEvery = 3;           // the second caller knocks when 3 notches are burnt, the third at 6
+		public const int StartSilver = 4;
+		public const int StartGoodwill = 5;        // at 0 the torches come
+		public const int MaxGoodwill = 8;
+		public const int Tithe = 5;                // silver the bailiff's man collects...
+		public static readonly int[] TitheDawns = { 3 };   // ...at the dawn after these nights
+		public const int IncensePrice = 2;
+		public const int StartIncense = 1;
+		public const int ShelfBottles = 12;        // what the dresser holds
+	}
+
+	[Serializable] public class BottleSave { public string potion; public bool unknown; }
+	[Serializable] public class TokenSave { public string plant, path; public bool doubled, onPlate; }
+	[Serializable] public class PouchSave { public string plant; public int count; }
+	[Serializable] public class AnswerSave { public string caller, given; }     // given: a potion's name, or "none"
+
+	/// Everything a saved game holds. It is written at every dusk (and after the title), so
+	/// "wake at the last dusk" and Continue both start a night afresh.
+	[Serializable]
+	public class SaveData
+	{
+		public int version = 1;
+		public int night = 1;
+		public int silver = Rules.StartSilver, goodwill = Rules.StartGoodwill, reputation;
+		public int incense = Rules.StartIncense;
+		public bool trigon;                                   // the instrument that finds a brew's point in one move
+		public List<string> flags = new List<string>();
+		public List<string> found = new List<string>();       // squares brewed, like "O19": enamelled on the Table
+		public List<string> hints = new List<string>();       // squares where lore or incense says a potion lies
+		public List<string> misses = new List<string>();      // squares where incense found nothing in its nine
+		public List<string> proofs = new List<string>();      // Ingredients made at least once, "Wolfsbane|Calcination"
+		public List<TokenSave> tokens = new List<TokenSave>();
+		public List<PouchSave> pouch = new List<PouchSave>();
+		public List<BottleSave> bottles = new List<BottleSave>();
+		public List<AnswerSave> answers = new List<AnswerSave>();   // every caller so far and what they were given
+		public List<string> seeds = new List<string>();       // plants bought from the pedlar, beyond the first six
+		public int deaths;                                    // how many times the torches came (kept across "begin again")
+	}
+
+	/// The game's state, and saving it. Static, so every script reads the same night.
+	public static class Game
+	{
+		public static SaveData S = new SaveData();
+		public static int candle = Rules.CandleNotches;      // notches left tonight
+		public static event Action Changed;                   // silver, bottles, candle...: anything the HUD shows
+
+		public static string SavePath
+		{
+			get
+			{
+				string env = Environment.GetEnvironmentVariable("SIMPLES_SAVE");
+				return string.IsNullOrEmpty(env) ? Path.Combine(Application.persistentDataPath, "save.json") : env;
+			}
+		}
+
+		public static bool HasSave => File.Exists(SavePath);
+		public static bool Has(string flag) => S.flags.Contains(flag);
+		public static void Set(string flag) { if (!string.IsNullOrEmpty(flag) && !S.flags.Contains(flag)) S.flags.Add(flag); }
+		public static bool Meets(string[] requires, string[] forbids)
+		{
+			if (requires != null)
+				foreach (var f in requires)
+					if (!Has(f)) return false;
+			if (forbids != null)
+				foreach (var f in forbids)
+					if (Has(f)) return false;
+			return true;
+		}
+
+		public static void Touch() => Changed?.Invoke();
+
+		public static void NewGame()
+		{
+			int deaths = S != null ? S.deaths : 0;
+			S = new SaveData { deaths = deaths };
+			candle = Rules.CandleNotches;
+			Touch();
+		}
+
+		public static void Save()
+		{
+			try
+			{
+				string tmp = SavePath + ".tmp";
+				File.WriteAllText(tmp, JsonUtility.ToJson(S, true));
+				if (File.Exists(SavePath))
+					File.Delete(SavePath);
+				File.Move(tmp, SavePath);
+			}
+			catch (Exception e) { Debug.LogWarning("Game: could not save: " + e.Message); }
+		}
+
+		public static bool Load()
+		{
+			try
+			{
+				if (!File.Exists(SavePath))
+					return false;
+				var d = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
+				if (d == null)
+					return false;
+				S = d;
+				candle = Rules.CandleNotches;
+				Touch();
+				return true;
+			}
+			catch (Exception e)
+			{
+				Debug.LogWarning("Game: could not load: " + e.Message);
+				return false;
+			}
+		}
+
+		public static void DeleteSave()
+		{
+			try { if (File.Exists(SavePath)) File.Delete(SavePath); } catch (Exception) { }
+		}
+
+		/// Burn the night candle. False if there isn't enough of it left.
+		public static bool Burn(int notches)
+		{
+			if (candle < notches)
+				return false;
+			candle -= notches;
+			Touch();
+			return true;
+		}
+
+		// ---------------------------------------------------------------- squares as text ("O19")
+
+		public static string Sq(Vector2Int sq) => Alchemy.AlchemyData.Columns[sq.x].ToString() + (sq.y + 1);
+		public static bool TrySq(string s, out Vector2Int sq)
+		{
+			sq = default;
+			if (string.IsNullOrEmpty(s) || s.Length < 2)
+				return false;
+			int col = Alchemy.AlchemyData.Columns.IndexOf(char.ToUpperInvariant(s[0]));
+			if (col < 0 || !int.TryParse(s.Substring(1).Trim('·', ' '), out int row))
+				return false;
+			sq = new Vector2Int(col, row - 1);
+			return Alchemy.AlchemyData.OnGrid(sq);
+		}
+	}
+}

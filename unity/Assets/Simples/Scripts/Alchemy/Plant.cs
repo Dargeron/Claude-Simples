@@ -5,18 +5,21 @@ namespace Simples.Alchemy
 {
 	/// A potted plant on the bench. Look at it and press E, click or tap: its
 	/// magical part (root, berry, flower or seed) goes into the pouch, and the
-	/// game says what the part carries, in words. It grows back in a little while.
+	/// game says what the part carries, in words. It bears a few cuttings a night
+	/// (Rules.PartsPerNight) and grows them back by the next dusk.
 	public class Plant : MonoBehaviour
 	{
 		public string plantName;
 		public Material ink, living;
-		public float regrow = 15f;
 		public float reach = 2.2f;
+		/// A plant bought as seed from the pedlar stays an empty pot until then.
+		public bool fromSeed;
 
 		AlchemyData.Plant data;
-		Transform part;
-		float growth = 1f;
+		Transform part, leaves;
+		int parts = Rules.PartsPerNight;     // cuttings left tonight; they regrow at dusk
 		bool looking;
+		bool Growing => !fromSeed || Game.S.seeds.Contains(plantName);
 
 		static readonly Color Leaf = new Color(0.36f, 0.56f, 0.26f, 0.5f);
 
@@ -26,7 +29,8 @@ namespace Simples.Alchemy
 			Build();
 			var c = gameObject.AddComponent<BoxCollider>();
 			c.center = new Vector3(0, 0.22f, 0);
-			c.size = new Vector3(0.34f, 0.46f, 0.34f);
+			c.size = new Vector3(0.3f, 0.46f, 0.3f);
+			Refresh();
 		}
 
 		void Build()
@@ -58,7 +62,7 @@ namespace Simples.Alchemy
 					green.Box(p + d * len * 0.5f, new Vector3(len, 0.004f, len * 0.35f), Quaternion.LookRotation(Vector3.Cross(d, Vector3.up), Vector3.up) * Quaternion.Euler(0, 90, 15));
 				}
 			}
-			green.Make("Leaves", transform, living);
+			leaves = green.Make("Leaves", transform, living).transform;
 
 			// the part that is harvested
 			part = new GameObject("Part").transform;
@@ -104,6 +108,51 @@ namespace Simples.Alchemy
 						k2.Cylinder(new Vector3(0.06f * Mathf.Cos(a), 0.34f + 0.03f * i, 0.06f * Mathf.Sin(a)), 0.035f, 0.012f, 12, 0.03f);
 					}
 					break;
+				case "Henbane":     // pale funnel flowers with dark hearts, and the seed pods under them
+					k2 = new MeshKit(Matrix4x4.identity).Paint(new Color(0.86f, 0.8f, 0.5f, 0.5f), MeshKit.Uv.None);
+					for (int i = 0; i < 5; i++)
+					{
+						float a = i * 1.9f;
+						Vector3 c = new Vector3(0.07f * Mathf.Cos(a), 0.26f + 0.035f * (i % 3), 0.07f * Mathf.Sin(a));
+						k2.Cylinder(c, 0.008f, 0.03f, 8, 0.024f);
+					}
+					k2.Paint(new Color(0.35f, 0.15f, 0.4f, 0.5f), MeshKit.Uv.None);
+					for (int i = 0; i < 5; i++)
+					{
+						float a = i * 1.9f;
+						k2.Sphere(new Vector3(0.07f * Mathf.Cos(a), 0.275f + 0.035f * (i % 3), 0.07f * Mathf.Sin(a)), 0.008f, 4, 6);
+					}
+					break;
+				case "Mugwort":     // sprays of silver-backed leaves
+					k2 = new MeshKit(Matrix4x4.identity).Paint(new Color(0.72f, 0.8f, 0.72f, 0.5f), MeshKit.Uv.None);
+					for (int i = 0; i < 9; i++)
+					{
+						float a = i * 2.4f;
+						Vector3 d = new Vector3(Mathf.Cos(a), 0.5f, Mathf.Sin(a)).normalized;
+						k2.Box(new Vector3(0, 0.3f + 0.02f * (i % 4), 0) + d * 0.07f, new Vector3(0.07f, 0.004f, 0.02f), Quaternion.LookRotation(Vector3.Cross(d, Vector3.up), Vector3.up) * Quaternion.Euler(0, 90, 20));
+					}
+					break;
+				case "Rue":         // blue-green leaf and small yellow flowers
+					k2 = new MeshKit(Matrix4x4.identity).Paint(new Color(0.5f, 0.7f, 0.62f, 0.5f), MeshKit.Uv.None);
+					for (int i = 0; i < 8; i++)
+					{
+						float a = i * 2.2f;
+						k2.Sphere(new Vector3(0.07f * Mathf.Cos(a), 0.27f + 0.03f * (i % 3), 0.07f * Mathf.Sin(a)), 0.016f, 4, 6, new Vector3(1.3f, 0.5f, 1f));
+					}
+					k2.Paint(new Color(0.9f, 0.8f, 0.3f, 0.5f), MeshKit.Uv.None);
+					for (int i = 0; i < 4; i++)
+						k2.Sphere(new Vector3(0.04f * Mathf.Cos(i * 1.6f), 0.37f, 0.04f * Mathf.Sin(i * 1.6f)), 0.008f, 4, 6);
+					break;
+				case "Hellebore":   // a black root, and pale green nodding flowers
+					k2 = new MeshKit(Matrix4x4.identity).Paint(new Color(0.22f, 0.18f, 0.2f, 0.5f), MeshKit.Uv.None);
+					k2.Sphere(new Vector3(0, 0.15f, 0.02f), 0.04f, 6, 10, new Vector3(1.3f, 0.9f, 1f));
+					k2.Paint(new Color(0.74f, 0.84f, 0.62f, 0.5f), MeshKit.Uv.None);
+					for (int i = 0; i < 4; i++)
+					{
+						float a = i * 1.7f;
+						k2.Sphere(new Vector3(0.07f * Mathf.Cos(a), 0.3f + 0.02f * i, 0.07f * Mathf.Sin(a)), 0.02f, 5, 8, new Vector3(1f, 0.6f, 1f));
+					}
+					break;
 				default:            // Fern: rusty spore dots under the fronds
 					k2 = new MeshKit(Matrix4x4.identity).Paint(new Color(0.62f, 0.38f, 0.18f, 0.5f), MeshKit.Uv.None);
 					for (int i = 0; i < 14; i++)
@@ -118,11 +167,6 @@ namespace Simples.Alchemy
 
 		void Update()
 		{
-			if (growth < 1f)
-			{
-				growth = Mathf.Min(1f, growth + Time.deltaTime / regrow);
-				part.localScale = Vector3.one * Mathf.SmoothStep(0.05f, 1f, growth);
-			}
 			looking = false;
 			var cam = Workplace.Cam;
 			if (cam == null || Workplace.Busy)
@@ -143,29 +187,52 @@ namespace Simples.Alchemy
 				Harvest();
 		}
 
+		/// Dusk: the plant has grown its cuttings back.
+		public void Regrow()
+		{
+			parts = Rules.PartsPerNight;
+			Refresh();
+		}
+
+		public void SeedBought(string plant)
+		{
+			if (plant != plantName)
+				return;
+			parts = 0;          // sown tonight: it bears from the next dusk
+			Refresh();
+		}
+
+		/// Show the plant as it stands: grown or an empty pot, with as much of its part as is left.
+		public void Refresh()
+		{
+			if (part == null)
+				return;
+			leaves.gameObject.SetActive(Growing);
+			part.gameObject.SetActive(Growing && parts > 0);
+			part.localScale = Vector3.one * Mathf.Lerp(0.6f, 1f, parts / (float)Rules.PartsPerNight);
+		}
+
 		public void Harvest()
 		{
-			if (growth < 1f || data == null)
+			if (parts <= 0 || data == null || !Growing)
 				return;
-			growth = 0f;
-			part.localScale = Vector3.one * 0.05f;
+			parts--;
+			Refresh();
 			Pouch.Add(plantName);
+			Sfx.Play("snip", 0.6f);
 			Pouch.News(data.name + " " + data.part + " into the pouch: Fire " + AlchemyData.Word(data.fire) + ", Water " + AlchemyData.Word(data.water) +
 				", Air " + AlchemyData.Word(data.air) + ", Earth " + AlchemyData.Word(data.earth) + ".");
+			Game.Touch();
 		}
 
 		void OnGUI()
 		{
 			if (!looking)
 				return;
-			Workplace.Styles();
-			var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(13, Screen.height / 52), normal = { textColor = new Color(0.21f, 0.15f, 0.11f) } };
-			var r = new Rect(Screen.width * 0.3f, Screen.height * 0.62f, Screen.width * 0.4f, Screen.height * 0.06f);
-			GUI.color = new Color(0.95f, 0.92f, 0.85f, 0.93f);
-			GUI.DrawTexture(r, Texture2D.whiteTexture);
-			GUI.color = Color.white;
 			string what = data != null ? data.name + " " + data.part : plantName;
-			GUI.Label(r, growth >= 1f ? (Application.isMobilePlatform ? "Tap: harvest " : "E or click: harvest ") + what : what + " is growing back", st);
+			Ui.Prompt(!Growing ? "An empty pot. The pedlar sells seed."
+				: parts > 0 ? Ui.Use + "cut " + what + "  (" + parts + " left tonight)"
+				: data.name + ": cut bare. It grows back by dusk.");
 		}
 	}
 }

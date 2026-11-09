@@ -210,7 +210,6 @@ namespace Simples.Alchemy
 			// 7. a touch screen, as on the tablet: tap to harvest, tap to use, a finger to play
 			touch = InputSystem.AddDevice<Touchscreen>("ProbeTouch");
 			Vector2 mid = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-			yield return new WaitForSeconds(16f);    // the Mandrake grows back
 			TestKeys.GoTo(walker, 0);
 			yield return Frames(3);
 			yield return Tap(mid);

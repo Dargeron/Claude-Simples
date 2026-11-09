@@ -35,7 +35,6 @@ namespace Simples.Alchemy
 		float heat = 0.25f, want, band, inBandFor, raiseQ, setIn, setAll, lastAdd;
 		int added, addedGood;
 		string result;
-		int bottles;
 		bool bot;
 		readonly Dictionary<string, Rect> pads = new Dictionary<string, Rect>();
 		static readonly Color Calm = new Color(0.38f, 0.5f, 0.42f);
@@ -53,6 +52,9 @@ namespace Simples.Alchemy
 		public float Want => want;
 		public float Band => band;
 		public Vector2 Off => point - AlchemyData.SquareCentre(square);
+
+		/// For the tests: the dice always fall the brewer's way.
+		public static bool SureHand;
 
 		public bool Finished => stage == Stage.Done;
 		public bool Setting => stage == Stage.Setting;
@@ -76,6 +78,7 @@ namespace Simples.Alchemy
 			m.Make("Brass mirror", transform, metal);
 			brew.colour = Calm;
 			brew.heat = heat;
+			Bottles.Init(shelfStart, shelfStep, ink, living);
 		}
 
 		protected override void OnEnter()
@@ -99,7 +102,7 @@ namespace Simples.Alchemy
 		List<AlchemyTable.Token> OnMap()
 		{
 			var t = AlchemyTable.Instance;
-			return t == null ? new List<AlchemyTable.Token>() : t.tokens.FindAll(x => x.onPlate);
+			return t == null ? new List<AlchemyTable.Token>() : t.tokens.FindAll(x => x.onPlate && !x.proof);
 		}
 
 		/// For the test demo: brew the three on the map, playing as a perfect hand.
@@ -112,8 +115,10 @@ namespace Simples.Alchemy
 		void Begin()
 		{
 			var on = OnMap();
-			if (on.Count != 3)
+			if (on.Count != 3 || Bottles.Full || !Game.Burn(Rules.BrewCost))
 				return;
+			AlchemyTable.Instance.ClearProofs();
+			Sfx.Play("whoosh", 0.5f);
 			three.Clear();
 			aim = Vector2.zero;
 			foreach (var t in on)
@@ -230,6 +235,7 @@ namespace Simples.Alchemy
 					lastAdd = stageTime;
 					if (InBand) addedGood++;
 					added++;
+					Sfx.At("plop", transform.position, 0.8f);
 					heat = Mathf.Max(0f, heat - 0.05f);
 					// each Ingredient tints the brew a step toward the potion's colour
 					brew.colour = Color.Lerp(Calm, AlchemyData.BranchColour(region), added / 3f);
@@ -274,14 +280,14 @@ namespace Simples.Alchemy
 				brew.colour = new Color(0.4f, 0.36f, 0.3f);
 				return;
 			}
-			float r = Random.value;
+			float r = SureHand ? 0f : Random.value;
 			if (r < q)
 			{
 				bool perfect = q >= 0.97f;
 				AlchemyTable.Instance.MarkFound(square);
-				MakeBottle(potion.name + (perfect ? " (strong)" : ""), AlchemyData.BranchColour(region));
+				Bottles.Add(potion.name, false);
 				result = (perfect ? "A perfect brew: " : "") + potion.name + ".\n" + potion.effect + "\n(" + where + ")\n" + how;
-				Pouch.News("A bottle of " + potion.name + " stands on the dresser by the door.");
+				Pouch.News("A bottle of " + potion.name + " stands on the dresser.");
 			}
 			else if (r < q + Mathf.Min(0.1f, 1f - q))
 			{
@@ -297,9 +303,9 @@ namespace Simples.Alchemy
 				if (near.Count > 0)
 				{
 					var p = near[Random.Range(0, near.Count)];
-					MakeBottle("?", AlchemyData.BranchColour(AlchemyData.RegionOf(new Vector2Int(p.col, p.row))), p.name);
+					Bottles.Add(p.name, true);
 					result = "It isn't " + potion.name + ": the brew slipped to a neighbouring square. An unknown potion.\n" + how;
-					Pouch.News("An unknown potion stands on the dresser by the door.");
+					Pouch.News("An unknown potion stands on the dresser.");
 				}
 				else
 					result = "The brew slipped off its square into nothing: useless.\n" + how;
@@ -308,29 +314,17 @@ namespace Simples.Alchemy
 			{
 				result = "The brew went muddy: useless.\n" + how;
 				brew.colour = new Color(0.4f, 0.36f, 0.3f);
+				Sfx.Play("fizz", 0.6f);
 			}
 		}
 
 		static string Pct(float v) => Mathf.RoundToInt(Mathf.Clamp01(v) * 100f) + "%";
 
-		void MakeBottle(string label, Color tint, string secret = null)
-		{
-			var go = new GameObject("Bottle " + label);
-			go.transform.position = shelfStart + shelfStep * (bottles % 10) + Vector3.Cross(shelfStep.normalized, Vector3.up) * 0.12f * (bottles / 10);
-			bottles++;
-			var b = go.AddComponent<Bottle>();
-			b.label = label;
-			b.secret = secret;
-			b.tint = tint;
-			b.ink = ink;
-			b.living = living;
-		}
-
 		// ---------------------------------------------------------------- the screen
 
 		protected override void ActiveGUI()
 		{
-			float u = Screen.height / 30f;
+			float u = Ui.U;
 			pads.Clear();
 			var tr = new Rect(Screen.width * 0.5f - u * 9, u * 0.4f, u * 18, u * 1.6f);
 			Panel(tr);
@@ -341,8 +335,12 @@ namespace Simples.Alchemy
 				var r = new Rect(u, u * 2.6f, u * 13f, u * 10f);
 				Panel(r);
 				var inner = new Rect(r.x + u * 0.5f, r.y + u * 0.4f, r.width - u, r.height - u * 2.6f);
-				if (on.Count != 3)
-					GUI.Label(inner, "A brew takes three Ingredients. Put three tokens on the Alchemy Table's map, then come back to the cauldron.\n\n(" + on.Count + " on the map now.)", label);
+				if (Bottles.Full)
+					GUI.Label(inner, "The dresser is full of bottles. Give some away before brewing more.", label);
+				else if (Game.candle < Rules.BrewCost)
+					GUI.Label(inner, "The candle is out: no more brewing tonight. Snuff it by the door, and sleep.", label);
+				else if (on.Count != 3)
+					GUI.Label(inner, "A brew takes three Ingredients. Set three brass tokens on the Alchemy Table's map, then come back to the cauldron.\n\n(" + on.Count + " on the map now.)", label);
 				else
 				{
 					Vector2 c = (on[0].ing.Point + on[1].ing.Point + on[2].ing.Point) / 3f;

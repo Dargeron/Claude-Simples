@@ -21,12 +21,20 @@ namespace Simples
 
 		void OnGUI()
 		{
+			// the clock starts when the first night does (the title and the letter come before)
+			if (Night.Blocking)
+			{
+				start = Time.time;
+				return;
+			}
 			float age = Time.time - start;
 			if (age > showFor || Alchemy.Workplace.Busy)
 				return;
+			Ui.Begin();
+			style = null;
 			if (style == null)
 			{
-				style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, wordWrap = true, fontSize = Mathf.Max(14, Screen.height / 45) };
+				style = new GUIStyle(Ui.label) { alignment = TextAnchor.MiddleCenter };
 			}
 			float a = Mathf.Clamp01((showFor - age) / 2f);
 			style.normal.textColor = new Color(0.12f, 0.14f, 0.28f, a);

@@ -34,6 +34,7 @@ namespace Simples.Alchemy
 			public GameObject go;
 			public bool onPlate;
 			public int traySlot;
+			public bool proof;      // a tin copy for planning: free, and no use in the cauldron
 		}
 		public class Nail { public Vector2 map; public GameObject go; }
 		public class Thread { public Token from; public Nail to; public GameObject go; }
@@ -177,21 +178,31 @@ namespace Simples.Alchemy
 		public static bool OnField(Vector2 map) => map.magnitude * Cell <= DiskRadius;
 
 		public const int TraySlots = 12;
-		public int TrayFree => TraySlots - tokens.FindAll(t => !t.onPlate).Count;
+		public int TrayFree => TraySlots - tokens.FindAll(t => !t.onPlate && !t.proof).Count;
+		static readonly Color Tin = new Color(0.62f, 0.66f, 0.68f);
 
 		Vector3 TraySpot(int slot) => tray.localPosition + new Vector3(-0.39f + slot * 0.065f, TokenHeight * 0.5f, 0);
 
 		// ---------------------------------------------------------------- tokens
 
-		public Token AddToken(Ingredient ing)
+		/// A made Ingredient's brass token, set on the tray. (With proof: a tin copy, set
+		/// straight on the map; see AddProof.)
+		public Token AddToken(Ingredient ing, bool proof = false)
 		{
 			int slot = 0;
 			while (tokens.Exists(t => !t.onPlate && t.traySlot == slot))
 				slot++;
-			var t = new Token { ing = ing, traySlot = slot };
-			var go = new GameObject("Token " + ing.Name);
+			var t = new Token { ing = ing, traySlot = slot, proof = proof };
+			if (!proof)
+			{
+				// once made, an Ingredient's place is known for good: its proof goes in the drawer
+				string key = ing.plant.name + "|" + ing.path;
+				if (!ing.doubled && !Game.S.proofs.Contains(key))
+					Game.S.proofs.Add(key);
+			}
+			var go = new GameObject((proof ? "Proof " : "Token ") + ing.Name);
 			go.transform.SetParent(transform, false);
-			var k = new MeshKit(Matrix4x4.identity).Paint(Brass * 1.02f, MeshKit.Uv.None);
+			var k = new MeshKit(Matrix4x4.identity).Paint(proof ? Tin : Brass * 1.02f, MeshKit.Uv.None);
 			k.Cylinder(new Vector3(0, -TokenHeight * 0.5f, 0), TokenRadius, TokenHeight, 28, TokenRadius * 0.86f);
 			k.Make("Disc", go.transform, metal);
 			var marks = new MeshKit(Matrix4x4.identity).Paint(ing.doubled ? new Color(0.35f, 0.5f, 0.9f) : new Color(0.25f, 0.2f, 0.15f), MeshKit.Uv.None);
@@ -204,6 +215,34 @@ namespace Simples.Alchemy
 			t.go = go;
 			tokens.Add(t);
 			return t;
+		}
+
+		/// Lay a tin proof of a known Ingredient on the map, to plan a brew without spending anything.
+		public Token AddProof(Ingredient ing)
+		{
+			var t = AddToken(ing, true);
+			t.onPlate = true;
+			t.go.transform.localPosition = TokenRest(t);
+			return t;
+		}
+
+		public void ClearProofs()
+		{
+			foreach (var t in tokens.FindAll(x => x.proof))
+				Remove(t);
+		}
+
+		/// The trigon: halves two sides and ties both threads in one move.
+		public bool Trigon()
+		{
+			var on = tokens.FindAll(t => t.onPlate);
+			if (on.Count != 3)
+				return false;
+			ClearConstruction();
+			Tie(on[0], Halve(on[1], on[2]));
+			Tie(on[1], Halve(on[0], on[2]));
+			PutCompassAway();
+			return true;
 		}
 
 		public Vector3 TokenRest(Token t) => t.onPlate ? MapToLocal(t.ing.Point) + Vector3.up * TokenHeight * 0.5f : TraySpot(t.traySlot);
@@ -396,15 +435,69 @@ namespace Simples.Alchemy
 		// ---------------------------------------------------------------- found potions
 
 		/// Set an enamel inlay into a square whose potion has been found.
-		public void MarkFound(Vector2Int sq)
+		public void MarkFound(Vector2Int sq, bool fresh = true)
 		{
 			if (!found.Add(sq))
 				return;
+			string key = Game.Sq(sq);
+			if (!Game.S.found.Contains(key))
+				Game.S.found.Add(key);
+			if (fresh)
+				Sfx.Play("chime", 0.5f);
 			var col = AlchemyData.BranchColour(AlchemyData.RegionOf(sq));
 			var k = new MeshKit(Matrix4x4.identity).Paint(new Color(col.r, col.g, col.b, 0.5f), MeshKit.Uv.None);
 			Vector3 p = MapToLocal(AlchemyData.SquareCentre(sq));
 			k.Box(p + Vector3.up * 0.0006f, new Vector3(Cell * 0.78f, 0.0012f, Cell * 0.78f));
 			k.Make("Enamel " + AlchemyData.SquareName(sq), built, living, false);
+		}
+
+		readonly HashSet<Vector2Int> hinted = new HashSet<Vector2Int>(), missed = new HashSet<Vector2Int>();
+
+		/// Scribe a ring round a square where lore or incense says a potion lies.
+		public void MarkHint(Vector2Int sq)
+		{
+			if (!hinted.Add(sq))
+				return;
+			var k = new MeshKit(Matrix4x4.identity).Paint(new Color(0.55f, 0.16f, 0.1f, 0.5f), MeshKit.Uv.None);
+			Vector3 p = MapToLocal(AlchemyData.SquareCentre(sq)) + Vector3.up * 0.0009f;
+			float a = Cell * 0.46f, w = Cell * 0.09f;
+			k.Box(p + new Vector3(0, 0, a), new Vector3(Cell, 0.0012f, w));
+			k.Box(p - new Vector3(0, 0, a), new Vector3(Cell, 0.0012f, w));
+			k.Box(p + new Vector3(a, 0, 0), new Vector3(w, 0.0012f, Cell));
+			k.Box(p - new Vector3(a, 0, 0), new Vector3(w, 0.0012f, Cell));
+			k.Make("Scribed " + AlchemyData.SquareName(sq), built, living, false);
+		}
+
+		/// A dot of ash where incense was burned and found nothing in its nine squares.
+		public void MarkMiss(Vector2Int sq)
+		{
+			if (!missed.Add(sq))
+				return;
+			var k = new MeshKit(Matrix4x4.identity).Paint(new Color(0.2f, 0.17f, 0.15f, 0.5f), MeshKit.Uv.None);
+			Vector3 p = MapToLocal(AlchemyData.SquareCentre(sq)) + Vector3.up * 0.0007f;
+			k.Cylinder(p, Cell * 0.13f, 0.001f, 10);
+			k.Make("Ash " + AlchemyData.SquareName(sq), built, living, false);
+		}
+
+		/// Burn a cone of incense on a square: the smoke gathers over a potion lying in that
+		/// square or the eight around it. Returns the potion's square, or null.
+		public Vector2Int? Incense(Vector2Int sq)
+		{
+			for (int dx = -1; dx <= 1; dx++)
+				for (int dy = -1; dy <= 1; dy++)
+				{
+					var q = sq + new Vector2Int(dx, dy);
+					if (AlchemyData.PotionAt(q) != null)
+					{
+						Night.Hint(q);
+						return q;
+					}
+				}
+			string key = Game.Sq(sq);
+			if (!Game.S.misses.Contains(key))
+				Game.S.misses.Add(key);
+			MarkMiss(sq);
+			return null;
 		}
 	}
 

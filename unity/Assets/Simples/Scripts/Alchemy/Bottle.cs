@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace Simples.Alchemy
 {
-	/// A finished potion on the dresser: a glass bottle of the branch's colour, a
+	/// A finished potion on the dresser: a glass bottle of its branch's colour, a
 	/// cork and a paper label. Look at it to read the label. An unknown potion's
-	/// label says "?" (what it really is stays the game's secret, for now).
+	/// label says "?": what it really is shows only when somebody drinks it.
 	public class Bottle : MonoBehaviour
 	{
-		public string label, secret;
+		public string label;
 		public Color tint;
 		public Material ink, living;
 		bool looking;
@@ -42,14 +42,8 @@ namespace Simples.Alchemy
 
 		void OnGUI()
 		{
-			if (!looking)
-				return;
-			var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Max(13, Screen.height / 52), normal = { textColor = new Color(0.21f, 0.15f, 0.11f) } };
-			var r = new Rect(Screen.width * 0.3f, Screen.height * 0.62f, Screen.width * 0.4f, Screen.height * 0.06f);
-			GUI.color = new Color(0.95f, 0.92f, 0.85f, 0.93f);
-			GUI.DrawTexture(r, Texture2D.whiteTexture);
-			GUI.color = Color.white;
-			GUI.Label(r, label == "?" ? "A bottle: its label says only \"?\"" : "A bottle of " + label, st);
+			if (looking)
+				Ui.Prompt(label == "?" ? "A bottle. Its label says only \"?\"" : "A bottle of " + label);
 		}
 	}
 }

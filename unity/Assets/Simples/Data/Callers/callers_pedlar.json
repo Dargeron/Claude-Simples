@@ -1,0 +1,40 @@
+{
+  "callers": [
+    {
+      "id": "pedlar_2", "night": 2, "order": 9, "kind": "pedlar", "requires": [], "forbids": [],
+      "name": "The pedlar",
+      "look": { "height": 1.0, "girth": 1.2, "stoop": 0.2, "head": "hat", "carries": "staff" },
+      "says": [
+        "Cold work, walking at night. But my customers keep your hours, simpler.",
+        "Incense from over the mountains: burn a cone on your brass table and it will show you what lies near. And seed, if you have an empty pot."
+      ],
+      "asks": "Incense and seed, for silver.",
+      "endings": [],
+      "wares": [
+        { "item": "incense", "price": 2, "stock": 3, "text": "A cone of incense" },
+        { "item": "seed:Henbane", "price": 5, "stock": 1, "text": "Henbane seed (strong in Air)" },
+        { "item": "seed:Mugwort", "price": 5, "stock": 1, "text": "Mugwort seed (Water and Air)" }
+      ]
+    },
+    {
+      "id": "pedlar_4", "night": 4, "order": 9, "kind": "pedlar", "requires": [], "forbids": [],
+      "name": "The pedlar",
+      "look": { "height": 1.0, "girth": 1.2, "stoop": 0.2, "head": "hat", "carries": "staff" },
+      "says": [
+        "You again, and still standing. They talk about this house in the next valley now. I don't say what they say.",
+        "More cones, and two seeds I had from a physician's widow.",
+        "And this: a trigon. Set three tokens down and it finds their middle in one move. It spoils the fun and saves the candle."
+      ],
+      "asks": "Incense, seed and a trigon, for silver.",
+      "endings": [],
+      "wares": [
+        { "item": "incense", "price": 2, "stock": 4, "text": "A cone of incense" },
+        { "item": "seed:Rue", "price": 5, "stock": 1, "text": "Rue seed (Fire and Earth)" },
+        { "item": "seed:Hellebore", "price": 5, "stock": 1, "text": "Hellebore seed (strong in Earth)" },
+        { "item": "trigon", "price": 8, "stock": 1, "text": "A brass trigon" }
+      ]
+    }
+  ],
+  "news": [],
+  "epilogue": []
+}

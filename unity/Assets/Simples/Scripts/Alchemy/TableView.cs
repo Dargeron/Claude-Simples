@@ -26,7 +26,8 @@ namespace Simples.Alchemy
 
 		public bool Active { get; private set; }
 		public static bool InUse { get; private set; }
-		enum Tool { None, Compass, Thread }
+		public static void Forget() { InUse = false; }
+		enum Tool { None, Compass, Thread, Incense }
 		Tool tool;
 		AlchemyTable.Token picked;          // first token chosen for the compass or a thread
 		AlchemyTable.Token dragging;
@@ -35,9 +36,7 @@ namespace Simples.Alchemy
 		string message = "";
 		float messageTime;
 		string result;
-		int pantryPlant = -1;
-		bool doubleNext;
-		Vector2 pantryScroll;
+		Vector2 pressedAt;
 		readonly List<Rect> guiRects = new List<Rect>();
 		Vector3 walkPos;
 		Quaternion walkRot;
@@ -49,7 +48,6 @@ namespace Simples.Alchemy
 		float pinchFrom = -1f;
 		const float FarFov = 56f, NearFov = 17f;
 
-		bool pantryOpen;
 		void Say(string s) { message = s; messageTime = Time.time; }
 
 		void Update()
@@ -59,7 +57,7 @@ namespace Simples.Alchemy
 			if (!Active)
 			{
 				lookingAtTable = false;
-				if (table == null || cam == null || Workplace.Current != null)
+				if (table == null || cam == null || Workplace.Current != null || Night.Blocking)
 					return;
 				var ray = new Ray(cam.transform.position, cam.transform.forward);
 				if (Physics.Raycast(ray, out var hit, reach) && hit.collider.GetComponentInParent<AlchemyTable>() == table)
@@ -87,6 +85,15 @@ namespace Simples.Alchemy
 				else
 					Exit();
 				return;
+			}
+			if (kb != null && kb.f8Key.wasPressedThisFrame)
+			{
+				// for testing: every Ingredient's proof in the drawer
+				foreach (var pl in AlchemyData.Plants)
+					foreach (var pa in AlchemyData.Paths)
+						if (!Game.S.proofs.Contains(pl.name + "|" + pa))
+							Game.S.proofs.Add(pl.name + "|" + pa);
+				Say("(testing) Every proof is in the drawer.");
 			}
 			if (pointer == null || moving != null)
 				return;
@@ -131,7 +138,7 @@ namespace Simples.Alchemy
 			zoom = zoomGoal = 0f;
 			focus = viewAt;
 			moving = StartCoroutine(MoveCamera(viewEye, Quaternion.LookRotation(viewAt - viewEye, table.transform.forward), FarFov, null));
-			Say("Drag a token from the tray onto its square.");
+			Say("Click a token on the tray to set it on its square. Then the compass, twice, and the silk, twice.");
 		}
 
 		public void Exit()
@@ -253,8 +260,34 @@ namespace Simples.Alchemy
 			return true;
 		}
 
+		/// Burn a cone on the square under the pointer.
+		void BurnIncense(Vector2 screen)
+		{
+			tool = Tool.None;
+			if (!MapUnder(screen, out var m) || !AlchemyData.OnGrid(AlchemyData.SquareOf(m)))
+			{
+				Say("Incense burns on a square of the map.");
+				return;
+			}
+			if (Game.S.incense <= 0)
+				return;
+			var sq = AlchemyData.SquareOf(m);
+			Game.S.incense--;
+			Sfx.Play("hiss", 0.6f);
+			var at = table.Incense(sq);
+			Say(at.HasValue ? "The smoke gathers over " + AlchemyData.SquareName(at.Value) + ": something lies there."
+				: "The smoke thins away. Nothing lies in " + AlchemyData.SquareName(sq) + " or the eight squares round it.");
+			Game.Touch();
+		}
+
 		void Press(Vector2 screen)
 		{
+			pressedAt = screen;
+			if (tool == Tool.Incense)
+			{
+				BurnIncense(screen);
+				return;
+			}
 			var part = PartUnder(screen, out var hit);
 			if (part == null)
 				return;
@@ -328,6 +361,25 @@ namespace Simples.Alchemy
 		{
 			var t = dragging;
 			dragging = null;
+			bool click = (screen - pressedAt).magnitude < Screen.height * 0.015f;
+			if (t.proof)
+			{
+				// a proof picked up is put away, unless it was only moved back onto its square
+				if (click || !MapUnder(screen, out var pm) || !AlchemyTable.NearItsPlace(t, pm))
+					table.Remove(t);
+				else
+					table.SetOnPlate(t, true);
+				return;
+			}
+			if (click)
+			{
+				// a click sends a token to its square, or back to the tray
+				table.SetOnPlate(t, !t.onPlate);
+				if (t.onPlate)
+					Say(t.ing.Name + " rests on " + t.ing.Stamp + ".");
+				Sfx.Play("clink", 0.35f);
+				return;
+			}
 			if (!MapUnder(screen, out var m) || !AlchemyTable.OnField(m))
 			{
 				table.SetOnPlate(t, false);
@@ -379,64 +431,32 @@ namespace Simples.Alchemy
 
 		// ---------------------------------------------------------------- the screen
 
-		GUIStyle box, label, small, button, big;
-		static Texture2D paper;
-
-		void Styles()
-		{
-			if (box != null)
-				return;
-			paper = new Texture2D(1, 1);
-			paper.SetPixel(0, 0, new Color(0.95f, 0.92f, 0.85f, 0.93f));
-			paper.Apply();
-			int fs = Mathf.Max(13, Screen.height / 52);
-			var ink = new Color(0.21f, 0.15f, 0.11f);
-			box = new GUIStyle(GUI.skin.box) { normal = { background = paper } };
-			label = new GUIStyle(GUI.skin.label) { fontSize = fs, wordWrap = true, normal = { textColor = ink } };
-			small = new GUIStyle(label) { fontSize = Mathf.Max(11, fs * 4 / 5) };
-			big = new GUIStyle(label) { fontSize = fs * 3 / 2, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-			// buttons: ink on a darker paper, ink reversed out when pressed
-			Texture2D Flat(Color c) { var t = new Texture2D(1, 1); t.SetPixel(0, 0, c); t.Apply(); return t; }
-			var face = Flat(new Color(0.86f, 0.8f, 0.68f, 0.97f));
-			var hover = Flat(new Color(0.8f, 0.72f, 0.58f, 0.97f));
-			var down = Flat(new Color(0.21f, 0.15f, 0.11f, 0.97f));
-			button = new GUIStyle(GUI.skin.button)
-			{
-				fontSize = fs,
-				normal = { background = face, textColor = ink },
-				hover = { background = hover, textColor = ink },
-				active = { background = down, textColor = new Color(0.95f, 0.92f, 0.85f) },
-				focused = { background = face, textColor = ink },
-				onNormal = { background = down, textColor = new Color(0.95f, 0.92f, 0.85f) },
-				onHover = { background = down, textColor = new Color(0.95f, 0.92f, 0.85f) },
-				border = new RectOffset(2, 2, 2, 2),
-				padding = new RectOffset(fs / 2, fs / 2, fs / 4, fs / 4),
-			};
-		}
+		static GUIStyle box => Ui.box;
+		static GUIStyle label => Ui.label;
+		static GUIStyle small => Ui.small;
+		static GUIStyle button => Ui.button;
+		static GUIStyle big => Ui.big;
+		Vector2 drawerScroll;
 
 		void OnGUI()
 		{
-			Styles();
+			Ui.Begin();
 			guiRects.Clear();
 			if (!Active)
 			{
-				if (lookingAtTable)
-				{
-					var r = new Rect(Screen.width * 0.3f, Screen.height * 0.62f, Screen.width * 0.4f, Screen.height * 0.06f);
-					GUI.Box(r, GUIContent.none, box);
-					GUI.Label(r, Application.isMobilePlatform ? "Tap the Alchemy Table to use it" : "E or click: use the Alchemy Table", new GUIStyle(label) { alignment = TextAnchor.MiddleCenter });
-				}
+				if (lookingAtTable && !Workplace.Busy)
+					Ui.Prompt(Ui.Use + "use the Alchemy Table");
 				return;
 			}
-			float u = Screen.height / 30f;
+			float u = Ui.U;
 
-			// token labels: what each is, and the square stamped on it
+			// token labels: the square stamped on each (a proof's in brackets)
 			foreach (var t in table.tokens)
 			{
 				Vector3 sp = cam.WorldToScreenPoint(t.go.transform.position + table.transform.up * 0.012f);
 				if (sp.z <= 0)
 					continue;
-				string s = t.ing.Stamp;
+				string s = t.proof ? "(" + t.ing.Stamp + ")" : t.ing.Stamp;
 				var size = small.CalcSize(new GUIContent(s));
 				var r = new Rect(sp.x - size.x * 0.5f, Screen.height - sp.y - size.y - u * 0.4f, size.x + 4, size.y);
 				GUI.color = new Color(1, 1, 1, 0.8f);
@@ -445,65 +465,68 @@ namespace Simples.Alchemy
 				GUI.Label(r, s, small);
 			}
 
-			// the pantry: make an Ingredient from a plant and a path
-			var pr = new Rect(u * 0.4f, u * 0.4f, u * 9.5f, pantryOpen ? Screen.height - u * 0.8f : u * 1.9f);
+			// the drawer of proofs: every Ingredient made so far, to plan with for nothing
+			var proofs = Game.S.proofs;
+			var pr = new Rect(u * 0.4f, u * 0.4f, u * 12f, Screen.height - u * 0.8f);
 			guiRects.Add(pr);
-			GUI.Box(pr, GUIContent.none, box);
-			if (GUI.Button(new Rect(pr.x + u * 0.3f, pr.y + u * 0.25f, pr.width - u * 0.6f, u * 1.4f), pantryOpen ? "Close the pantry" : "The pantry (for testing)", button))
-				pantryOpen = !pantryOpen;
-			if (pantryOpen)
+			Ui.Panel(pr);
+			GUI.Label(new Rect(pr.x + u * 0.6f, pr.y + u * 0.4f, pr.width - u * 1.2f, u * 1.5f), "The drawer of proofs", new GUIStyle(label) { font = Ui.caps != null ? Ui.caps : Ui.roman });
+			GUI.Label(new Rect(pr.x + u * 0.6f, pr.y + u * 1.8f, pr.width - u * 1.2f, u * 3.2f),
+				proofs.Count == 0 ? "<i>Empty. Every Ingredient you make leaves its tin proof here, stamped with its square.</i>"
+				: "<i>Lay proofs on the map to try a brew for nothing. A real brew wants the brass tokens.</i>", small);
+			var list = new Rect(pr.x + u * 0.5f, pr.y + u * 5.2f, pr.width - u * 1.0f, pr.height - u * 8f);
+			var sorted = new List<string>(proofs);
+			sorted.Sort(System.StringComparer.Ordinal);
+			drawerScroll = GUI.BeginScrollView(list, drawerScroll, new Rect(0, 0, list.width - u, sorted.Count * u * 1.75f));
+			for (int i = 0; i < sorted.Count; i++)
 			{
-				GUILayout.BeginArea(new Rect(pr.x + u * 0.3f, pr.y + u * 1.9f, pr.width - u * 0.6f, pr.height - u * 2.2f));
-				GUILayout.Label("Ingredients without the stations: for testing the Table.", small);
-				doubleNext = GUILayout.Toggle(doubleNext, " Double the next Ingredient", label);
-				pantryScroll = GUILayout.BeginScrollView(pantryScroll);
-				var plants = AlchemyData.Plants;
-				if (plants != null)
-					for (int i = 0; i < plants.Length; i++)
-					{
-						var p = plants[i];
-						if (GUILayout.Button(p.name + " " + p.part, button))
-							pantryPlant = pantryPlant == i ? -1 : i;
-						if (pantryPlant != i)
-							continue;
-						GUILayout.Label("Fire " + AlchemyData.Word(p.fire) + " · Water " + AlchemyData.Word(p.water) + "\nAir " + AlchemyData.Word(p.air) + " · Earth " + AlchemyData.Word(p.earth), small);
-						for (int k = 0; k < AlchemyData.Paths.Length; k++)
-						{
-							if (GUILayout.Button(AlchemyData.Paths[k] + " (keeps " + AlchemyData.PathKeeps[k] + ")", button))
-							{
-								if (table.TrayFree <= 0)
-									Say("The tray is full.");
-								else
-								{
-									var ing = new Ingredient(p, AlchemyData.Paths[k]) { doubled = doubleNext };
-									table.AddToken(ing);
-									doubleNext = false;
-									Say(ing.Name + ": its token is stamped " + ing.Stamp + ".");
-								}
-							}
-						}
-					}
-				GUILayout.EndScrollView();
-				GUILayout.EndArea();
+				var bits = sorted[i].Split('|');
+				var plant = System.Array.Find(AlchemyData.Plants, x => x.name == bits[0]);
+				if (plant == null || !System.Enum.TryParse(bits[1], out AlchemyData.Path path))
+					continue;
+				var ing = new Ingredient(plant, path);
+				var laid = table.tokens.Find(t => t.proof && t.ing.plant == plant && t.ing.path == path);
+				bool on = laid != null;
+				bool now = GUI.Toggle(new Rect(0, i * u * 1.75f, list.width - u * 1.2f, u * 1.55f), on, plant.name + ", " + AlchemyData.PathPast[(int)path] + "  " + ing.Stamp, button);
+				if (now != on)
+				{
+					if (on)
+						table.Remove(laid);
+					else
+						table.AddProof(ing);
+					Sfx.Play("clink", 0.35f);
+				}
 			}
+			GUI.EndScrollView();
+			if (GUI.Button(new Rect(pr.x + u * 0.5f, pr.yMax - u * 2.3f, pr.width - u, u * 1.6f), "Take up the proofs", button))
+				table.ClearProofs();
 
 			// tools along the bottom
-			float bw = u * 5f, bh = u * 1.5f, by = Screen.height - bh - u * 0.4f;
-			float bx = Screen.width - (bw + u * 0.3f) * 5 - u * 0.1f;
-			Rect B(int i) { var r = new Rect(bx + i * (bw + u * 0.3f), by, bw, bh); guiRects.Add(r); return r; }
-			if (GUI.Button(B(0), tool == Tool.Compass ? "[Compass]" : "Compass", button)) { tool = Tool.Compass; picked = null; Say("The compass: choose two tokens on the map."); }
-			if (GUI.Button(B(1), tool == Tool.Thread ? "[Silk]" : "Silk", button)) { tool = Tool.Thread; picked = null; Say("The silk: choose a token, then a nail."); }
-			if (GUI.Button(B(2), "Brew", button))
+			var tools = new List<(string name, System.Action act)>();
+			tools.Add((tool == Tool.Compass ? "[Compass]" : "Compass", () => { tool = Tool.Compass; picked = null; Say("The compass: choose two tokens on the map."); }));
+			tools.Add((tool == Tool.Thread ? "[Silk]" : "Silk", () => { tool = Tool.Thread; picked = null; Say("The silk: choose a token, then a nail."); }));
+			if (Game.S.trigon)
+				tools.Add(("Trigon", () => { Say(table.Trigon() ? "The trigon finds the middle of the three." : "The trigon wants three tokens on the map."); }));
+			tools.Add((tool == Tool.Incense ? "[Incense]" : "Incense: " + Game.S.incense, () =>
 			{
-				if (table.tokens.FindAll(t => t.onPlate).Count != 3)
-					Say("A brew takes exactly three tokens on the map.");
+				if (Game.S.incense <= 0) Say("No incense. The pedlar sells cones.");
+				else { tool = Tool.Incense; picked = null; Say("Incense: choose the square to burn it on. The smoke searches that square and the eight around it."); }
+			}));
+			tools.Add(("Take up", () => { table.ClearConstruction(); tool = Tool.None; picked = null; Say("Nails and threads taken up."); }));
+			tools.Add(("Brew", () =>
+			{
+				var on = table.tokens.FindAll(t => t.onPlate);
+				if (on.Exists(t => t.proof))
+					Say("Proofs only plan a brew. Make the Ingredients themselves, and take up the proofs.");
+				else if (on.Count != 3)
+					Say("A brew takes exactly three brass tokens on the map.");
 				else
 				{
 					Exit();
 					Pouch.News("Three on the map: now to the cauldron, to brew them.");
 				}
-			}
-			if (GUI.Button(B(3), zoomGoal > 0.5f ? "Whole field" : "Closer", button))
+			}));
+			tools.Add((zoomGoal > 0.5f ? "Whole field" : "Closer", () =>
 			{
 				if (zoomGoal > 0.5f)
 					zoomGoal = 0f;
@@ -514,34 +537,46 @@ namespace Simples.Alchemy
 					foreach (var t in on) c += t.ing.Point;
 					ZoomTo(1f, on.Count > 0 ? c / on.Count : Vector2.zero);
 				}
+			}));
+			tools.Add(("Step back", Exit));
+			float bh = u * 1.6f, by = Screen.height - bh - u * 0.4f;
+			float bw = Mathf.Min(u * 5f, (Screen.width - pr.xMax - u * 0.6f) / tools.Count - u * 0.25f);
+			float bx = Screen.width - (bw + u * 0.25f) * tools.Count - u * 0.15f;
+			for (int i = 0; i < tools.Count; i++)
+			{
+				var r = new Rect(bx + i * (bw + u * 0.25f), by, bw, bh);
+				guiRects.Add(r);
+				if (GUI.Button(r, tools[i].name, button))
+					tools[i].act();
 			}
-			if (GUI.Button(B(4), "Step back", button)) Exit();
 
 			// what the threads point at
 			if (table.CrossedSquare.HasValue)
 			{
 				var sq = table.CrossedSquare.Value;
 				var reg = AlchemyData.RegionOf(sq);
-				string s = AlchemyData.SquareName(sq) + (reg != null ? "  ·  " + reg.name : "") + (table.found.Contains(sq) ? "  ·  " + AlchemyData.PotionAt(sq)?.name : "");
-				var r = new Rect(Screen.width * 0.5f - u * 6, u * 0.4f, u * 12, u * 1.6f);
+				string s = AlchemyData.SquareName(sq) + (reg != null ? "  ·  " + reg.name : "")
+					+ (table.found.Contains(sq) ? "  ·  " + AlchemyData.PotionAt(sq)?.name : Game.S.hints.Contains(Game.Sq(sq)) ? "  ·  something lies here" : "");
+				var r = new Rect(Screen.width * 0.5f - u * 8, u * 0.4f, u * 16, u * 1.8f);
 				guiRects.Add(r);
-				GUI.Box(r, GUIContent.none, box);
+				Ui.Panel(r);
 				GUI.Label(r, s, big);
 			}
 
 			// a line of help or news
 			if (!string.IsNullOrEmpty(message) && Time.time - messageTime < 8f)
 			{
-				var r = new Rect(pr.xMax + u * 0.6f, by - u * 1.9f, Screen.width - pr.xMax - u * 1.2f, u * 1.5f);
-				GUI.Label(r, message, new GUIStyle(label) { alignment = TextAnchor.MiddleCenter });
+				var r = new Rect(pr.xMax + u * 0.6f, by - u * 2.1f, Screen.width - pr.xMax - u * 1.2f, u * 1.7f);
+				GUI.Box(r, GUIContent.none, box);
+				GUI.Label(r, message, Ui.centre);
 			}
 
-			// the brew's outcome
+			// the instant brew's outcome (only the Table's own test demo brews here)
 			if (result != null)
 			{
 				var r = new Rect(Screen.width * 0.5f - u * 7, Screen.height * 0.3f, u * 14, u * 6);
 				guiRects.Add(r);
-				GUI.Box(r, GUIContent.none, box);
+				Ui.Panel(r);
 				GUI.Label(new Rect(r.x + u * 0.5f, r.y + u * 0.4f, r.width - u, r.height - u * 2), result, new GUIStyle(big) { wordWrap = true });
 				if (GUI.Button(new Rect(r.center.x - u * 2.5f, r.yMax - u * 1.8f, u * 5, u * 1.4f), "Good", button))
 					result = null;

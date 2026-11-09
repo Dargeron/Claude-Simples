@@ -11,7 +11,8 @@ move or be worked (the Table, the stations' apparatus, the plants, the brew) at 
 marker empties exported here.
 
 Blender coordinates, metres, Z up. The back wall (two windows to the night) is at
-y = 4, the door in the front wall at y = -4, the hearth in the middle at (0, HY).
+y = 4, the door in the front wall at y = -4 (the lane and the village beyond it),
+the hearth in the middle at (0, HY).
 """
 import bpy, math, os, random, sys
 from mathutils import Vector
@@ -49,6 +50,8 @@ STATIONS = {                               # where each path's apparatus stands 
 }
 TABLE = (2.35, -2.35)                      # the Alchemy Table (Unity builds it)
 PLANTS = [(-3.75 + 0.5 * i, 3.5, 0.82) for i in range(6)]   # pots on the bench under the west window
+CANDLE = (-2.35, -3.86, 1.3)                # the night candle on its bracket by the door (Unity builds it)
+LECTERN = (4.35, -3.0, 0.0)                # the grimoire's lectern in the south-east corner (Unity builds it)
 SPAWN = (0.0, -3.2, 0.0)
 SPAWN_LOOK = (0.0, HY, 1.2)
 LANTERNS = [(-2.4, -1.4, 2.55), (2.6, 1.9, 2.55), (-3.9, 2.4, 2.55)]
@@ -63,18 +66,11 @@ def shell():
 	K.wall_box((X1 - X0 + 2 * t, t, h), (0, Y0 - t / 2, h / 2), K.PLASTER, 0.8, grain=(1, 0, 0), openings=[((dw, 0.6, dh), (dx, Y0 - t / 2, dh / 2))])
 	K.wall_box((t, Y1 - Y0, h), (X0 - t / 2, 0, h / 2), K.PLASTER, 0.8, grain=(0, 1, 0))
 	K.wall_box((t, Y1 - Y0, h), (X1 + t / 2, 0, h / 2), K.PLASTER, 0.8, grain=(0, 1, 0))
-	# the door: planks, ledges, a ring
-	with tag(K.WOOD, 0.3, grain=(0, 0, 1)):
-		x = dx - dw / 2
-		while x < dx + dw / 2 - 0.01:
-			pw = R.uniform(0.15, 0.22)
-			L.box((min(pw, dx + dw / 2 - x) - 0.008, 0.05, dh - 0.02), (x + pw / 2, Y0 - 0.08, dh / 2), None, name="doorplank")
-			x += pw
-	with tag(K.WOOD, 0.22, grain=(1, 0, 0)):
-		for z in (0.35, dh - 0.35):
-			L.box((dw - 0.06, 0.04, 0.12), (dx, Y0 - 0.03, z), None, name="ledge")
-	with tag(K.IRON, 0.08):
-		L.tube([(dx + 0.3 + 0.06 * math.cos(a), Y0 + 0.0, 1.0 + 0.06 * math.sin(a)) for a in [k * math.pi / 6 for k in range(13)]], 0.008, None, seg=4, name="ring")
+	# the doorway: Unity hangs the door in it (a hatch in its upper half opens on the night callers);
+	# here only its frame
+	for sx in (-1, 1):
+		K.beam((dx + sx * (dw / 2 + 0.06), Y0 + 0.02, 0.0), (dx + sx * (dw / 2 + 0.06) + R.uniform(-0.02, 0.02), Y0 + 0.02, dh + 0.08), 0.14, 0.1, val=0.2, seed=50 + sx)
+	K.beam((dx - dw / 2 - 0.16, Y0 + 0.02, dh + 0.1), (dx + dw / 2 + 0.16, Y0 + 0.02, dh + 0.1), 0.12, 0.16, val=0.18, seed=53)
 	# floor: boards, and flagstones round the hearth
 	K.boards(X0, X1, Y0, Y1, 0.0, along="y", width=0.26, val=0.5, seed=8)
 	K.flagstones(-2.2, 2.2, HY - 2.2, HY + 2.2, 0.012, val=0.6, seed=11, size=0.5)
@@ -223,6 +219,64 @@ def windows():
 	with U.outdoors():
 		K.night_view(Y1 + 0.35, x_range=(-45, 45), band=(36, 72), n=55, hmin=5, hmax=9,
 			framing=[(-6.0, 13, 10), (5.0, 15, 12), (1.0, 24, 9), (-9.5, 20, 11)], seed=2, base=0.0, drop=0.03)
+
+
+# ------------------------------------------------------------------ the lane outside the door
+def lane_z(x, y):
+	"""The ground south of the house: level at the doorstep, then falling gently to the village in its hollow."""
+	d = max(0.0, (Y0 - 0.3) - y)
+	roll = (K.ground_z(x, y, base=0.0)) * min(1.0, d / 14.0)
+	return -0.05 - 0.045 * max(0.0, d - 4.0) + 0.5 * roll
+
+
+def lane():
+	"""What the door's hatch shows: the snow lane, a fence, pines, and the village's few lit windows far off."""
+	dx = DOOR[0]
+	with U.outdoors():
+		K.terrain(-90, 90, -170, Y0 - 0.3, 60, 60, zf=lane_z)
+		rr = random.Random(77)
+		# a fence along the path from the door
+		for sx in (-1, 1):
+			for k in range(7):
+				y = Y0 - 1.2 - k * 1.9
+				x = dx + sx * (1.5 + 0.12 * k) + rr.uniform(-0.08, 0.08)
+				with tag(K.WOOD, 0.15, grain=(0, 0, 1)):
+					o = L.box((0.1, 0.1, 1.05), (x, y, lane_z(x, y) + 0.45), None, name="snowpost")
+					o.rotation_euler = (rr.uniform(-0.08, 0.08), rr.uniform(-0.08, 0.08), rr.uniform(0, 1))
+				with tag(K.SNOW, 1.0):
+					L.box((0.15, 0.15, 0.06), (x, y, lane_z(x, y) + 1.0), None, round_=0.02, name="snowcap")
+		# the village in its hollow: dark gables under snow, a lit window here and there, the church
+		houses = [(-13, -34, 5.0, 2.6, 1), (-5, -41, 6.0, 2.8, 0), (4, -36, 5.0, 2.5, 1), (12, -44, 6.5, 3.0, 1), (-21, -47, 5.5, 2.6, 0),
+			(20, -38, 4.5, 2.4, 0), (-2, -52, 5.0, 2.6, 1), (9, -58, 6.0, 2.8, 0), (-14, -60, 5.0, 2.6, 1), (27, -55, 5.5, 2.7, 1)]
+		for i, (x, y, w, h, lit) in enumerate(houses):
+			z = lane_z(x, y) - 0.2
+			dpt = w * 0.75
+			with tag(K.WOOD, 0.1, grain=(0, 0, 1)):
+				L.box((w, dpt, h), (x, y, z + h / 2), None, name="snowhouse")
+			with tag(K.SNOW, 1.0, grain=(1, 0, 0)):
+				o = L.box((w + 0.5, dpt * 0.76, dpt * 0.76), (x, y, z + h), None, name="snowroof")
+				o.rotation_euler = (math.pi / 4, 0, 0)
+			with tag(K.WOOD, 0.1):
+				L.box((0.5, 0.5, 1.2), (x + w * 0.3, y, z + h + dpt * 0.45), None, name="snowchimney")
+			if lit:
+				with tag(K.FLAME, 1.0, flame=True):
+					L.box((0.45, 0.06, 0.5), (x - w * 0.2, y + dpt / 2 + 0.02, z + 1.4), None, name="window_light")
+		cx, cy = 2.0, -47.0
+		cz = lane_z(cx, cy) - 0.2
+		with tag(K.STONE, 0.12, grain=(0, 0, 1)):
+			L.box((3.2, 3.2, 10.0), (cx, cy, cz + 5.0), None, name="snowtower")
+			L.box((9.0, 4.5, 5.0), (cx + 6.0, cy, cz + 2.5), None, name="snownave")
+		with tag(K.SNOW, 1.0, grain=(1, 0, 0)):
+			o = L.box((9.4, 3.4, 3.4), (cx + 6.0, cy, cz + 5.0), None, name="snowroof")
+			o.rotation_euler = (math.pi / 4, 0, 0)
+			L.lathe([(0, 0), (2.3, 0), (0, 3.4)], (cx, cy, cz + 10.0), None, seg=4, rot=(0, 0, math.pi / 4), name="snowspire")
+		# pines: a few near the path for depth, a dark band behind the village
+		for (x, y, h) in [(dx - 5.5, Y0 - 7, 9), (dx + 6.5, Y0 - 10, 11), (dx - 11, Y0 - 16, 10), (dx + 13, Y0 - 20, 12), (-24, -30, 11), (30, -30, 12)]:
+			K.pine(x, y, h, z0=lane_z(x, y) - 0.2, seed=rr.randrange(1000), width=0.26)
+		for i in range(60):
+			x = rr.uniform(-70, 70)
+			y = rr.uniform(-110, -70)
+			K.pine(x, y, rr.uniform(6, 10), z0=lane_z(x, y) - 0.2, seed=rr.randrange(1000), tiers=6, width=rr.uniform(0.22, 0.3), far=True)
 
 
 # ------------------------------------------------------------------ furniture
@@ -429,6 +483,11 @@ def markers():
 	U.marker("Moon", (-8.0, 150.0, 16.0))
 	U.marker("Cauldron", (0.0, HY, 0.5 + 0.44 * 1.35))
 	U.marker("Table", (TABLE[0], TABLE[1], 0.0))
+	U.marker("Door", (DOOR[0], Y0, 0.0))
+	U.marker("Caller", (DOOR[0], Y0 - 1.75, lane_z(DOOR[0], Y0 - 1.75)))
+	U.marker("Candle", CANDLE)
+	U.marker("Lectern", LECTERN)
+	U.marker("Village", (2.0, -45.0, lane_z(2.0, -45.0)))
 	for name, p in STATIONS.items():
 		U.marker("Station_" + name, p)
 	for i, p in enumerate(PLANTS):
@@ -457,6 +516,7 @@ L.reset()
 shell()
 hearth()
 windows()
+lane()
 plant_bench()
 worktable_west()
 wall_shelves_west()

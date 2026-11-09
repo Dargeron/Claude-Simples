@@ -7,7 +7,8 @@ namespace Simples.Alchemy
 	/// the Alchemy Table's tray.
 	///   Easy: 2 parts in, 1 Ingredient out, wide margins.
 	///   Medium: 1 in, 1 out.  Hard: 1 in, 2 out, narrow margins.
-	/// Failure spends the parts. Each path's minigame is a subclass.
+	/// Failure spends the parts. Every try burns a notch of the night candle
+	/// (Rules.StationCost). Each path's minigame is a subclass.
 	public abstract class Station : Workplace
 	{
 		public AlchemyData.Path path;
@@ -88,8 +89,15 @@ namespace Simples.Alchemy
 		void Play(string plant, Level lvl)
 		{
 			int need = lvl == Level.Easy ? 2 : 1;
-			if (!TrayHas(lvl) || !Pouch.Take(plant, need))
+			if (!TrayHas(lvl) || Pouch.Count(plant) < need)
 				return;
+			if (!Game.Burn(Rules.StationCost))
+			{
+				Pouch.News("The candle is out. Snuff it by the door, and sleep.");
+				return;
+			}
+			Pouch.Take(plant, need);
+			Sfx.Play("rustle1", 0.5f);
 			chosen = plant;
 			level = lvl;
 			phase = Phase.Playing;
@@ -115,6 +123,7 @@ namespace Simples.Alchemy
 				return;
 			phase = Phase.Done;
 			var (won, why) = end.Value;
+			Sfx.Play(won ? "chime" : "fizz", won ? 0.45f : 0.6f);
 			if (won)
 			{
 				var plant = System.Array.Find(AlchemyData.Plants, p => p.name == chosen);
@@ -136,19 +145,19 @@ namespace Simples.Alchemy
 
 		protected override void ActiveGUI()
 		{
-			float u = Screen.height / 30f;
+			float u = Ui.U;
 			var title = AlchemyData.Paths[(int)path] + " (keeps " + AlchemyData.PathKeeps[(int)path] + ")";
 			var tr = new Rect(Screen.width * 0.5f - u * 9, u * 0.4f, u * 18, u * 1.6f);
 			Panel(tr);
 			GUI.Label(tr, title, big);
 			if (phase == Phase.Choosing)
 			{
-				var r = new Rect(u, u * 2.4f, u * 12f, Screen.height - u * 5f);
+				var r = new Rect(u, u * 2.4f, u * 14f, Screen.height - u * 5f);
 				Panel(r);
 				GUILayout.BeginArea(new Rect(r.x + u * 0.4f, r.y + u * 0.4f, r.width - u * 0.8f, r.height - u * 0.8f));
 				GUILayout.Label(HowTo, small);
 				GUILayout.Space(u * 0.4f);
-				GUILayout.Label("From the pouch:", label);
+				GUILayout.Label(Game.candle >= Rules.StationCost ? "Each try burns a notch of the candle (" + Game.candle + " left).\nFrom the pouch:" : "The candle is out: no more work tonight.", label);
 				if (!TrayHas(Level.Medium))
 					GUILayout.Label("The Table's tray is full: brew or put away some tokens first.", small);
 				listScroll = GUILayout.BeginScrollView(listScroll);
@@ -164,7 +173,7 @@ namespace Simples.Alchemy
 					foreach (Level lv in System.Enum.GetValues(typeof(Level)))
 					{
 						int need = lv == Level.Easy ? 2 : 1;
-						GUI.enabled = have >= need && TrayHas(lv);
+						GUI.enabled = have >= need && TrayHas(lv) && Game.candle >= Rules.StationCost;
 						string t = lv + (lv == Level.Easy ? " (2 → 1)" : lv == Level.Medium ? " (1 → 1)" : " (1 → 2)");
 						if (GUILayout.Button(t, button))
 							Play(p.name, lv);
@@ -173,7 +182,7 @@ namespace Simples.Alchemy
 					GUILayout.EndHorizontal();
 				}
 				if (!any)
-					GUILayout.Label("The pouch is empty. Harvest a plant on the bench under the west window.", label);
+					GUILayout.Label("The pouch is empty. Cut a plant on the bench under the west window.", label);
 				GUILayout.EndScrollView();
 				GUILayout.EndArea();
 			}

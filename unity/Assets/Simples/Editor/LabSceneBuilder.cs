@@ -12,7 +12,8 @@ namespace Simples.EditorTools
 	/// Builds the Lab from the FBX exported by tools/blender/unity/lab_room.py:
 	/// renderer settings, materials, lights at the exported markers, the player,
 	/// invisible walls, the sky, and the things that are worked in code at their
-	/// markers: the Alchemy Table, the cauldron's brew. (The first look test,
+	/// markers: the Alchemy Table, the cauldron, the stations, the plants, the door,
+	/// the night candle, the lectern, and the Night object that runs the game. (The first look test,
 	/// lab_corner.py and LabCorner.unity, is kept as it was.)
 	///   Unity -batchmode -projectPath unity -executeMethod Simples.EditorTools.LabSceneBuilder.Build
 	public static class LabSceneBuilder
@@ -55,6 +56,7 @@ namespace Simples.EditorTools
 			MakeAlchemyTable(mats, cam, marks);
 			MakeBrew(mats, marks);
 			MakeWorkplaces(mats, cam, marks);
+			MakeNight(mats, cam, marks);
 
 			var globals = new GameObject("Print").AddComponent<PrintGlobals>();
 			var hint = globals.gameObject.AddComponent<Hint>();
@@ -274,6 +276,7 @@ namespace Simples.EditorTools
 			Box("stove bench", new Vector3(4.35f, 0.35f, 0.45f), new Vector3(1.0f, 3.7f, 0.9f));
 			Box("plant bench", new Vector3(-2.5f, 3.5f, 0.4f), new Vector3(3.0f, 0.6f, 0.85f));
 			Box("dresser", new Vector3(0.6f, -3.72f, 0.6f), new Vector3(1.4f, 0.5f, 1.2f));
+			Box("lectern", new Vector3(4.35f, -3.0f, 0.6f), new Vector3(0.6f, 0.6f, 1.2f));
 		}
 
 		const string TextureDir = "Assets/Simples/Textures";
@@ -350,7 +353,7 @@ namespace Simples.EditorTools
 			var rig = player.gameObject.AddComponent<WorkplaceRig>();
 			rig.cam = cam;
 			rig.walker = player;
-			player.gameObject.AddComponent<PouchHud>();
+			player.gameObject.AddComponent<Hud>();
 			player.gameObject.AddComponent<StationDemo>();
 			player.gameObject.AddComponent<TestKeys>();
 			player.gameObject.AddComponent<InputProbe>();
@@ -391,6 +394,56 @@ namespace Simples.EditorTools
 				pl.ink = mats["Ink"];
 				pl.living = mats["Living"];
 			}
+			// four more pots, empty until the pedlar sells their seed: between the others, a hand nearer the room
+			string[] seeds = { "Henbane", "Mugwort", "Rue", "Hellebore" };
+			for (int i = 0; i < seeds.Length; i++)
+			{
+				var go = new GameObject("Plant " + seeds[i]);
+				go.transform.position = (marks["Plant_" + i].position + marks["Plant_" + (i + 1)].position) * 0.5f + B(0f, -0.17f, 0f);
+				go.transform.rotation = Quaternion.Euler(0, 20f + i * 61f, 0);
+				var pl = go.AddComponent<Plant>();
+				pl.plantName = seeds[i];
+				pl.fromSeed = true;
+				pl.ink = mats["Ink"];
+				pl.living = mats["Living"];
+			}
+		}
+
+		/// The game round the room: the nights and their callers, the door with its hatch, the night
+		/// candle, E.W.'s book on its lectern, and the room's sounds.
+		static void MakeNight(Dictionary<string, Material> mats, Camera cam, Dictionary<string, Transform> marks)
+		{
+			var player = cam.GetComponentInParent<FirstPersonWalker>();
+			var go = new GameObject("Night");
+			var night = go.AddComponent<Night>();
+			night.walker = player;
+			var files = new List<TextAsset>();
+			foreach (var guid in AssetDatabase.FindAssets("callers_ t:TextAsset", new[] { DataDir + "/Callers" }))
+				files.Add(AssetDatabase.LoadAssetAtPath<TextAsset>(AssetDatabase.GUIDToAssetPath(guid)));
+			files.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+			night.callerFiles = files.ToArray();
+			go.AddComponent<Ambience>().fire = marks["Light_fire"];
+			player.gameObject.AddComponent<NightDemo>();
+
+			var door = new GameObject("Door");
+			door.transform.position = marks["Door"].position;
+			door.transform.rotation = Quaternion.LookRotation(B(0f, -1f, 0f));     // +z out of the house
+			var d = door.AddComponent<Door>();
+			d.ink = mats["Ink"];
+			d.flame = mats["Flame"];
+			d.callerSpot = marks["Caller"].position;
+
+			var candle = new GameObject("Night candle");
+			candle.transform.position = marks["Candle"].position;
+			candle.transform.rotation = Quaternion.LookRotation(B(0f, 1f, 0f));    // +z into the room
+			var c = candle.AddComponent<Candle>();
+			c.ink = mats["Ink"];
+			c.flame = mats["Flame"];
+
+			var lectern = new GameObject("Lectern");
+			lectern.transform.position = marks["Lectern"].position;
+			lectern.transform.rotation = Quaternion.LookRotation(B(-1f, 0.35f, 0f));   // +z toward the reader
+			lectern.AddComponent<Grimoire>().ink = mats["Ink"];
 		}
 
 		static Camera MakePlayer(Dictionary<string, Transform> marks)

@@ -57,7 +57,11 @@ namespace Simples.Alchemy
 		static readonly string[] Words = { "very low", "low", "average", "strong", "very strong" };
 		public static string Word(float v) => Words[Mathf.Clamp((int)((v - 1f) / 1.8f), 0, 4)];
 
-		public static Vector2Int SquareOf(Vector2 map) => new Vector2Int(Mathf.FloorToInt(map.x + 12.5f), Mathf.FloorToInt(map.y + 12.5f));
+		/// The square a point lies in. A point exactly on a line belongs to the lower square (toward
+		/// Water, toward Earth): about one brew in twenty lands on a line, and float rounding must not
+		/// decide it. The small shift does that; tools/alchemy/exact.py does the same in whole tenths.
+		public static Vector2Int SquareOf(Vector2 map) => new Vector2Int(Mathf.FloorToInt(map.x + 12.5f - OnTheLine), Mathf.FloorToInt(map.y + 12.5f - OnTheLine));
+		const float OnTheLine = 0.0005f;
 		public static bool OnGrid(Vector2Int sq) => sq.x >= 0 && sq.x < 25 && sq.y >= 0 && sq.y < 25;
 		public static string SquareName(Vector2Int sq) => OnGrid(sq) ? Columns[sq.x] + "·" + (sq.y + 1) : "off the grid";
 		public static Vector2 SquareCentre(Vector2Int sq) => new Vector2(sq.x - 12f, sq.y - 12f);

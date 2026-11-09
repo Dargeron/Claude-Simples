@@ -21,6 +21,8 @@ namespace Simples.Alchemy
 			new[] { 1.05f, -2.35f, 2.35f, -2.35f, 0.9f },    // F4: the Alchemy Table
 			new[] { 0.5f, -2.7f, 0.4f, -3.6f, 1.25f },       // F5: the dresser
 			new[] { -3.2f, 0.2f, -4.3f, 0.2f, 0.95f },       // F6: the mortar on the west worktable
+			new[] { -1.9f, -1.7f, -2.9f, -4.0f, 1.35f },     // F7: the door and the night candle
+			new[] { 3.3f, -2.3f, 4.35f, -3.0f, 1.0f },       // F8: the lectern
 		};
 
 		static Vector3 B(float x, float y, float z) => new Vector3(-x, z, -y);
@@ -58,7 +60,7 @@ namespace Simples.Alchemy
 			var kb = Keyboard.current;
 			if (!on || kb == null || Workplace.Busy || walker == null)
 				return;
-			Key[] keys = { Key.F1, Key.F2, Key.F3, Key.F4, Key.F5, Key.F6 };
+			Key[] keys = { Key.F1, Key.F2, Key.F3, Key.F4, Key.F5, Key.F6, Key.F7, Key.F9 };
 			for (int i = 0; i < keys.Length; i++)
 				if (kb[keys[i]].wasPressedThisFrame)
 				{

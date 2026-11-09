@@ -35,8 +35,16 @@ namespace Simples.Alchemy
 			}
 		}
 
+		AudioSource boil;
+
 		void Update()
 		{
+			// the sound of it: a simmer that rises with the heat
+			if (boil == null)
+				boil = Sfx.Loop("boil_loop", transform, 0f, 1f, 7f);
+			boil.volume = Mathf.Clamp01(heat * heat) * Mathf.Clamp01(radius / 0.43f + 0.3f) * 0.55f * Sfx.volume;
+			boil.pitch = 0.85f + 0.3f * heat;
+
 			if (shown != colour)
 			{
 				var cols = new Color[surface.vertexCount];
