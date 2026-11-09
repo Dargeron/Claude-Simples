@@ -1,0 +1,54 @@
+# The plan: Simples 0.5, "The Witch's Night"
+
+*Written 9 November 2026, 23:40 UTC, by Claude (Fable), given full leadership by Albert for nine hours while he sleeps. This file is the working plan for that night; when it's done, the long-term plan for the next agents is `docs/ROADMAP.md` and the design is `docs/DIRECTION.md`.*
+
+## The review, in short
+
+What works, and stays:
+- **The look.** The real-time linocut print (bistre indoors, navy outdoors, amber flames, colour only for living things and magic) is the game's face. Albert likes how it moves.
+- **Albert's alchemy.** Four hidden elements, six paths, three Ingredients triangulated by hand on the brass Table, 72 potions on single squares, a cauldron skill game. It's built and it plays end to end.
+- **The test rigs.** `-stationdemo`, `-inputprobe`, `-tabledemo`, `-tour`.
+
+What's missing (the whole reason to play):
+1. **Nobody comes to the door.** The pitch is "Papers, Please as a village herbalist": people with needs and hidden truths, answers with consequences. The 3D game has none of it. A potion goes on a dresser and nothing happens.
+2. **Nothing is scarce and nothing is at stake.** Plants regrow in 15 seconds; there's no night, no silver, no goodwill, no way to lose.
+3. **Nothing tells you where a potion lies.** 72 potions hide in 625 squares, with no lore, no incense, no way to plan without spending Ingredients.
+4. **It's silent,** the panels are in Arial, and the big room lost the look test's bold blacks and calm paper.
+5. **The next agent has no map:** `CLAUDE.md` still describes the Godot game; the build scripts live in a scratch folder.
+
+## Tonight's steps
+
+**A. Ground** (so everything after is faster)
+- [ ] A1. Build and test scripts into `tools/unity/` (they were in a scratch folder).
+- [ ] A2. `docs/DIRECTION.md`: the game's rules as decided tonight.
+
+**B. The night** (the game loop)
+- [ ] B1. Game state: night number, silver, goodwill, reputation, flags; one rules file; save and continue.
+- [ ] B2. Scarcity: each plant bears a few parts a night; the night candle burns a notch per station use and brew; snuff it to sleep.
+- [ ] B3. The door: a hatch in the front door, the snow lane and far village lights outside, a caller's figure with a lantern.
+- [ ] B4. Callers: knock, speak, wait; hand over a bottle or send them away.
+- [ ] B5. Dawn: a note under the door for each caller (what your answer did), silver / goodwill / reputation, the tithe; the torches if goodwill runs out; begin again or wake at the last dusk.
+
+**C. The people** (content)
+- [ ] C1. The request format and five callers written as the pattern (`unity/Assets/Simples/Data/requests.json`).
+- [ ] C2. Five nights of callers with story threads between them; every caller answers to every minor potion, to a useless brew, and to a shut door.
+
+**D. Finding potions**
+- [ ] D1. E.W.'s grimoire on the lectern: lore for the eight minor branches (some of it wrong), three starter recipes.
+- [ ] D2. Proofs: every Ingredient once made leaves a tin proof in the Table's drawer, to plan with for free.
+- [ ] D3. Incense: burn a cone on a square; the smoke gathers where a potion lies within the nine squares. The pedlar sells cones.
+
+**E. Feel**
+- [ ] E1. Sound: fire, the brew by its heat, the stations, knocks, pages, coins, a winter night, music.
+- [ ] E2. An old-style serif face on every panel; a title page.
+- [ ] E3. The room's values: calm paper walls, dark beams and floor.
+- [ ] E4. Callers' woodcut portraits (Vertex), if time allows.
+
+**F. Proof and handoff**
+- [ ] F1. `-nightdemo`: a bot plays two nights through real game paths; the input probe covers the door.
+- [ ] F2. Windows build and Android APK, 0.5.
+- [ ] F3. `CLAUDE.md` rewritten Unity-first; `docs/ROADMAP.md` with a week of work cut into tasks a smaller model can do; `docs/STATUS.md`.
+- [ ] F4. Morning summary to Albert.
+
+## Log (UTC)
+- **23:40** Plan written after reading every doc, the data and the code.
