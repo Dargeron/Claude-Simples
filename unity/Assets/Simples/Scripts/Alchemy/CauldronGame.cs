@@ -525,6 +525,13 @@ namespace Simples.Alchemy
 			if (shining && !shiningWas)
 				Sfx.At("chime", transform.position, 0.25f);
 			shiningWas = shining;
+			// while it shines, motes of its colour lift off the surface: the brew is ready for what comes next
+			if (shining && Random.value < Time.deltaTime * 7f)
+			{
+				var c = brew.colour;
+				Fx.Glints(transform.position + new Vector3(Random.Range(-0.25f, 0.25f), 0.01f, Random.Range(-0.2f, 0.2f)),
+					new Color(Mathf.Min(1f, c.r * 1.3f + 0.1f), Mathf.Min(1f, c.g * 1.3f + 0.1f), Mathf.Min(1f, c.b * 1.3f + 0.1f)), 2, 0.05f);
+			}
 			float over = heat - (want + band);
 			float every = over > band ? 0.12f : over > 0f ? 0.3f : shining ? 0.7f : 99f;
 			if (Time.time - steamAt > every)
@@ -738,7 +745,7 @@ namespace Simples.Alchemy
 			}
 
 			// what each phase asks: the cauldron itself shows how it goes
-			string ask = stage == Stage.Raising ? "Raising: pump the bellows (hold the mouse on them, or anywhere, or Space) until the brew shines, and keep it shining. Steam and spitting: too hot. Dull and still: too cool."
+			string ask = stage == Stage.Raising ? "Raising: pump the bellows (hold the mouse on them, or anywhere, or Space) until the brew shines and motes of its colour lift off it, and keep it so. Steam and spitting: too hot. Dull and still: too cool."
 				: stage == Stage.Adding ? "Adding: drop each brass token from the tray into the brew (click it, or E) while the brew shines. " + (3 - added) + " to go."
 				: "Setting: keep the dark point on the coloured square of the brass mirror till the sand runs out. The bellows push it toward Fire (up), the water jug toward Water (down), the whisk toward Air (right), the salt toward Earth (left). Hold one, or use the arrow keys.";
 			float hh = Ui.small.CalcHeight(new GUIContent(ask), Screen.width - u * 8f) + u * 0.6f;

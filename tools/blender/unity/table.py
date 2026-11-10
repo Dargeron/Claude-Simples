@@ -37,6 +37,9 @@ every piece is turned half round about Z, about the origin, as apparatus.py and
 bottles.py do; the room's export maps Blender (x, y, z) to Unity (-x, z, -y), so in
 Unity a point modelled at (x, y, z) lands at (x, z, y) in the Table's frame.
 
+The instruments rest on the oak just beyond the brass field's rim (COMPASS_HINGE,
+SPOOL_AT, DISH_AT below), not where the C# put them, which is on the field itself.
+
 The print data (unity_export.bake: tone, class, carved-line UVs) is baked in the
 Table's frame. The oak is pushed through a gentle noise field (legs a little
 splayed and crooked, edges not quite straight) that leaves the top's surface
@@ -72,6 +75,12 @@ LIGHT = Vector((0.0, 0.05, PLATE_TOP + 1.35))        # the lamp's light (Unity (
 BEAM_UNDER = 3.074                                   # the great beam's underside over the lamp, read from LabRoom.fbx
 EYE = Vector((0.0, -0.8, PLATE_TOP + 1.42))          # TableView's eye and where it looks
 LOOK = Vector((0.0, -0.13, PLATE_TOP))
+# where the instruments rest (modelling frame x, y = Unity x, z). The C# puts the compass's hinge at
+# (0.6, 0.2) and the spool at (0.62, -0.12): both on the brass field (radius 0.66), the spool sunk
+# 16 mm into it and covering its engraved rim. Here they lie on the oak beyond the field's edge.
+COMPASS_HINGE, COMPASS_TIPS = (0.729, 0.214), (0.712, 0.044)
+SPOOL_AT = (0.722, -0.118)
+DISH_AT = (0.642, -0.425)
 BUDGET = dict(TableOak=6000, TableLamp=1500, CompassResting=800, Spool=800, NailDish=800, TableDressing=1500)
 
 # hand tints (Living) and tones (Ink: 0 black .. 1 paper)
@@ -90,6 +99,7 @@ DRAWER_Z0 = 0.712
 BOARD_EDGES = [-0.8, -0.415, 0.01, 0.405, 0.8]   # the four boards of the top, front to back
 END_IN, END_OUT = 0.7, 0.8                     # breadboard ends: x 0.7 .. 0.8 each side
 END_LONG = 0.805                               # they stand 5 mm proud of the boards, front and back (the boards have shrunk)
+JOINT, OVER = 0.003, 0.0008                    # the joints' chamfers (a V-groove), and how far each board runs under its neighbour
 
 
 # ------------------------------------------------------------------ bookkeeping (as apparatus.py)
@@ -284,11 +294,13 @@ def edge_pts(kind, size, s_side, zt, sign, start_side):
 	return pts if start_side else list(reversed(pts))
 
 
-def board(axis, s0, s1, us, zt, zb, e0, e1, b0=0.0, b1=0.0, end_c=0.002, corner=None, name="board"):
+def board(axis, s0, s1, us, zt, zb, e0, e1, b0=0.0, b1=0.0, end_c=JOINT, corner=None, ov=(0.0, 0.0), name="board"):
 	"""A board lofted along `axis` ('x' or 'y') through the stations us, its section running
 	from s0 to s1 across. e0, e1 are its top edges at s0 and s1: (kind, size or size(u)).
 	b0, b1 chamfer the bottom edges. The first and last stations are lowered by end_c
-	(the end's chamfer). corner = (side, R) rounds the plan corners on that side."""
+	(the end's chamfer). corner = (side, R) rounds the plan corners on that side. ov pushes
+	the s0 and s1 sides out (a joint's overlap into the next board)."""
+	s0, s1 = s0 - ov[0], s1 + ov[1]
 	def f(sz, u):
 		return sz(u) if callable(sz) else sz
 	secs = []
@@ -372,9 +384,6 @@ def apron_outline(drawer=False):
 		return bottom + top
 	ogee = [(0.515, 0.69), (0.502, 0.6912), (0.49, 0.6975), (0.48, 0.707), (0.467, 0.7155), (0.448, 0.7198), (0.43, 0.72)]
 	drop = [(0.075, 0.72), (0.058, 0.7175), (0.042, 0.711), (0.024, 0.7035), (0.0, 0.7005)]
-	right = ogee + drop
-	left = [(-u, v) for u, v in reversed(right)]
-	bottom = [(-half, APRON_BOT)] + list(reversed(left[:len(ogee)]))[::-1] if False else None
 	pts = [(-half, APRON_BOT)] + [(-u, v) for u, v in ogee] + [(-u, v) for u, v in drop] + [(u, v) for u, v in reversed(drop[:-1])] + list(reversed(ogee)) + [(half, APRON_BOT)]
 	pts += [(half, UNDER), (-half, UNDER)]
 	return pts
@@ -393,14 +402,14 @@ def bracket_outline():
 
 def trough(cx, cy, ox, oy, ix, iy, zb, zf, zt, name="tray"):
 	"""The token tray: one block of oak, hollowed, its floor at zf; rounded inside and out,
-	the outer top edge chamfered. No bottom face (it sits on the top)."""
+	the outer top edge chamfered. It sits 0.5 mm into the top."""
 	O = rounded_rect(cx - ox, cx + ox, cy - oy, cy + oy, 0.02)
 	O2 = rounded_rect(cx - ox + 0.0035, cx + ox - 0.0035, cy - oy + 0.0035, cy + oy - 0.0035, 0.0165)
 	I = rounded_rect(cx - ix, cx + ix, cy - iy, cy + iy, 0.011)
 	I2 = rounded_rect(cx - ix - 0.0015, cx + ix + 0.0015, cy - iy - 0.0015, cy + iy + 0.0015, 0.0125)
 	rings = [[(x, y, zb) for x, y in O], [(x, y, zt - 0.0035) for x, y in O], [(x, y, zt) for x, y in O2],
 		[(x, y, zt) for x, y in I2], [(x, y, zt - 0.0015) for x, y in I], [(x, y, zf) for x, y in I]]
-	o = loft(rings, name=name, cap0=False, cap1=True)
+	o = loft(rings, name=name, cap0=True, cap1=True)
 	o["nosub"] = True
 	return o
 
@@ -411,26 +420,28 @@ def table_oak():
 	with piece(P):
 		# the top: four boards along x, of uneven widths, between two breadboard ends.
 		# The near edge is worn round where arms have rested on it for years.
-		us = [-END_IN, -END_IN + 0.002, -0.47, -0.3, -0.15, 0.0, 0.15, 0.3, 0.47, END_IN - 0.002, END_IN]
+		ue = END_IN + OVER
+		us = [-ue, -ue + JOINT, -0.47, -0.3, -0.15, 0.0, 0.15, 0.3, 0.47, ue - JOINT, ue]
 		wear = lambda x: 0.0085 + 0.0045 * math.exp(-(x / 0.3) ** 2)
 		tones = [0.45, 0.42, 0.46, 0.43]
 		for i in range(4):
 			y0, y1 = BOARD_EDGES[i], BOARD_EDGES[i + 1]
-			e0 = ("round", wear) if i == 0 else ("chamfer", 0.002)
-			e1 = ("round", 0.009) if i == 3 else ("chamfer", 0.002)
-			b0 = 0.006 if i == 0 else 0.0
-			b1 = 0.006 if i == 3 else 0.0
+			e0 = ("round", wear) if i == 0 else ("chamfer", JOINT)
+			e1 = ("round", 0.009) if i == 3 else ("chamfer", JOINT)
+			b0 = 0.011 if i == 0 else 0.0
+			b1 = 0.011 if i == 3 else 0.0
 			with tag(K.WOOD, tones[i], grain=(1, 0, 0)):
-				o = board("x", y0, y1, us if i == 0 else [us[0], us[1], -0.35, 0.0, 0.35, us[-2], us[-1]], OAK_TOP, UNDER, e0, e1, b0, b1, name="board%d" % i)
+				o = board("x", y0, y1, us if i == 0 else [us[0], us[1], -0.35, 0.0, 0.35, us[-2], us[-1]], OAK_TOP, UNDER, e0, e1, b0, b1,
+					ov=(0.0 if i == 0 else OVER, 0.0 if i == 3 else OVER), name="board%d" % i)
 				o["topboard"] = True
 		vs = [-END_LONG, -END_LONG + 0.002, -0.797, -0.788, -0.775, -0.5, 0.0, 0.5, 0.775, 0.788, 0.797, END_LONG - 0.002, END_LONG]
 		for side in (-1, 1):
 			s0, s1 = (END_IN, END_OUT) if side > 0 else (-END_OUT, -END_IN)
-			e_in, e_out = ("chamfer", 0.002), ("round", 0.010)
+			e_in, e_out = ("chamfer", JOINT), ("round", 0.010)
 			e0, e1 = (e_in, e_out) if side > 0 else (e_out, e_in)
 			with tag(K.WOOD, OAKEND, grain=(0, 1, 0)):
-				o = board("y", s0, s1, vs, OAK_TOP, UNDER, e0, e1, 0.006 if side < 0 else 0.0, 0.006 if side > 0 else 0.0,
-					corner=(side, 0.028), name="breadboard")
+				o = board("y", s0, s1, vs, OAK_TOP, UNDER, e0, e1, 0.011 if side < 0 else 0.0, 0.011 if side > 0 else 0.0,
+					corner=(side, 0.028), ov=(OVER, 0.0) if side > 0 else (0.0, OVER), name="breadboard")
 				o["topboard"] = True
 			# the trenails that pin the boards' tongues into the end, flush and dark
 			with tag(K.WOOD, PEG, grain=(0, 0, 1)):
@@ -526,10 +537,8 @@ def table_oak():
 		cups(tray)
 
 		# old marks on the top, off the field: a ring scorched by a hot pot, and a cup's stain
-		with tag(K.WOOD, 0.12, grain=(1, 0, 0)):
-			mark([annulus((0.57, 0.6), 0.039, 0.057, OAK_TOP + 0.0006, seed=3, seg=22, name="scorch")], nosub=True)
-		with tag(K.WOOD, 0.3, grain=(1, 0, 0)):
-			mark([annulus((0.585, -0.655), 0.031, 0.0345, OAK_TOP + 0.0005, seed=5, seg=20, name="stain")], nosub=True)
+		with tag(K.WOOD, 0.14, grain=(1, 0, 0)):
+			mark([annulus((0.575, 0.6), 0.041, 0.056, OAK_TOP + 0.0006, seed=3, seg=30, gap=(2.2, 0.7), name="scorch")], nosub=True)
 
 	anchor(P, "Tray", (0.0, TRAY_Y, TRAY_FLOOR))
 	anchor(P, "Field", (0.0, 0.0, OAK_TOP))
@@ -537,20 +546,23 @@ def table_oak():
 	anchor(P, "DrawerRing", tuple(ring_c))
 
 
-def annulus(c, r0, r1, z, seed=0, seg=20, name="mark"):
-	"""A flat ring, a little uneven, lying on the top (a burn, a stain)."""
+def annulus(c, r0, r1, z, seed=0, seg=20, gap=(0.0, 0.0), name="mark"):
+	"""A flat ring lying on the top, uneven, thinning to nothing across `gap` (angle, width):
+	where a hot pot was set down once."""
 	rr = random.Random(seed)
-	j = [rr.uniform(-1, 1) for _ in range(seg)]
+	ph = [rr.uniform(0, 6.28) for _ in range(4)]
 	def build(bm):
 		inn, out = [], []
+		for k in range(seg + 1):
+			a = gap[0] + gap[1] / 2 + (2 * math.pi - gap[1]) * k / seg
+			wob = 0.035 * math.sin(2 * a + ph[0]) + 0.02 * math.sin(3 * a + ph[1])
+			thin = math.sin(math.pi * k / seg) ** 0.35
+			rm = (r0 + r1) / 2 * (1 + wob)
+			hw = (r1 - r0) / 2 * thin * (1 + 0.3 * math.sin(5 * a + ph[2]))
+			inn.append(bm.verts.new((c[0] + (rm - hw) * math.cos(a), c[1] + (rm - hw) * math.sin(a), z)))
+			out.append(bm.verts.new((c[0] + (rm + hw) * math.cos(a), c[1] + (rm + hw) * math.sin(a), z)))
 		for k in range(seg):
-			a = 2 * math.pi * k / seg
-			w = 1 + 0.06 * j[k]
-			inn.append(bm.verts.new((c[0] + r0 * w * math.cos(a), c[1] + r0 * w * math.sin(a), z)))
-			out.append(bm.verts.new((c[0] + r1 * (w + 0.05 * j[k - 3]) * math.cos(a), c[1] + r1 * (w + 0.05 * j[k - 3]) * math.sin(a), z)))
-		for k in range(seg):
-			l = (k + 1) % seg
-			bm.faces.new((inn[k], out[k], out[l], inn[l]))
+			bm.faces.new((inn[k], out[k], out[k + 1], inn[k + 1]))
 	o = mesh_from(name, build)
 	for p in o.data.polygons:
 		if p.normal.z < 0:
@@ -601,13 +613,13 @@ def table_lamp():
 			lathe([(0, zl - 0.098), (0.008, zl - 0.094), (0.026, zl - 0.062), (0.040, zl - 0.028), (0.0455, zl - 0.006), (0, zl - 0.006)], ax, seg=10, name="oil_fill")
 		# the glass cup, conical, with a knob at its foot; its inner wall down to the oil
 		with tag(K.GLASS, 0.9, glass=True):
-			lathe([(0, zl - 0.122), (0.0055, zl - 0.12), (0.0075, zl - 0.113), (0.0062, zl - 0.105), (0.0105, zl - 0.098), (0.028, zl - 0.067),
-				(0.043, zl - 0.032), (0.0505, zl - 0.007), (0.0525, zl + 0.002), (0.0508, zl + 0.0035), (0.0488, zl - 0.001), (0.0478, zl - 0.01), (0, zl - 0.01)],
+			lathe([(0, zl - 0.122), (0.0072, zl - 0.115), (0.006, zl - 0.105), (0.0105, zl - 0.098), (0.028, zl - 0.067),
+				(0.043, zl - 0.032), (0.0505, zl - 0.007), (0.0525, zl + 0.002), (0.0505, zl + 0.0035), (0.0485, zl - 0.004), (0, zl - 0.004)],
 				ax, seg=10, name="lampglass")
 		with tag(K.IRON, IRON, grain=(0, 0, 1)):
 			# the iron ring the glass hangs in, and three rods up to the shade's crown
 			zr = zl - 0.024
-			torus(ax + Vector((0, 0, zr)), 0.0485, 0.0026, (0, 0, 1), nmaj=12, nmin=4, name="cupring_cyl")
+			torus(ax + Vector((0, 0, zr)), 0.0485, 0.0026, (0, 0, 1), nmaj=12, nmin=3, name="cupring_cyl")
 			for k in range(3):
 				a = math.pi / 2 + k * 2 * math.pi / 3
 				d = Vector((math.cos(a), math.sin(a), 0))
@@ -619,22 +631,37 @@ def table_lamp():
 			prof = [(0.0235, z0 + 0.14), (0.06, z0 + 0.12), (0.11, z0 + 0.075), (0.152, z0 + 0.025), (0.165, z0 + 0.007),
 				(0.1702, z0 - 0.001), (0.165, z0 - 0.007), (0.157, z0 - 0.002),
 				(0.106, z0 + 0.066), (0.057, z0 + 0.11), (0.0235, z0 + 0.13), (0.0235, z0 + 0.14)]
-			sh = lathe(prof, ax, seg=14, name="shade_lathe", sharp=50.0)
+			SEG = 12
+			sh = lathe(prof, ax, seg=SEG, name="shade_lathe", sharp=50.0)
 			rr = random.Random(12)
-			bumps = [rr.uniform(-1, 1) for _ in range(14)]
+			bumps = [rr.uniform(-1, 1) for _ in range(SEG)]
 			for v in sh.data.vertices:
 				a = math.atan2(v.co.y, v.co.x)
-				k = int(round(a / (2 * math.pi / 14))) % 14
+				k = int(round(a / (2 * math.pi / SEG))) % SEG
 				r = math.hypot(v.co.x, v.co.y)
-				f = 1 + 0.012 * bumps[k] * smoothstep(0.03, 0.12, r)
+				f = 1 + 0.006 * bumps[k] * smoothstep(0.03, 0.12, r)
 				v.co.x *= f
 				v.co.y *= f
-				v.co.z += 0.002 * bumps[(k + 4) % 14] * smoothstep(0.05, 0.16, r)
+				v.co.z += 0.0012 * bumps[(k + 4) % SEG] * smoothstep(0.05, 0.16, r)
+			# four straps riveted over it, crown to rim
+			for k in range(4):
+				a = math.pi / 4 + k * math.pi / 2 + 2 * math.pi / SEG / 2
+				d = Vector((math.cos(a), math.sin(a), 0))
+				outer = prof[:5]
+				pts = []
+				for f in (0.08, 0.4, 0.72, 0.97):
+					i = min(3, int(f * 4))
+					t = f * 4 - i
+					(r0, q0), (r1, q1) = outer[i], outer[i + 1]
+					r, zz = r0 + (r1 - r0) * t, q0 + (q1 - q0) * t
+					n2 = Vector((q1 - q0, -(r1 - r0))).normalized()      # outward in the (r, z) plane
+					pts.append(ax + d * (r + n2.x * 0.0028) + Vector((0, 0, zz + n2.y * 0.0028)))
+				tube(pts, 0.003, seg=3, name="strap")
 			# its crown, and an eye for the chain
 			zc = z0 + 0.128
-			lathe([(0, zc), (0.0265, zc), (0.0285, zc + 0.008), (0.026, zc + 0.016), (0.016, zc + 0.022), (0.0115, zc + 0.03), (0, zc + 0.034)], ax, seg=12, name="crown_lathe")
+			lathe([(0, zc), (0.0265, zc), (0.0285, zc + 0.008), (0.026, zc + 0.016), (0.016, zc + 0.022), (0.0115, zc + 0.03), (0, zc + 0.034)], ax, seg=10, name="crown_lathe")
 			ze = zc + 0.034 + 0.0095
-			eye = torus(ax + Vector((0, 0, ze)), 0.0095, 0.0025, (0, 1, 0), nmaj=10, nmin=4, name="eye_ring")
+			eye = torus(ax + Vector((0, 0, ze)), 0.0095, 0.0025, (0, 1, 0), nmaj=8, nmin=3, name="eye_ring")
 		# the chain, link by link, up to a staple driven into the beam
 		with tag(K.IRON, IRON, grain=(0, 0, 1)):
 			l, rr_, w = 0.02, 0.011, 0.0028
@@ -663,7 +690,7 @@ def table_lamp():
 				a = math.pi + math.pi * k / 4
 				pts.append(ax + side * (0.013 * math.cos(a)) + Vector((0, 0, zs + 0.008 + 0.013 * math.sin(a) * 0.62)))
 			pts += [ax + side * 0.013 + Vector((0, 0, zs + 0.008)), ax + side * 0.013 + Vector((0, 0, BEAM_UNDER + 0.05))]
-			tube(pts, 0.003, seg=4, name="beam_staple")
+			tube(pts, 0.003, seg=3, name="beam_staple")
 			# a square rove where it enters the beam
 			L.box((0.04, 0.022, 0.004), ax + Vector((0, 0, BEAM_UNDER - 0.001)), None, rot=(0, 0, turn), name="rove")
 	anchor(P, "Light", tuple(LIGHT))
@@ -675,8 +702,8 @@ def table_lamp():
 def compass_resting():
 	"""Brass dividers, closed, lying on the oak at the right, their steel points toward the player."""
 	P = "CompassResting"
-	H = Vector((0.729, 0.214, 0.0))
-	tip2 = Vector((0.712, 0.044, 0.0))
+	H = Vector(COMPASS_HINGE + (0.0,))
+	tip2 = Vector(COMPASS_TIPS + (0.0,))
 	a = (tip2 - H).normalized()
 	b = Vector((-a.y, a.x, 0))
 	zh = OAK_TOP + 0.0058                    # the joint's middle (it is 11.6 mm thick and lies on the oak)
@@ -687,7 +714,7 @@ def compass_resting():
 				top, bot = [], []
 				for k in range(16):
 					t = 2 * math.pi * k / 16
-					r = 0.0128 + 0.0011 * math.cos(8 * t)
+					r = 0.0148 + 0.0013 * math.cos(8 * t)
 					p = H + Vector((r * math.cos(t), r * math.sin(t), 0))
 					bot.append(bm.verts.new((p.x, p.y, OAK_TOP + 0.0002)))
 					top.append(bm.verts.new((p.x, p.y, OAK_TOP + 0.0116)))
@@ -697,18 +724,18 @@ def compass_resting():
 					l = (k + 1) % 16
 					bm.faces.new((bot[k], bot[l], top[l], top[k]))
 			mesh_from("compass_head", head)
-			lathe([(0, OAK_TOP + 0.0143), (0.0032, OAK_TOP + 0.0136), (0.0048, OAK_TOP + 0.0118), (0.0048, OAK_TOP + 0.0112), (0, OAK_TOP + 0.0112)],
+			lathe([(0, OAK_TOP + 0.0146), (0.0036, OAK_TOP + 0.0138), (0.0054, OAK_TOP + 0.0119), (0.0054, OAK_TOP + 0.0112), (0, OAK_TOP + 0.0112)],
 				H, seg=8, name="rivet_lathe")
 			# a turned finial out behind the head, to hold it by
-			lathe_on([(0, 0), (0.0032, 0.0), (0.0032, 0.004), (0.0047, 0.0068), (0.0032, 0.0094), (0.0029, 0.0118), (0.0052, 0.0158), (0.0044, 0.0196), (0, 0.0222)],
-				H - a * 0.0115 + Vector((0, 0, zh)), -a, seg=10, name="finial_lathe")
+			lathe_on([(0, 0), (0.0036, 0.0), (0.0036, 0.004), (0.0054, 0.0072), (0.0036, 0.0102), (0.0032, 0.0128), (0.0056, 0.017), (0.0047, 0.0212), (0, 0.024)],
+				H - a * 0.0135 + Vector((0, 0, zh)), -a, seg=10, name="finial_lathe")
 			# the legs, tapering, a bead where each leaves the head
 			for s in (-1, 1):
 				secs = []
 				for t in (0.0, 0.06, 0.3, 0.62, 0.84):
-					c = H + a * (0.009 + t * 0.163) + b * s * (0.0046 - 0.0039 * t)
-					w = 0.0068 - 0.0042 * t
-					h = 0.0056 - 0.0024 * t
+					c = H + a * (0.011 + t * 0.161) + b * s * (0.0055 - 0.0048 * t)
+					w = 0.0084 - 0.0055 * t
+					h = 0.0064 - 0.003 * t
 					if t == 0.06:
 						w, h = w + 0.0016, h + 0.0012
 					zc = OAK_TOP + h / 2 + 0.0026 * (1 - t / 0.84) * 0.9
@@ -745,7 +772,7 @@ def hex_section(c, a, b, zc, w, h):
 # ------------------------------------------------------------------ 4. the spool of silk
 def spool():
 	P = "Spool"
-	S = Vector((0.722, -0.118, 0.0))
+	S = Vector(SPOOL_AT + (0.0,))
 	z = OAK_TOP
 	with piece(P):
 		with tag(K.BRASS, 0.7, colour=BRASS):
@@ -774,7 +801,6 @@ def spool():
 			for k, (dx, dy) in enumerate(((0.012, -0.012), (0.02, -0.026), (0.022, -0.042), (0.016, -0.056), (0.019, -0.068))):
 				pts.append(Vector((last.x + dx * 0.9, last.y + dy, z + 0.0009)))
 			tube(pts, 0.0009, seg=3, name="silk_end")
-		silk_objs = None
 	anchor(P, "Base", (S.x, S.y, z))
 	anchor(P, "ThreadEnd", tuple(pts[-1]))
 
@@ -782,14 +808,14 @@ def spool():
 # ------------------------------------------------------------------ 5. the dish of nails
 def nail_dish():
 	P = "NailDish"
-	D = Vector((0.642, -0.425, 0.0))
+	D = Vector(DISH_AT + (0.0,))
 	z = OAK_TOP
 	floor = z + 0.0038
 	with piece(P):
 		with tag(K.BRASS, 0.7, colour=PEWTER):
 			lathe([(0, z), (0.030, z), (0.0335, z + 0.0012), (0.0345, z + 0.0035), (0.042, z + 0.0105), (0.054, z + 0.0128), (0.057, z + 0.0138),
 				(0.0572, z + 0.0158), (0.0545, z + 0.0162), (0.0425, z + 0.0138), (0.0335, z + 0.0052), (0.031, z + 0.0042), (0, floor)],
-				D, seg=18, name="dish_lathe", sharp=35.0)
+				D, seg=16, name="dish_lathe", sharp=35.0)
 		with tag(K.BRASS, 0.8, colour=SILVER):
 			# (dx, dy) of the nail's middle, its heading, how far it is lifted (lying across another)
 			heap = [(-0.012, 0.004, 0.3, 0.0), (0.009, -0.01, 2.1, 0.0), (0.011, 0.011, 4.0, 0.0), (-0.004, -0.015, 5.3, 0.0),
@@ -805,7 +831,7 @@ def nail_dish():
 				tp = Vector((tip.x, tip.y, ztip))
 				ax = (tp - hc).normalized()
 				# a round head, then a square shank tapering to the point
-				lathe_on([(0, -0.0024), (0.0045, -0.0024), (0.0045, -0.0004), (0.0016, 0.0), (0, 0.0)], hc, ax, seg=6, name="nailhead", sharp=30.0)
+				lathe_on([(0, -0.0024), (0.0045, -0.0024), (0.0045, -0.0005), (0, 0.0)], hc, ax, seg=8, name="nailhead", sharp=30.0)
 				sq = []
 				for frac, r in ((0.0, 0.0016), (1.0, 0.0004)):
 					c = hc + (tp - hc) * frac
@@ -860,9 +886,11 @@ def dressing():
 				o = lathe([(0, 0), (0.0072, 0), (0.0068, 0.003), (0, 0.0205)], (0, 0, 0), seg=8, name="cone_lathe")
 				o.matrix_basis = Matrix.Translation(B + Vector((dx, dy, z + 0.0065 + lift))) @ Matrix.Rotation(tilt, 4, Vector((1, 0.4, 0)).normalized())
 			# two fallen out on the oak, on their sides
+			tilt = math.pi / 2 + math.atan2(0.0068, 0.0205 - 0.003)      # the line from shoulder to tip lies on the oak
+			lift = 0.0068 * math.sin(tilt) - 0.003 * math.cos(tilt)
 			for p, yaw2 in ((Vector((-0.6, 0.455, 0)), 0.6), (Vector((-0.588, 0.468, 0)), 2.5)):
 				o = lathe([(0, 0), (0.0072, 0), (0.0068, 0.003), (0, 0.0205)], (0, 0, 0), seg=8, name="cone_lathe")
-				o.matrix_basis = Matrix.Translation(p + Vector((0, 0, z + 0.0068))) @ Matrix.Rotation(yaw2, 4, "Z") @ Matrix.Rotation(math.radians(70.7), 4, "Y")
+				o.matrix_basis = Matrix.Translation(p + Vector((0, 0, z + lift))) @ Matrix.Rotation(yaw2, 4, "Z") @ Matrix.Rotation(tilt, 4, "Y")
 		anchor(P, "Incense", (B.x, B.y, z + 0.0065))
 
 		# a wax tablet with its stylus, between them, on the breadboard end
@@ -887,6 +915,15 @@ def dressing():
 
 
 # ------------------------------------------------------------------ the hand-made wobble
+NOFF = (Vector((0.0, 0.0, 0.0)), Vector((31.7, 7.3, 13.1)), Vector((-11.9, 23.3, -5.7)))
+
+
+def nvec(p):
+	"""A smooth noise vector. (mathutils.noise.noise_vector is not the same from one Blender run to
+	the next; noise.noise is, so the vector is made of three of those, far apart.)"""
+	return Vector([noise.noise(p + o) for o in NOFF])
+
+
 def oak_wobble(objs, seed=7):
 	"""Nothing is quite straight: the legs splay and lean a little, the edges wander. A smooth
 	noise field moves every vertex of the stand (so joints stay joined), but on the top's
@@ -905,7 +942,7 @@ def oak_wobble(objs, seed=7):
 		return d * max(0.0, (UNDER - p.z) / UNDER) ** 1.3
 
 	def f(p):
-		return noise.noise_vector(p * 1.3 + s) * 0.0042 + noise.noise_vector(p * 4.6 + s * 1.9 + Vector((3.1, 1.7, 7.3))) * 0.0013
+		return nvec(p * 1.3 + s) * 0.0042 + nvec(p * 4.6 + s * 1.9 + Vector((3.1, 1.7, 7.3))) * 0.0013
 
 	for o in objs:
 		if o.get("true"):
@@ -946,17 +983,24 @@ def checks():
 	def hit(t, x, y):
 		h = t.ray_cast(Vector((x, y, 1.2)), down)
 		return h[0].z if h[0] is not None else None
-	# under the field's rim, and a little inside it
-	worst = 0.0
+	# under the field's rim, and a little inside it (the joints' grooves, 2 mm deep, are dips, not bumps)
+	up = dip = groove = 0.0
 	for r in (0.6, 0.64, 0.655, 0.66, 0.665):
-		for k in range(360):
-			a = math.radians(k)
-			z = hit(tops, r * math.cos(a), r * math.sin(a))
-			if z is not None:
-				worst = max(worst, abs(z - OAK_TOP))
-	print("CHECK top under the field's rim: worst %.5f m from %.3f" % (worst, OAK_TOP))
-	if worst > 0.002:
-		problems.append("top not flat under the field: %.4f" % worst)
+		for k in range(720):
+			a = math.radians(k * 0.5)
+			x, y = r * math.cos(a), r * math.sin(a)
+			z = hit(tops, x, y)
+			if z is None:
+				continue
+			up = max(up, z - OAK_TOP)
+			near_joint = min(abs(y - e) for e in BOARD_EDGES) < 0.004 or abs(abs(x) - END_IN) < 0.004
+			if near_joint:
+				groove = max(groove, OAK_TOP - z)
+			else:
+				dip = max(dip, OAK_TOP - z)
+	print("CHECK top under the field's rim: highest +%.5f, lowest -%.5f m from %.3f (the joints' grooves -%.4f)" % (up, dip, OAK_TOP, groove))
+	if up > 0.002 or dip > 0.002:
+		problems.append("top not flat under the field: +%.4f -%.4f" % (up, dip))
 	# under the tray, and under the instruments
 	worst = 0.0
 	for k in range(-46, 47):
@@ -968,7 +1012,7 @@ def checks():
 	if worst > 0.002:
 		problems.append("top not flat under the tray: %.4f" % worst)
 	worst = 0.0
-	for cx, cy, rad in ((0.729, 0.214, 0.03), (0.712, 0.044, 0.01), (0.722, -0.118, 0.028), (0.642, -0.425, 0.058),
+	for cx, cy, rad in (COMPASS_HINGE + (0.03,), COMPASS_TIPS + (0.01,), SPOOL_AT + (0.028,), DISH_AT + (0.058,),
 			(-0.626, -0.598, 0.06), (-0.642, 0.505, 0.036), (-0.733, 0.432, 0.037), (-0.728, 0.168, 0.065)):
 		for k in range(24):
 			a = 2 * math.pi * k / 24
@@ -1042,9 +1086,11 @@ def preview_colour(o):
 	if o.get("flame"):
 		return (1.0, 0.55, 0.12, 1)
 	if o.get("glass"):
-		return (0.75, 0.85, 0.88, 1)
+		return (0.75, 0.85, 0.88, 0.3)
 	v = float(o.get("val", 0.7))
-	return (v * 1.02, v * 0.9, v * 0.74, 1)
+	if int(o.get("cls", 0)) == K.WOOD:
+		return tuple(L.lin((min(1, v * 1.62), min(1, v * 1.3), v * 0.92)))
+	return tuple(L.lin((v, v * 0.97, v * 0.9)))
 
 
 def ghosts():
@@ -1125,15 +1171,19 @@ def render_previews():
 			o.color = preview_colour(o)
 	# the player's view at the Table (TableView: eye, look point, 56 degrees, the game's 16:10 test screen)
 	shot(cam, "player_view.png", 960, 600, EYE, LOOK, 56.0)
-	# walking up to it: from the front left, the lamp over it
-	shot(cam, "three_quarter.png", 1000, 760, (-2.05, -2.55, 1.75), (0.0, 0.0, 1.05), 50.0)
+	# walking up to it, from the front left
+	shot(cam, "three_quarter.png", 1000, 720, (-1.72, -2.02, 1.62), (0.0, -0.05, 0.6), 42.0)
+	# across the room at eye height, the lamp over it
+	shot(cam, "room_view.png", 800, 900, (1.25, -3.1, 1.6), (0.0, 0.0, 1.45), 62.0)
 	# low, from the front right: the drawer, the apron, the legs and stretchers
 	shot(cam, "front_low.png", 1000, 640, (0.75, -2.15, 0.62), (0.0, 0.0, 0.5), 36.0)
 	# the lamp from below, as someone standing by the table sees it
 	shot(cam, "lamp.png", 640, 800, (0.75, -0.95, 1.6), (0.0, 0.05, 2.4), 48.0)
+	shot(cam, "lamp_side.png", 640, 800, (0.62, -1.05, 2.12), (0.0, 0.05, 2.5), 46.0)
 	# the instruments on the right, and the dressing on the left, close
-	shot(cam, "instruments.png", 900, 620, (0.42, -0.62, 1.12), (0.69, -0.12, OAK_TOP), 44.0)
-	shot(cam, "dressing.png", 900, 620, (-0.42, -0.72, 1.14), (-0.68, -0.05, OAK_TOP), 50.0)
+	shot(cam, "instruments.png", 900, 620, (0.34, -0.8, 1.12), (0.7, -0.1, OAK_TOP + 0.01), 40.0)
+	shot(cam, "dressing_chalk.png", 800, 560, (-0.33, -0.98, 1.18), (-0.63, -0.6, OAK_TOP + 0.01), 30.0)
+	shot(cam, "dressing_incense.png", 800, 560, (-0.32, 0.0, 1.2), (-0.69, 0.36, OAK_TOP + 0.01), 36.0)
 	for o in extra:
 		bpy.data.objects.remove(o, do_unlink=True)
 	bpy.data.objects.remove(cam, do_unlink=True)

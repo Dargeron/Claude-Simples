@@ -1,0 +1,226 @@
+{
+ "TableOak": {
+  "objects": {
+   "TableOak__Ink": 5536
+  },
+  "anchors": {
+   "TableOak__Anchor_Tray": [
+    0.0,
+    0.882,
+    -0.72
+   ],
+   "TableOak__Anchor_Field": [
+    0.0,
+    0.87,
+    0.0
+   ],
+   "TableOak__Anchor_Drawer": [
+    0.0,
+    0.761,
+    -0.698
+   ],
+   "TableOak__Anchor_DrawerRing": [
+    0.0,
+    0.7485,
+    -0.708
+   ]
+  },
+  "tris": 5536,
+  "bounds_unity": [
+   [
+    -0.8028,
+    0.0,
+    -0.8052
+   ],
+   [
+    0.8008,
+    0.896,
+    0.8067
+   ]
+  ],
+  "size_unity": [
+   1.604,
+   0.896,
+   1.612
+  ],
+  "budget": 6000
+ },
+ "TableLamp": {
+  "objects": {
+   "TableLamp__Flame": 160,
+   "TableLamp__Glass": 180,
+   "TableLamp__Ink": 1136
+  },
+  "anchors": {
+   "TableLamp__Anchor_Light": [
+    0.0,
+    2.25,
+    0.05
+   ],
+   "TableLamp__Anchor_Beam": [
+    0.0,
+    3.074,
+    0.05
+   ]
+  },
+  "tris": 1476,
+  "bounds_unity": [
+   [
+    -0.1697,
+    2.128,
+    -0.1204
+   ],
+   [
+    0.1701,
+    3.124,
+    0.2195
+   ]
+  ],
+  "size_unity": [
+   0.34,
+   0.996,
+   0.34
+  ],
+  "budget": 1500
+ },
+ "CompassResting": {
+  "objects": {
+   "CompassResting__Living": 380
+  },
+  "anchors": {
+   "CompassResting__Anchor_Hinge": [
+    0.729,
+    0.8758,
+    0.214
+   ],
+   "CompassResting__Anchor_Tips": [
+    0.7119,
+    0.871,
+    0.0429
+   ]
+  },
+  "tris": 380,
+  "bounds_unity": [
+   [
+    0.7111,
+    0.87,
+    0.0428
+   ],
+   [
+    0.7451,
+    0.8846,
+    0.2513
+   ]
+  ],
+  "size_unity": [
+   0.034,
+   0.015,
+   0.209
+  ],
+  "budget": 800
+ },
+ "Spool": {
+  "objects": {
+   "Spool__Living": 416,
+   "Spool__Silk": 210
+  },
+  "anchors": {
+   "Spool__Anchor_Base": [
+    0.722,
+    0.87,
+    -0.118
+   ],
+   "Spool__Anchor_ThreadEnd": [
+    0.7462,
+    0.8709,
+    -0.2193
+   ]
+  },
+  "tris": 626,
+  "bounds_unity": [
+   [
+    0.696,
+    0.87,
+    -0.2195
+   ],
+   [
+    0.7493,
+    0.9312,
+    -0.092
+   ]
+  ],
+  "size_unity": [
+   0.053,
+   0.061,
+   0.128
+  ],
+  "budget": 800
+ },
+ "NailDish": {
+  "objects": {
+   "NailDish__Living": 660
+  },
+  "anchors": {
+   "NailDish__Anchor_Centre": [
+    0.642,
+    0.8738,
+    -0.425
+   ]
+  },
+  "tris": 660,
+  "bounds_unity": [
+   [
+    0.5848,
+    0.87,
+    -0.4822
+   ],
+   [
+    0.6992,
+    0.8896,
+    -0.3678
+   ]
+  ],
+  "size_unity": [
+   0.114,
+   0.02,
+   0.114
+  ],
+  "budget": 800
+ },
+ "TableDressing": {
+  "objects": {
+   "TableDressing__Ink": 1362
+  },
+  "anchors": {
+   "TableDressing__Anchor_Chalk": [
+    -0.6061,
+    0.8753,
+    -0.6576
+   ],
+   "TableDressing__Anchor_Incense": [
+    -0.642,
+    0.8765,
+    0.505
+   ]
+  },
+  "tris": 1362,
+  "bounds_unity": [
+   [
+    -0.7692,
+    0.87,
+    -0.6685
+   ],
+   [
+    -0.5744,
+    0.9036,
+    0.5383
+   ]
+  ],
+  "size_unity": [
+   0.195,
+   0.034,
+   1.207
+  ],
+  "budget": 1500
+ }
+}

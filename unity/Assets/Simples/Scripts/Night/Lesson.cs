@@ -96,7 +96,7 @@ namespace Simples
 			steps.Add(new Step
 			{
 				title = "Brew at the cauldron",
-				text = "Light the fire. Pump the bellows until the brew shines, and keep it shining; drop the three tokens in from the tray on the rim while it shines. Then keep the dark point on its coloured square in the brass mirror, with the bellows, the jug, the whisk and the salt, till the sand runs out.",
+				text = "Light the fire. Pump the bellows until the brew shines and motes of its colour lift off it, and keep it so; drop the three tokens in from the tray on the rim while it shines. Then keep the dark point on its coloured square in the brass mirror, with the bellows, the jug, the whisk and the salt, till the sand runs out.",
 				done = () => brewed,
 				where = () => new[] { FindAnyObjectByType<CauldronGame>()?.transform },
 			});

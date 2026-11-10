@@ -601,8 +601,8 @@ namespace Simples
 			}
 			var mid = Ui.smallCentre;
 			string how = Application.isMobilePlatform
-				? "A finger on the left half of the screen walks; on the right half it looks. Tap a thing to use it."
-				: "W, A, S, D or the arrows walk; the mouse looks; Shift hurries. E or a click uses what you look at. Esc steps back from it, and brings this page.";
+				? "A finger on the left half of the screen walks; on the right half it looks. Tap a thing to use it; hold a finger on a pot to water it or pick off greenfly."
+				: "W, A, S, D or the arrows walk; the mouse looks; Shift hurries. E or a click uses what you look at; holding E pours the can or picks off greenfly; Q sets the can down. Esc steps back from a workplace, and brings this page.";
 			GUI.Label(new Rect(r.x + u, y + u * 11.4f, r.width - 2 * u, u * 3.2f), how, mid);
 			GUI.Label(new Rect(r.x + u, r.yMax - u * 2.6f, r.width - 2 * u, u * 2f), "<i>The game is saved at each dusk. Leaving now, this night begins again.</i>", mid);
 		}
