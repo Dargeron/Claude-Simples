@@ -2,27 +2,31 @@
 
 ## Simples in 3D (Unity): where things stand
 
-*Updated 2026-10-29 (the night shift: `docs/NIGHT_PLAN.md`).*
+*Updated 2026-11-10, after the night Albert gave Claude (Fable) full leadership. What the game is: `docs/DIRECTION.md`. What to do next: `docs/ROADMAP.md`.*
 
-- **The game is moving to Unity, in 3D first person, PC first.** The Lab design is in `docs/LAB_DESIGN.md`; how the Unity project works and builds is in `unity/README.md`. The Godot game below stays as the reference for systems and content.
-- **Prototype 0.4** (Windows build and Android APK, 29 October): the first playable Lab. The whole loop plays:
-  1. harvest one of six plants on the bench under the window (its part goes into the pouch, with its elements in words);
-  2. make an Ingredient at one of the six path stations, each a ten-second minigame at three difficulties (`docs/MINIGAMES.md`); its brass token goes to the Alchemy Table's tray;
-  3. on the Alchemy Table, set three tokens on their squares and find their point with the silver compass and silk threads;
-  4. brew them at the cauldron (raise the heat, add in the band, hold the point on its square in the brass mirror); a finished potion stands as a bottle on the dresser, and its square is enamelled on the Table.
-  - The Lab is the bigger room: 10 × 8 m, the cauldron in the middle under a tall hood (`tools/blender/unity/lab_room.py`).
-  - Test by bot: `-stationdemo <prefix>` (the whole loop) and `-tabledemo <prefix>` (the Table alone) take screenshots; `-tour <prefix>` photographs the room.
-  - Not yet tried by Albert. His morning review list is in `docs/NIGHT_PLAN.md`.
-- **Look test 0.3** before it: a walkable corner of the Lab in the linocut look. Albert's verdict: it moves and feels really well. Settled: navy outdoors, bistre in the house, amber flames, plants and potions in colour; marks fixed to surfaces, few specks.
-- **Brewing is Albert's alchemy design** (`docs/ALCHEMY.md`; the branches and the 72 potions agreed on 28 October in `docs/REGIONS.md`):
-  - plant parts carry four hidden elements;
-  - six paths turn a part into an Ingredient;
-  - three Ingredients are triangulated by hand on the brass **Alchemy Table**, 25 × 25 squares in 24 branches of magic around an empty centre (16 great, 8 minor);
-  - every potion is one square;
-  - the cauldron is a skill game that sets the odds.
-  - The Table is brass and silver instruments, no chalk (Albert, 28 October).
-  - The witch's-night coin system in `docs/BREWING.md` is superseded; its darkness and its choices at the door still stand.
-- **Next steps:** Albert plays 0.4 and says what to change. Open after that: the other plants (the ten in `plants.json`), finding potions with incense, quantities for stronger potions, customers and stories; the earlier vertical-slice plan (hands, hearth, balance, lectern, door).
+- **Build 0.5, "The Witch's Night"** (Windows zip and Android APK, 10 November). The prototype became a game:
+  - **The night.** A title page, then five nights. Callers knock at the door as the night candle burns. Each names a trouble and waits for one bottle. Snuffing the candle brings dawn, and a note for each caller says what the answer did.
+  - **Stakes.** Silver (a number), goodwill and reputation (shown only as how the lane treats you), a tithe on the third dawn, the torches at goodwill 0, an epilogue after night 5. Saved at every dusk.
+  - **Scarcity.** Two cuttings a plant a night; a 14-notch candle that burns one notch per station try and per brew.
+  - **The people.** 23 callers with 361 endings, in threads that cross: the miller's cow, Agnes and Jory, the manor's marriage, Brother Anselm and the hag in Harrow Wood (who is Ellen Wray, the player's teacher), the bailiff's child, the sweating sickness in the low farms. Each has a woodcut portrait and a line they only say under Truth.
+  - **Finding potions.** E.W.'s book on the lectern (three recipes, three rhymes, lore that is partly a square off); tin proofs to plan with; incense that searches nine squares; a pedlar who sells incense, seed for four more plants, and a trigon.
+  - **Feel.** Every panel in IM Fell English on paper; sounds from the 2D game's synthesised set; calmer tones in the room; the snow lane and the village's lights through the hatch; a title picture.
+- **Tested by bots only.** `nightdemo` (the whole shape of the game, including waking at the last dusk and playing to the last page) and `inputprobe` (keys, mouse and touch through the real input paths) pass every check. `tools/story_sim.py` finds no holes in the story over 20,000 random playthroughs.
+- **Not tested:** by a person; on a real PC, tablet, GPU or speaker. Nobody has heard it. Balance (how hard a night is) is a first guess.
+- **Albert has not played 0.4 or 0.5 yet.** His list of decisions to confirm is at the end of `docs/DIRECTION.md`.
+
+### Waiting on Albert
+
+- Playing 0.5, and the nine points at the end of `docs/DIRECTION.md`.
+- The open questions carried from before: should rim potions need more than three Ingredients (`REGIONS.md`); what the Store, Greenhouse and loft are for now that the game lives at the Lab's door.
+
+### Known rough edges in 0.5
+
+- The stations' apparatus and the callers' figures are simple shapes built in code.
+- Furniture can be walked through, except where an invisible box was added.
+- Quitting mid-night loses that night (the game saves at dusk).
+- The panels are IMGUI: no animation, text a little soft at some sizes.
+- On night 1 a player who fails Fermentation twice with one plant can't make Invisibility that night. That may be too harsh for a first night.
 
 ## The Godot game (2D)
 

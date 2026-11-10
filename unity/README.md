@@ -1,13 +1,27 @@
 # Simples in 3D: the Unity project
 
-The first-person 3D version of Simples: the Lab, printed as a linocut on
-cream paper, where plants are harvested, Ingredients made at six stations,
-brews planned on the brass Alchemy Table and made in the cauldron. Outdoors
-is cut in indigo, the house in bistre, flames in amber, and only plants,
-potions and the Table's metals in colour. The design is in
-`docs/LAB_DESIGN.md`, `docs/ALCHEMY.md`, `docs/REGIONS.md` and
-`docs/MINIGAMES.md`. The Godot game in `game/` stays as the reference for
-the systems.
+The game: a first-person herbalist's house in deep winter, printed as a linocut
+on cream paper. By night people knock at the door; you cut plants, work them at
+six stations, plan a brew on the brass Alchemy Table, cook it in the cauldron,
+and hand one bottle through the hatch. Outdoors is cut in indigo, the house in
+bistre, flames in amber, and only plants, potions and the Table's metals in
+colour.
+
+Start with the repo's `CLAUDE.md` (setup, commands, code map, gotchas). What the
+game is: `docs/DIRECTION.md`. What to build next: `docs/ROADMAP.md`. This file
+keeps the details of how the look is made, the builds, and the Android notes.
+
+## Builds given to Albert
+
+| Build | Date | What it is |
+| --- | --- | --- |
+| Look test 0.1 to 0.3 | 25 to 26 Oct 2026 | A walkable corner of the Lab in the print look. Bistre chosen as the house ink. |
+| 0.4-prototype | 29 Oct 2026 | The bigger Lab; six plants, six path minigames, the Alchemy Table, the cauldron, a bottle. |
+| 0.5-witchs-night | 10 Nov 2026 | The game: five nights of callers at the door, the candle, dawn's notes, silver and goodwill, E.W.'s book, proofs and incense, portraits, sound. |
+
+For a new build: bump `bundleVersion` (twice) and `bundleVersionCode` in
+`Assets/Simples/Editor/BuildPlayer.cs`, run `tools/unity/release.sh <version>`,
+and add a row here.
 
 - **Unity 6000.3.27f1 LTS** with URP 17.3 and the Input System.
 - Modules: Linux (for testing here), Windows and Android build support.
@@ -68,6 +82,12 @@ the systems.
   but not the eye, so what you look at, click or tap is behind them.
 
 ## Commands
+
+The everyday ones are scripts: `tools/unity/build.sh` (scene and Linux test
+player), `tools/unity/run.sh <nightdemo|inputprobe|stationdemo|tabledemo|tour>`
+(a test mode, with its log and screenshots in `unity/Builds/test/<mode>/`),
+`tools/unity/release.sh <version>` (tests, Windows zip, Android APK). What they
+run underneath:
 
 Run with no display under `xvfb-run -a -s "-screen 0 1920x1200x24"`; `UE`
 is the editor binary (`~/Unity/Hub/Editor/6000.3.27f1/Editor/Unity`).

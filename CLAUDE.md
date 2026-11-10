@@ -1,159 +1,152 @@
 # CLAUDE.md: working on Simples
 
-Read this first, then `docs/STATUS.md` for where things stand and what to do next.
+Read this first. Then, in order: `docs/STATUS.md` (where things stand), `docs/DIRECTION.md` (what the game is), `docs/ROADMAP.md` (what to do next).
 
 ## What this is
 
-**Simples** (working title; earlier "The Herbalist") is a 2D herbalism and potion-making game for an Android tablet in landscape. Albert (the owner) installs APKs by hand. The pitch: "PotionCraft, but cooler, with plant tending", and later "Papers Please as a village herbalist". The original idea is in `docs/GDD_original_herbalist.md`. The design document and the full per-version build log are in `docs/DESIGN.md`.
+**Simples** is a first-person 3D game for PC and Android, built in Unity: "Papers, Please as a village herbalist". You are a valley's new herbalist in deep winter. By night people knock at your door and name a trouble. You cut plants, work them at six stations, plan a brew on the brass Alchemy Table, cook it in the cauldron, and hand one bottle through the hatch, or shut the door. At dawn a note tells you what your answer did. The world is printed as a linocut: bistre ink indoors, navy outdoors, amber for flame, colour only for living things and magic.
 
-Core loop:
-- **Grow:** plants grow from genomes and are drawn procedurally. They sway, droop when thirsty and lean toward the light. Each has a lookalike twin that differs by one or two traits.
-- **Harvest and prepare:** pick leaves, flowers, sprigs or roots, then chop, grind, dry, steep or ferment them.
-- **Brew:** the cauldron has a hidden temperament state (hot/cold × wet/dry, after Culpeper). A virtue only "wakes" when the brew sits in that virtue's zone. The state shows as colour, thickness, bubbles and scent wisps, never as numbers.
-- **Answer the village:** villagers knock at the door with requests that have several valid answers. A note the next morning tells you how it went.
+Albert (the owner) installs builds by hand on a Windows PC and an Android tablet. He directs; Claude builds.
 
-### Design rules (from the GDD; keep them)
+There are two games in this repo:
+- **`unity/`: the game.** All new work goes here. Current build: 0.5, "The Witch's Night".
+- **`game/`: the earlier 2D game in Godot** (0.41, last released October 2026). It is kept as a reference for ideas and for its synthesised sounds. Don't develop it unless Albert asks. Its notes are at the end of this file.
 
-- **The game never records knowledge for the player.** No auto-labels and no journal of discoveries. The player writes labels and notes by hand (finger strokes) and can use stamps (✓ ? ✗).
-- **No health bars or numbers for hidden state.** Read the plant or the brew by eye.
-- **Doubt at every step:** lookalike twins and partly-wrong lore.
-- **Mistakes stay soft or ambiguous.** Nobody dies on screen.
-- **Relaxed pace:** a day/night cycle, but no real-time timers or rush.
-- **Writing tone:** Kiki's Delivery Service mood with Ursula K. Le Guin's quiet prose. Keep the herbalist's gender open, and never use "missus" or similar.
-- **Leave these open (ask Albert):** the third resource (besides money and reputation), how dark mistakes may get, music, label style, the art style (being redone, see STATUS) and which tablet.
+### Design rules (keep them)
+
+- **A bottle is an answer to a story.** Callers name a trouble, never a potion. Each has several good answers and no right one; every other bottle still does something.
+- **Nothing is timed.** The night candle burns only when the player works. No real-time pressure anywhere.
+- **Hidden state is never a number.** Goodwill and reputation show only in how the valley treats you. Silver is the one number.
+- **The Table records what was made, never what it did.** Knowledge of people and consequences lives in the player's head, and survives the torches.
+- **The player never leaves the house.** The valley exists in what callers say.
+- **Writing:** Ursula K. Le Guin's quiet with Papers, Please's sting. Plain words, past tense, the last sentence turns. Never give the herbalist a gender, age or face; people call them "simpler". `docs/WRITING_CALLERS.md` is the guide.
+- **The look:** two inks and paper. Amber only for flame. Don't add greys, gradients or screen-space marks.
+- **Ask Albert** before: adding a room, changing a design rule, softening or cutting a dark ending, changing the potions' names or squares.
 
 ## Repo layout
 
 ```
-game/                Godot 4.7 project (open this folder in Godot)
-  project.godot      GL Compatibility renderer, base 1920x1200 landscape, touch emulated from mouse
-  export_presets.cfg Android preset (keystore fields left empty on purpose, see below)
-  scenes/garden.tscn the main (only) scene; scripts build everything at runtime
-  scripts/           all game code (see the map below)
-  shaders/           liquid, dip, senses (screen effects), woozy
-  assets/art|audio|fonts  imported game assets (*.import files are committed)
-  tests/             SceneTree test scripts (print-based), run headless or under xvfb
-tools/               art and audio generators, image cut-out helpers, test runner
-art/                 art SOURCES: raw generated images and their prompt logs (not used at runtime)
-docs/                DESIGN.md (design doc and build log), STATUS.md, original GDD, old style studies
+unity/                      the Unity project (6000.3.27f1, URP, Input System)
+  Assets/Simples/
+    Scripts/Night/          the game round the room: nights, callers, the door, candle, book, HUD, sounds, look of panels
+    Scripts/Alchemy/        the alchemy: data, Table, stations and their minigames, cauldron, plants, bottles; test bots
+    Scripts/                walker, print globals, hint
+    Editor/                 LabSceneBuilder (builds the scene), BuildPlayer, Capture
+    Shaders/                the print shaders
+    Data/                   plants.json, potions.json, regions.json, Callers/callers_*.json
+    Resources/              Audio (ogg), Fonts (IM Fell English), Portraits (callers' woodcuts), Title.png
+    Models/                 LabRoom.fbx (made by tools/blender/unity/lab_room.py)
+  Assets/Scenes/Lab.unity   the one scene; never edit it by hand: LabSceneBuilder writes it
+  Builds/                   build output and test output (ignored by git)
+tools/
+  unity/                    build.sh, run.sh, release.sh
+  alchemy/                  the Table's arithmetic and checks (exact.py, check_grimoire.py, potions.py, ...)
+  blender/                  the room's model; concept renders
+  check_callers.py          checks the callers' files
+  story_sim.py              plays the story with dice to find holes
+  gen.py                    image generation (Vertex AI); sfx*.py, music.py: sound synthesis
+docs/                       DIRECTION, ROADMAP, STATUS, WRITING_CALLERS, ALCHEMY, REGIONS, MINIGAMES, ...
+art/                        art sources and screenshots (not used at runtime)
+game/                       the Godot 2D game (reference)
 ```
 
 ## Setup
 
-- **Godot 4.7.2 stable** (`godot` on PATH) with the matching export templates (4.7.2.stable).
-- **For Android export:**
-  - an Android SDK, and JDK 17 or 21;
-  - in Godot's editor settings, set `export/android/android_sdk_path` and `export/android/java_sdk_path`;
-  - a debug keystore for debug builds.
-- **The release keystore is not in the repo, and never should be.**
-  - Albert has it, with its user and password, in the project backup zip from the Cowork session (`keys/simples-release.keystore`).
-  - The package is `org.karoteno.simples`. A new APK only installs over the old one if it is signed with the same key.
-  - Supply it to Godot through environment variables:
-  ```
-  export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=/path/to/simples-release.keystore
-  export GODOT_ANDROID_KEYSTORE_RELEASE_USER=...
-  export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=...
-  ```
-- **Tests:** `xvfb-run` (any X virtual framebuffer).
-- **Tools:**
-  - Python 3 with numpy, pillow, scipy and scikit-image.
-  - `ffmpeg` for the audio scripts.
-  - The `gcloud` CLI for `tools/gen.py`, signed in to a Google Cloud project with Vertex AI enabled.
-    - In a cloud session, run `gcloud auth login --no-launch-browser` (its stdin from a FIFO held open in the background), give Albert the link, and feed it the code he pastes back. Then run `gcloud config set project ...`; `gen.py` uses that project.
-    - Unset `CLOUDSDK_AUTH_ACCESS_TOKEN` first: the environment sets one that overrides the login (`gen.py` drops it itself).
-    - Alternatives: a service-account key in `SIMPLES_GCP_KEY`, or `SIMPLES_GCP_PROJECT` with any logged-in gcloud.
+- **Unity 6000.3.27f1** at `~/Unity/Hub/Editor/6000.3.27f1/Editor/Unity`, with Linux, Windows and Android build support. Licence: `unity auth login` (Albert taps the link), then `unity license activate --personal`.
+- **`xvfb-run`** for running the editor and the Linux player with no display.
+- **Blender** (headless) for the room model; **Python 3** with numpy and pillow for tools.
+- **Android:** the build is signed with Unity's debug key (`~/.android/debug.keystore`). A new APK only installs over the old one if that keystore is the same, so keep it. The Gradle proxy settings are in `unity/README.md`.
+- **Vertex AI** (`tools/gen.py`): `gcloud auth login --no-launch-browser` with its stdin from a FIFO, give Albert the link, feed it the code he pastes back. Unset `CLOUDSDK_AUTH_ACCESS_TOKEN` first.
 
-## Build and run
+## Build and test
 
 ```bash
-cd game
-godot --headless --import            # after cloning, or after adding a class_name script or an asset
-godot --path .                       # run on desktop (mouse = touch)
-godot --headless --check-only -s scripts/foo.gd   # quick syntax check of one script
+tools/unity/build.sh                 # rebuild the scene and the Linux test player (about 4 minutes): BUILD OK, or the errors
+tools/unity/run.sh nightdemo         # a bot plays the whole game's shape: about 40 checks, screenshots
+tools/unity/run.sh inputprobe        # keyboard, mouse and touch events through the real input paths: about 27 checks
+tools/unity/run.sh stationdemo       # harvest, the six stations, the cauldron, by bot
+python3 tools/check_callers.py       # the callers' files: format, names, coverage
+python3 tools/story_sim.py           # 20,000 random playthroughs of the story: holes, balance
+python3 tools/alchemy/check_grimoire.py   # what E.W.'s book claims, against the data
+tools/unity/release.sh 0.6           # tests, then Windows zip and Android APK in unity/Builds/
 ```
 
-To build the APK:
-1. Bump `version/code` (an integer, +1 each build; 0.41 was 44) and `version/name` in `game/export_presets.cfg`.
-2. Run:
-   ```bash
-   cd game && godot --headless --export-release "Android" ../build/simples-0.42.apk
-   ```
+- **A change is done when `nightdemo` and `inputprobe` both print "all checks passed".** Output and screenshots go to `unity/Builds/test/<mode>/`. Look at the screenshots for anything visual.
+- **The bots:** `NightDemo` calls the game's own methods (it tests rules). `InputProbe` feeds events into the Input System (it tests that keys, clicks and taps reach things). A feature needs a check in one or both.
+- **The look, quickly:** the editor can render poses without building a player (30 seconds):
+  ```bash
+  . tools/unity/common.sh
+  editor Capture.Run capture -scene Assets/Scenes/Lab.unity -out $OUT/look/v.png -w 960 -h 600 -poses "0,1.6,3.2,180,4"
+  ```
+  It shows only the model; things built in code at run time (the Table, stations, door) aren't there.
+- **Releasing:** bump `bundleVersion` (twice) and `bundleVersionCode` in `Editor/BuildPlayer.cs`, run `tools/unity/release.sh <version>`, give Albert the zip and the APK, add a row to the builds table in `unity/README.md`, update `docs/STATUS.md`.
 
-`build/` is ignored by git. Give Albert the APK as a GitHub release asset or another direct download.
+## Code map (`unity/Assets/Simples/Scripts`)
 
-## Tests
+**Night/** (namespace `Simples`)
+- `Game.cs`: `Rules` (every tuning number), `SaveData`, `Game` (state, flags, save and load, the candle).
+- `Night.cs`: the game's shape. Phases: Title, Dusk, Night, Dawn, Over, Epilogue, Paused. `BeginNight`, `Answer`, `Buy`, `Sleep` (resolves endings, the tithe, goodwill). It also draws the pages between nights.
+- `Callers.cs`: loads `Data/Callers/callers_*.json`; `Callers.For(night)` and `Callers.Match(caller, potion)`.
+- `Door.cs`: the hatch (a `Workplace`): the talk, giving a bottle, the pedlar's wares, a cup of Truth, portraits. `CallerFigure.cs` builds the figure in the snow.
+- `Candle.cs`, `Grimoire.cs` (the book's pages are in the code), `Hud.cs`, `Ui.cs` (the one place panel styles are made), `Sfx.cs` and `Ambience.cs`.
+- `NightDemo.cs`: the bot.
 
-```bash
-tools/run_tests.sh                    # full regression list (tools/regression_tests.txt), ~15-20 min on 2 cores
-tools/run_tests.sh skim_test steep_test
-# one test by hand:
-cd game && SIMPLES_SAVE=/tmp/x.save xvfb-run -a -s "-screen 0 1920x1200x24" \
-  godot --rendering-driver opengl3 --resolution 1920x1200 -s res://tests/skim_test.gd
-# random-input soak (run 2 different seeds before a release):
-cd game && MONKEY_SEED=1 MONKEY_SECS=200 SIMPLES_SAVE=/tmp/m.save godot --headless -s res://tests/monkey_test.gd
-```
+**Alchemy/** (namespace `Simples.Alchemy`)
+- `AlchemyData.cs`: plants, paths, potions, regions; `Place` (where an Ingredient lies) and `SquareOf`.
+- `AlchemyTable.cs` and `TableView.cs`: the brass Table: tokens, proofs, compass, nails, threads, enamel, hints, incense; and using it.
+- `Workplace.cs`: anything you walk up to and use (E, click or tap; Esc leaves). `Station.cs` is a path's station; `Calcination.cs` to `Sublimation.cs` are the six minigames; `CauldronGame.cs` brews.
+- `Plant.cs`, `Bottles.cs` (the shelf's list) and `Bottle.cs`, `Brew.cs`, `MeshKit.cs` (builds meshes in code with what the print shaders need).
+- `StationDemo.cs`, `InputProbe.cs`, `TableDemo.cs`, `Tour.cs`, `TestKeys.cs`: test bots and aids.
 
-- A test passes when its log ends `exit 0` and contains no `SCRIPT ERROR`.
-- Tests print what they observe. They don't assert, so **read the output** of any test touching what you changed.
-- Many tests save screenshots to `/tmp/<name>shots/`. Look at them for anything visual.
-- `SIMPLES_SAVE` points the save file elsewhere, so tests never touch a real save and can run in parallel.
-- `MONKEY_TRACE=1` prints every monkey step.
-- Files named `*_shot*.gd` and `perf_*.gd` are one-off screenshot and profiling scripts, not regression tests.
+**The scene** is written by `Editor/LabSceneBuilder.cs` from `Models/LabRoom.fbx`: it places lights, walls, the player, and every code-built thing at a marker exported from Blender (`Door`, `Candle`, `Lectern`, `Table`, `Cauldron`, `Station_*`, `Plant_*`). To move something, change the marker in `tools/blender/unity/lab_room.py`, re-export, rebuild.
 
-## Code map (game/scripts)
+## Content
 
-- **`garden.gd`: the central controller.**
-  - Builds the world as one horizontal strip of rooms: glasshouse | hearth | shop | lane | river, with the cellar placed beyond the strip at `world_w + 800`.
-  - Owns touch handling. `_down` claims a touch by giving it a `role`; `_move` and `_up` dispatch on that role. Hearth roles are forwarded to `hearth.claim/move/up`.
-  - Also owns edge-panning, room navigation (`RoomNav`, `_go_room`, `go_down`/`go_up` for the cellar), sleep (`_sleep()`, plus the morning callback that runs every `night()`), weather and seasons, the cat, birds, bees and saving triggers.
-  - **To add a new touchable object:** add its role to the `move`/`up` dispatch lists, and, if it can be held near the screen edge, to the edge-pan and "keeps to finger" lists.
-- **Rooms:**
-  - `hearth.gd`: worktable, cauldron, fire, bottles, crock, still, stores, instruments, skimmer, steeping jars, almanac, trapdoor.
-  - `shop.gd`: door, visitors, counter, mail, pedlar, post box, notes.
-  - `lane.gd`, `river.gd`, `cellar.gd` (Cellar extends Lane).
-- **Plants:**
-  - `genome.gd`: `SPECIES` and their twins. A twin's id is the base id plus "2". Also flame, water and taste tests, smells, and hybrids.
-  - `plant.gd`: growth, needs, drawing, slugs, ladybirds and a frame-skip for idle plants.
-  - `plant_art.gd`, `herb.gd` (a harvested piece), `pot.gd`.
-- **Brewing:**
-  - `brew.gd` is the hidden state. It holds parts, the temperament point, strengths, virtues awake, bane (harm), impurity and scum, honey and spirit.
-  - `cauldron.gd` makes it visible, with dye swirls, bubbles, wisps and the scum layer.
-  - Related: `crock.gd` (fermenting), `alembic.gd` (still), `steep_jar.gd` (tinctures), `mortar.gd`, `board.gd`, `rack.gd` (drying).
-- **Village:**
-  - `requests.gd`: `LIST` holds every request. Fields: `accept`, plus the condition flags avoid, mild, pure, aged, keeps, sweet, clear, dusk and post. Threads are chained with `after`. Some requests carry specimen, wants or tool fields.
-  - `judge()` returns verdict strings; `REP` holds reputation per verdict.
-  - Notes come back the next morning via `shop.night()`.
-- **Paper:** `paper.gd` holds every writing surface: notebook, bottle and jar labels, the herbal's margins, the almanac and notes. Strokes are stored normalised to their rect.
-- **Save:** `save.gd`, with `save()` and `load_into()`.
-  - It writes to `PATH.tmp` and then renames over the real file.
-  - On load, a damaged file falls back to `PATH.bak`, the copy made at the last good load.
-  - **Old saves must keep loading:** always read with `.get(key, default)`.
-- **Other:**
-  - `herbal.gd`: E.W.'s old herbal. **Only append new pages at the end**, because players' margin notes are stored by page index.
-  - `snd.gd` (sound helpers), `weather.gd`, `seasons.gd` (4 seasons × 16 days), `senses.gd` (taste and smell text, screen effects), `settings.gd`.
+- **Callers:** `Data/Callers/callers_*.json`. One file per thread; the game reads them all. Format and voice: `docs/WRITING_CALLERS.md`. After any change: `python3 tools/check_callers.py && python3 tools/story_sim.py`.
+- **What callers say under Truth:** `callers_truths.json`. **News and the epilogue:** `callers_news.json`. **The pedlar:** `callers_pedlar.json`.
+- **Portraits:** `Resources/Portraits/<caller id>.png` (or the id's first word: `agnes.png` serves `agnes_widow`). 384 × 512, exactly two colours (ink `#36271D`, paper `#F1EAD9`). How they were made: `art/portraits/` if present, else the brief in git history of `docs/PLAN.md`'s night.
+- **The book:** `Grimoire.Pages`. Its recipes and squares are listed again in `tools/alchemy/check_grimoire.py`: change both together.
+- **Potions and squares:** `Data/potions.json`, written by `tools/alchemy/potions.py`. Don't move a potion without Albert.
 
 ## Gotchas (each one cost real time)
 
-- **Looping audio volume.** Always use `Snd.set_vol(player, db)` to change it per frame. Setting `volume_db` every frame on playing streams crashed the audio mixer thread (a use-after-free). The helper only applies real changes and pauses inaudible loops.
-- **Type inference.** GDScript fails to parse when a type can't be inferred from Variant/Dictionary values. Use explicit types (`var x: float = d.get(...)`).
-- **New `class_name` script or new asset:** run `godot --headless --import` before tests, or the class or resource won't resolve.
-- **`get_meta(name, null)`** logs an error when the meta is missing. Check with `has_meta` first.
-- **Positions:** things on the floor under the hearth worktable report the table top as their surface (`hearth.surface_y`), so a loose item there pops up onto the table.
-- **Machine speed:** on a 2-core machine the full regression takes about 15–20 minutes. Run tests in two lanes (the runner does) and don't edit scripts while a suite runs, because each test loads the scripts when it starts.
+- **One MonoBehaviour per file, named as its class.** Otherwise the scene saves a broken reference and the player dies with "level0 is corrupted".
+- **Never edit scripts or assets while a build runs.** Each editor step compiles what is on disk when it starts.
+- **Only one editor at a time** on the project. `build.sh`, `release.sh` and `Capture.Run` can't overlap.
+- **A point on a line between two squares belongs to the lower square.** One brew in twenty lands exactly on a line. `AlchemyData.SquareOf` and `tools/alchemy/exact.py` agree on this; never compute a square another way.
+- **The invisible walls are on the Ignore Raycast layer.** They stop the walker, not the eye. A new blocker on the default layer will make the thing behind it unusable (this hid the cauldron once).
+- **The flame shader prints faces seen square-on as bare paper.** A flat lit window disappears; make lights round.
+- **IMGUI rich text** knows `<b>`, `<i>` and `<size=N>` in pixels only. Call `Ui.Begin()` first in every `OnGUI` and use `Ui`'s styles.
+- **Statics survive a scene reload** ("wake at the last dusk" reloads the scene). Reset them in `Workplace.Forget` or re-init them in `Start`, as `Bottles.Init` does.
+- **`JsonUtility`** leaves missing arrays null: check before looping. It can't read a bare list or a dictionary.
+- **Software GL is slow** here (1 to 10 frames a second). Bots must wait on game time, and a perfect-timing bot needs a wide window.
+- **Under xvfb the Input System switches devices off** at start: `TestKeys.ListenWithoutFocus` switches them on. Fake X input doesn't reach the game; `InputProbe` feeds the Input System directly.
+- **Disk is tight** (about 2.5 GB free). `unity/Library` is 7.7 GB and must stay. Delete `unity/Builds/*/*DoNotShip*` and old zips first.
+- **The container can restart.** Commit and push after every finished step. Background agents and builds die with it; files don't.
+- **`git checkout unity/ProjectSettings/ProjectSettings.asset`** after a Linux build if it shows as changed (the build flips `runInBackground`); `build.sh` does this.
 
-## Art and audio pipeline
+## Art and audio
 
-- **Images:** `tools/gen.py out.png <aspect> <size> '<prompt>' [ref.png ...]` calls Vertex AI's `gemini-3-pro-image`.
-  - Props are painted on pure white. `tools/cutout_border.py in out width` removes the background.
-  - Glassware is painted with a flat magenta inside. `tools/glass_cut.py in out height` cuts it out and prints the inside polygon as JSON for drawing liquid behind the glass.
-  - Backgrounds are imported as lossy (quality 0.85) to keep the APK small.
-  - The current look is "gouache storybook". Albert **does not want this style for the real game**; see STATUS.
-- **Audio:** sounds are synthesised. Run `python3 tools/sfxN.py game/assets/audio` (it needs `tools/sfx.py` next to it). `tools/music.py` makes the music stems.
+- **The room:** `tools/blender/unity/lab_room.py` builds, bends and bakes it, then exports the FBX:
+  ```bash
+  xvfb-run -a blender -b --factory-startup --python tools/blender/unity/lab_room.py -- unity/Assets/Simples/Models/LabRoom.fbx
+  ```
+- **Things that move or are worked** are built in code with `MeshKit` (see `Candle.cs` for a small example). `MeshKit.Ink(tone, class)` paints ink surfaces; `.Outside()` prints them in the night's navy.
+- **Tone:** `PrintGlobals` (exposure 2.0, paper above 0.45). Try settings with `Capture.Run -tones "name=exposure,paperAbove"`.
+- **Images:** `python3 tools/gen.py out.png <aspect> <size> '<prompt>' [ref.png ...]` (Vertex AI). For the game's look, ask for a linocut in the exact inks, then reduce to those colours by threshold.
+- **Sounds:** synthesised by `python3 tools/sfxN.py <out dir>` (needs `tools/sfx.py` beside it); the set used is copied to `unity/Assets/Simples/Resources/Audio`. Play with `Sfx.Play("name")`.
 
 ## Working with Albert
 
-- **Each release:**
-  - Every playable step ends as an installable APK with a short summary.
-  - Add a row to the "Build log" table in `docs/DESIGN.md`.
-  - Update `docs/STATUS.md`.
+- **Every playable step ends as a build he can install,** with a short summary: what's new, what to try, what isn't tested.
+- **Say what was not tested on real hardware.** Nothing here has speakers, a GPU or a touch screen.
+- **Decisions he hasn't made:** make them, write them under "For Albert to confirm" in `docs/DIRECTION.md`, go on.
 - **Secrets:** never commit keystores, passwords, tokens or cloud credentials. An old GitHub token was once pasted into chat; it must never be used.
+
+## The Godot 2D game (`game/`, reference only)
+
+- Godot 4.7.2; open `game/` in the editor. Design and build log: `docs/DESIGN.md`. Its status is the lower half of `docs/STATUS.md`.
+- Run: `cd game && godot --headless --import && godot --path .`
+- Tests: `tools/run_tests.sh` (15 to 20 minutes); one test: `cd game && SIMPLES_SAVE=/tmp/x.save xvfb-run -a -s "-screen 0 1920x1200x24" godot --rendering-driver opengl3 --resolution 1920x1200 -s res://tests/skim_test.gd`
+- APK: bump `version/code` and `version/name` in `game/export_presets.cfg`, then `godot --headless --export-release "Android" ../build/simples-0.42.apk`. The release keystore is not in the repo; Albert has it (package `org.karoteno.simples`).
+- Worth stealing from it: plant genomes and lookalike twins (`game/scripts/genome.gd`), hand-written labels and notes (`paper.gd`), the cat, weather and seasons, the sound synthesis.
