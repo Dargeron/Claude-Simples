@@ -46,6 +46,7 @@ namespace Simples
 		float nightBegan, pageBegan;
 		Vector2 scroll;
 		static string pending;          // what to do once the scene has loaded again: "new" or "continue"
+		static bool modeSet;
 
 		static readonly string[] Ordinal = { "", "first", "second", "third", "fourth", "fifth", "sixth", "seventh" };
 		static readonly string[] Dusk =
@@ -71,10 +72,15 @@ namespace Simples
 		void Awake()
 		{
 			Instance = this;
-			string[] a = System.Environment.GetCommandLineArgs();
-			foreach (var s in a)
-				if (s == "-stationdemo" || s == "-tabledemo" || s == "-inputprobe" || s == "-tour" || s == "-autocapture" || s == "-nightdemo" || s == "-testkeys")
-					TestMode = true;
+			if (!modeSet)
+			{
+				// decided once: a test may leave test mode (StartForTest), and stays out of it when the scene loads again
+				modeSet = true;
+				string[] a = System.Environment.GetCommandLineArgs();
+				foreach (var s in a)
+					if (s == "-stationdemo" || s == "-tabledemo" || s == "-inputprobe" || s == "-tour" || s == "-autocapture" || s == "-nightdemo" || s == "-testkeys")
+						TestMode = true;
+			}
 		}
 
 		IEnumerator Start()
@@ -616,6 +622,9 @@ namespace Simples
 				else SetPhase(dawnLeadsTo);
 			}
 		}
+		/// What the torches page's first button does.
+		public void WakeAtLastDusk() => Reload("continue");
+
 		public void StartForTest()
 		{
 			TestMode = false;

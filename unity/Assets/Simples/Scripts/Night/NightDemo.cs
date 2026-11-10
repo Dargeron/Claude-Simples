@@ -15,7 +15,8 @@ namespace Simples
 	public class NightDemo : MonoBehaviour
 	{
 		string prefix;
-		int failures, shots;
+		int failures;
+		static int shots, pass;      // static: the bot goes on after the scene is loaded again
 
 		IEnumerator Start()
 		{
@@ -25,6 +26,11 @@ namespace Simples
 					prefix = a[i + 1];
 			if (prefix == null)
 				yield break;
+			if (pass == 1)
+			{
+				yield return AfterWaking();
+				yield break;
+			}
 			var night = Night.Instance;
 			var table = AlchemyTable.Instance;
 			var door = FindAnyObjectByType<Door>();
@@ -196,6 +202,66 @@ namespace Simples
 			Check("with no goodwill left, the torches come", night.phase == Night.Phase.Over);
 			yield return Shot("torches");
 
+			Debug.Log("NightDemo: first part: " + (failures == 0 ? "all checks passed" : failures + " checks FAILED"));
+			// "wake at the last dusk": the scene loads again and the bot goes on in AfterWaking
+			pass = 1;
+			firstFailures = failures;
+			night.WakeAtLastDusk();
+		}
+		static int firstFailures;
+
+		/// The second part, in the scene loaded again from the save: what was kept, then the rest of
+		/// the chapter played with whatever bottles come to hand, to its last page.
+		IEnumerator AfterWaking()
+		{
+			failures = firstFailures;
+			yield return new WaitForSeconds(1.5f);
+			var night = Night.Instance;
+			var table = AlchemyTable.Instance;
+			var candle = FindAnyObjectByType<Candle>();
+			Check("waking at the last dusk brings back the second night", night.phase == Night.Phase.Dusk && Game.S.night == 2 && Game.S.silver == 77 && Game.S.goodwill > 0);
+			Check("the Table kept its marks", table.found.Contains(new Vector2Int(16, 19)) && Game.S.hints.Contains("Q9") && Game.S.proofs.Count == 3);
+			night.TurnPage();
+			yield return new WaitForSeconds(0.6f);
+			Check("the night goes on, the walker free", night.phase == Night.Phase.Night && GetComponent<FirstPersonWalker>().enabled);
+
+			string[] hand = { "Sleep", "Healing", "Cleansing", "Night Vision", "Truth", "Luck", "Boldness", "Forgetting", "Protection", "Growth", "Strength" };
+			int k = 0, guard = 0;
+			while (night.phase == Night.Phase.Night && guard++ < 6)
+			{
+				int n = Game.S.night;
+				foreach (var v in night.tonight)
+				{
+					if (v.caller.IsPedlar)
+						continue;
+					v.state = Night.State.AtDoor;      // they have all knocked
+					if (k % 4 == 3)
+						night.Answer(v, -1);
+					else
+					{
+						Bottles.Add(hand[k % hand.Length], false, false);
+						night.Answer(v, Bottles.List.Count - 1);
+					}
+					k++;
+				}
+				candle.Snuff();
+				yield return new WaitForSeconds(1.4f);
+				Debug.Log("NightDemo: dawn " + n + ": " + night.NotesText());
+				Check("dawn " + n + " has a note for every caller", night.NoteCount >= night.tonight.FindAll(v => !v.caller.IsPedlar).Count + 1);
+				yield return Shot("dawn" + n);
+				night.TurnPage();
+				yield return new WaitForSeconds(0.6f);
+				if (night.phase == Night.Phase.Dusk)
+				{
+					Check("night " + Game.S.night + " has two or three callers", night.tonight.FindAll(v => !v.caller.IsPedlar).Count >= 2);
+					night.TurnPage();
+					yield return new WaitForSeconds(0.4f);
+				}
+			}
+			yield return new WaitForSeconds(1.8f);
+			Check("the chapter ends on its last page (the thaw, or the torches)", night.phase == Night.Phase.Epilogue || night.phase == Night.Phase.Over);
+			Debug.Log("NightDemo: ended at " + night.phase + " after night " + Game.S.night + ", goodwill " + Game.S.goodwill + ", silver " + Game.S.silver + ", flags " + string.Join(",", Game.S.flags));
+			yield return Shot("lastpage");
 			Debug.Log("NightDemo: " + (failures == 0 ? "all checks passed" : failures + " checks FAILED"));
 			Debug.Log("NightDemo: finished");
 			Application.Quit();
