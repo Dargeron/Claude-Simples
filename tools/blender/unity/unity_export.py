@@ -87,11 +87,17 @@ def _subdivide(o, max_len):
 	bm.free()
 
 
+def _noise3(v):
+	"""A vector of three noise.noise samples. (noise.noise_vector gives different values on every run in
+	Blender 4.5, so every export bent the room differently; noise.noise is stable.)"""
+	return Vector((noise.noise(v), noise.noise(v + Vector((31.4, 0.0, 0.0))), noise.noise(v + Vector((0.0, 47.2, 0.0)))))
+
+
 def warp(p, big=0.045, small=0.008, seed=0.0):
-	"""The crooked field: a slow bend plus a little hand-made wobble."""
+	"""The crooked field: a slow bend plus a little hand-made wobble. The same on every run."""
 	q = p * 0.55 + Vector((seed, seed * 0.7, seed * 1.3))
-	d = noise.noise_vector(q) * big
-	d += noise.noise_vector(p * 3.1 + Vector((7.3, 1.1, seed))) * small
+	d = _noise3(q) * big
+	d += _noise3(p * 3.1 + Vector((7.3, 1.1, seed))) * small
 	return d
 
 

@@ -123,7 +123,7 @@ namespace Simples.Alchemy
 							news.Add("the " + p.plant + " seed has come up");
 					}
 					else
-						news.Add("the " + p.plant + " seed lay in dry soil and did not stir");
+						news.Add(p.stage == Sown ? "the " + p.plant + " seed lay in dry soil and did not stir" : "the " + p.plant + " sprout stood in dry soil and did not grow");
 				}
 				else
 				{
@@ -148,7 +148,7 @@ namespace Simples.Alchemy
 						news.Add("the " + p.plant + (p.vigour >= was + 2 ? " throve on the ash" : " grew stronger"));
 					else if (p.vigour < was)
 						news.Add("the " + p.plant + " weakened" + (mood == Mood.Parched ? " (it was parched)" : mood == Mood.Sodden ? " (it was drowning)" : stripped ? " (it was cut bare)" : ""));
-					if (p.vigour >= Rules.VigourMax && mood == Mood.Content && !p.seed)
+					if (p.vigour >= Rules.VigourMax && mood == Mood.Content && !stripped && p.aphids == 0 && !p.seed)
 					{
 						p.seed = true;
 						news.Add("the " + p.plant + " set seed; it lies in the saucer");

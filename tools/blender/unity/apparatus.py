@@ -20,6 +20,7 @@ Groups and pieces (a piece is what the game parents as one thing):
 	Sublimation    Sublimation, SubBellows, SubBellowsTop, SubBellowsLeather   (a hand bellows, hinged; optional)
 	Bellows        Bellows, BellowsTop, BellowsLeather   (by the great cauldron)
 	Garden         Pot, PotSaucer, PotSoil, Can, Bucket, BucketLadle, SeedTwist
+	Cauldron       CauldronJug, CauldronWhisk, CauldronSalt, CauldronTray, CauldronGlass   (the setting tools, in the Brew's frame)
 
 Each piece is joined into one object per material kind, named
 <Piece>__<Kind> (Ink, Living, Glass, Flame), under an empty named <Piece>;

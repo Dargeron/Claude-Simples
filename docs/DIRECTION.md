@@ -49,7 +49,7 @@ The bench under the west window holds ten pots: E.W.'s six plants and four empty
 |---|---|
 | **Vigour** | A plant bears as many cuttings a night as its vigour (1 to 5; E.W.'s plants start at 3). You count them on the plant: berries, flowers, roots. |
 | **Water** | Each plant likes its soil dry (Mandrake, Yarrow, Henbane, Rue), moist (Belladonna, Vervain, Mugwort, Hellebore) or wet (Fern, Wolfsbane). The soil's print shows its wetness (pale to black); a thirsty plant hangs its leaves, a drowning one yellows. The can is filled at the bucket and poured by holding E (or a finger) on a pot. The soil dries between nights. |
-| **Dawn** | Kept to its liking: +1 vigour. Parched or drowned: -1. Cut bare: -1. The dawn page has a line "On the bench". |
+| **Dawn** | Kept to its liking: +1 vigour. Parched or drowned: -1. Cut bare: -1. The dawn page has a line "On the bench". With `WetFar` 0.45, a dry-loving plant can never be parched (it bears drought; it drowns) and a wet-loving one can never drown (it parches in two dry days); the moist ones suffer either way. E.W.'s book says so. |
 | **Greenfly** | A plant that suffered (parched, drowned or cut bare) may catch greenfly at dawn, and they cross to its neighbours. While it has them it cannot grow, and two colonies or more weaken it; they multiply each dawn. Hold E (or a finger) on the plant to pick a colony off; nothing can be cut until it is clean. |
 | **Seed** | At full vigour, kept well, a plant sets one seed in its saucer. Picked up, it can be sown in any empty pot; the pedlar's seed works the same way. A sown seed in damp soil comes up at the next dawn and bears at the one after (vigour 2). |
 

@@ -24,7 +24,7 @@ namespace Simples
 		readonly List<Step> steps = new List<Step>();
 		readonly List<Transform> tags = new List<Transform>();
 		int at = -1;              // the step now; -1: no lesson; steps.Count: finished
-		float stepBegan, doneAt = -9f;
+		float stepBegan;
 		readonly HashSet<int> watered = new HashSet<int>();
 
 		/// Is the lesson running?
@@ -42,19 +42,19 @@ namespace Simples
 		}
 
 		static Night N => Night.Instance;
-		static Door TheDoor => FindAnyObjectByType<Door>();
-		static Pot PotOf(string plant)
+		// the things the tags hang on, found once (they never change while the scene lives)
+		Door door;
+		Pot[] pots;
+		Station crock;
+		CauldronGame cauldron;
+		WateringCan can;
+		Candle candle;
+		Door TheDoor => door;
+		Pot PotOf(string plant)
 		{
-			foreach (var p in FindObjectsByType<Pot>(FindObjectsSortMode.None))
-				if (p.State.plant == plant)
+			foreach (var p in pots)
+				if (p != null && p.State.plant == plant)
 					return p;
-			return null;
-		}
-		static Station StationOf(AlchemyData.Path path)
-		{
-			foreach (var s in FindObjectsByType<Station>(FindObjectsSortMode.None))
-				if (s.path == path)
-					return s;
 			return null;
 		}
 		static int Tray => AlchemyTable.Instance == null ? 0 : AlchemyTable.Instance.tokens.FindAll(t => !t.proof).Count;
@@ -64,6 +64,14 @@ namespace Simples
 
 		void Start()
 		{
+			door = FindAnyObjectByType<Door>();
+			pots = FindObjectsByType<Pot>(FindObjectsSortMode.None);
+			foreach (var s in FindObjectsByType<Station>(FindObjectsSortMode.None))
+				if (s.path == AlchemyData.Path.Fermentation)
+					crock = s;
+			cauldron = FindAnyObjectByType<CauldronGame>();
+			can = FindAnyObjectByType<WateringCan>();
+			candle = FindAnyObjectByType<Candle>();
 			var first = (System.Func<Night.Visit>)(() => N != null && N.tonight.Count > 0 ? N.tonight[0] : null);
 			steps.Add(new Step
 			{
@@ -84,7 +92,7 @@ namespace Simples
 				title = "Ferment them in the crock",
 				text = "Each plant is made an Ingredient at a station; the crock keeps Fire and Air. Choose a plant and Medium (one part makes one brass token), then lift the lid (click, tap or Space) at each peak of the foam. Three times, once for each plant. Each try burns a notch of the candle.",
 				done = () => Tray >= 3 || OnPlate >= 3 || brewed,
-				where = () => new[] { StationOf(AlchemyData.Path.Fermentation)?.transform },
+				where = () => new[] { crock != null ? crock.transform : null },
 			});
 			steps.Add(new Step
 			{
@@ -98,7 +106,7 @@ namespace Simples
 				title = "Brew at the cauldron",
 				text = "Light the fire. Pump the bellows until the brew shines and motes of its colour lift off it, and keep it so; drop the three tokens in from the tray on the rim while it shines. Then keep the dark point on its coloured square in the brass mirror, with the bellows, the jug, the whisk and the salt, till the sand runs out.",
 				done = () => brewed,
-				where = () => new[] { FindAnyObjectByType<CauldronGame>()?.transform },
+				where = () => new[] { cauldron != null ? cauldron.transform : null },
 			});
 			steps.Add(new Step
 			{
@@ -112,14 +120,14 @@ namespace Simples
 				title = "Water the plants",
 				text = "The plants want water, each its own measure: Mandrake, Yarrow, Henbane and Rue like it dry; Fern and Wolfsbane wet; the rest between. Take the can by the bench (E), fill it at the butt, and hold E on a pot. Pale soil is dry, black soil is wet. A plant kept to its liking, and not cut bare, gives more tomorrow.",
 				done = () => watered.Count >= 2,
-				where = () => new[] { WateringCan.InHand ? null : FindAnyObjectByType<WateringCan>()?.transform },
+				where = () => new[] { WateringCan.InHand || can == null ? null : can.transform },
 			});
 			steps.Add(new Step
 			{
 				title = "Snuff the candle",
 				text = "When the work is done, or the candle is burnt down, snuff it (the candle by the door) and sleep. The night ends, and the valley answers. That is all of it. The rest you will learn as I did: by doing it, and being wrong.",
 				done = () => N != null && N.phase != Night.Phase.Night && N.phase != Night.Phase.Paused,
-				where = () => new[] { FindAnyObjectByType<Candle>()?.transform },
+				where = () => new[] { candle != null ? candle.transform : null },
 			});
 			for (int i = 0; i < 3; i++)
 				tags.Add(MakeTag());
@@ -184,7 +192,6 @@ namespace Simples
 				Sfx.Play("page", 0.5f);
 				at++;
 				stepBegan = Time.time;
-				doneAt = Time.time;
 				if (at >= steps.Count)
 				{
 					PlayerPrefs.SetInt(SeenKey, 1);

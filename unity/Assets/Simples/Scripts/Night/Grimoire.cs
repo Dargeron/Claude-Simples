@@ -36,7 +36,7 @@ namespace Simples
 			// 2
 			"<b>Of the bench</b>\n\n" +
 			"A plant gives as many cuttings a night as it has strength. Kept to its liking and not cut bare, it grows stronger by morning; parched, drowned or stripped, it weakens.\n\n" +
-			"<i>Dry</i>: Mandrake, Yarrow, Henbane, Rue. <i>Wet</i>: Fern, Wolfsbane. The rest between.\n\n" +
+			"<i>Dry</i>: Mandrake, Yarrow, Henbane, Rue; they bear a drought, but drown. <i>Wet</i>: Fern, Wolfsbane; they cannot drown, but parch in two dry days. The rest between, and suffer either way.\n\n" +
 			"Pale soil is dry; black is wet. A thirsty plant hangs its leaves, a drowning one yellows. At its full strength, kept well, a plant sets seed in its saucer. Sow it in an empty pot and keep it damp: it comes up at dawn, and bears the dawn after.\n\nThe ash from the furnace is food: stir a pinch into the can when you fill it. Greenfly come to a weak plant and walk to the next; pick them off by hand.",
 			// 3
 			"<b>Of plants and paths</b>\n\n" +

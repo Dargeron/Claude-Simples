@@ -17,8 +17,10 @@ namespace Simples.Alchemy
 	///   Setting: the brass mirror shows the brew's point drifting near its square; the bellows push it
 	///     toward Fire, the water jug toward Water, the whisk toward Air, the salt toward Earth. Hold it on
 	///     its square till the sand-glass runs out, above all at the end.
-	/// Quality q weighs the three; success with chance q, a neighbouring (unknown) potion with chance
-	/// min(0.1, 1 - q), else a useless brew. A good brew is ladled into a bottle and corked.
+	/// Quality q weighs the three. On a square that holds a potion: success with chance q, else a
+	/// muddy, useless brew. On an empty square: with chance 1 - q the brew slips onto a neighbouring
+	/// square that holds a potion and makes it, unknown ("?"); else nothing takes form. (The only way an
+	/// unknown potion is made; see docs/ROADMAP.md for tuning it.) A good brew is ladled into a bottle.
 	public class CauldronGame : Workplace
 	{
 		public Brew brew;
@@ -39,6 +41,9 @@ namespace Simples.Alchemy
 		string result;
 		bool bot, pumpingWas, shiningWas, addClicked;
 		int addToken = -1;
+		readonly bool[] dropped = new bool[3];      // which tray tokens have gone into the brew this time
+		readonly Vector3[] trayPlaces = new Vector3[3];
+		bool trayPlaced;
 		static readonly Color Calm = new Color(0.38f, 0.5f, 0.42f);
 		static readonly Color Brass = new Color(0.82f, 0.64f, 0.32f), BrassLight = new Color(0.88f, 0.8f, 0.6f);
 
@@ -138,7 +143,15 @@ namespace Simples.Alchemy
 		void BuildTray(Matrix4x4 w)
 		{
 			// a brass tray hooked on the rim, where the three tokens wait
-			if (ApparatusKit.Attach("CauldronTray", transform) == null)
+			var trayAnchors = new Dictionary<string, Vector3>();
+			if (ApparatusKit.Attach("CauldronTray", transform, trayAnchors) != null)
+			{
+				trayPlaced = trayAnchors.ContainsKey("Token0") && trayAnchors.ContainsKey("Token1") && trayAnchors.ContainsKey("Token2");
+				if (trayPlaced)
+					for (int i = 0; i < 3; i++)
+						trayPlaces[i] = trayAnchors["Token" + i] + new Vector3(0f, 0.004f, 0f);
+			}
+			else
 			{
 				var tray = new MeshKit(w).Paint(Brass, MeshKit.Uv.None);
 				tray.Cylinder(new Vector3(-0.36f, 0.05f, 0.42f), 0.1f, 0.012f, 20, 0.11f);
@@ -150,7 +163,7 @@ namespace Simples.Alchemy
 				var tk = new MeshKit(Matrix4x4.identity).Paint(Brass, MeshKit.Uv.None);
 				tk.Cylinder(Vector3.zero, 0.026f, 0.008f, 16);
 				var tg = tk.Make("token:" + i, transform, metal);
-				tg.transform.localPosition = TrayPlace(i);
+				tg.transform.localPosition = TokenPlace(i);
 				tg.AddComponent<SphereCollider>().radius = 0.045f;
 				tg.SetActive(false);
 				trayTokens.Add(tg.transform);
@@ -257,6 +270,9 @@ namespace Simples.Alchemy
 			ShowSand(0f);
 		}
 
+		/// Where token i waits on the tray: at the modelled tray's anchors if it has them.
+		Vector3 TokenPlace(int i) => trayPlaced ? trayPlaces[i] : TrayPlace(i);
+
 		static Vector3 TrayPlace(int i) => new Vector3(-0.36f + (i - 1) * 0.055f, 0.066f, 0.42f + (i == 1 ? -0.03f : 0.015f));
 
 		void ShowSand(float k)
@@ -314,7 +330,7 @@ namespace Simples.Alchemy
 			for (int i = 0; i < trayTokens.Count; i++)
 			{
 				trayTokens[i].gameObject.SetActive(i < n);
-				trayTokens[i].localPosition = TrayPlace(i);
+				trayTokens[i].localPosition = TokenPlace(i);
 			}
 		}
 
@@ -354,6 +370,12 @@ namespace Simples.Alchemy
 			drift = (outward * 0.7f + new Vector2(-outward.y, outward.x) * (Random.value < 0.5f ? 0.5f : -0.5f)).normalized * (ring >= 2 ? 0.6f : 0.4f);
 			inBandFor = raiseQ = setIn = setAll = 0f;
 			added = addedGood = 0;
+			// every brew starts from a fire that has to be woken
+			heat = 0.25f;
+			brew.heat = heat;
+			shiningWas = pumpingWas = false;
+			for (int i = 0; i < dropped.Length; i++)
+				dropped[i] = false;
 			lastAdd = -9f;
 			brew.colour = Calm;
 			PaintMirror();
@@ -477,8 +499,11 @@ namespace Simples.Alchemy
 				{
 					lastAdd = stageTime;
 					if (InBand) addedGood++;
-					int which = addToken >= 0 ? addToken : 2 - added;
-					StartCoroutine(Drop(trayTokens[Mathf.Clamp(which, 0, 2)]));
+					// the clicked token if it is still on the tray, else the first one left
+					int which = addToken >= 0 && !dropped[addToken] ? addToken : System.Array.IndexOf(dropped, false);
+					if (which < 0) which = 0;
+					dropped[which] = true;
+					StartCoroutine(Drop(trayTokens[which]));
 					added++;
 					heat = Mathf.Max(0f, heat - 0.05f);
 					// each Ingredient tints the brew a step toward the potion's colour
@@ -579,7 +604,7 @@ namespace Simples.Alchemy
 		void TokenAt(Vector2 screen)
 		{
 			string h = Hit(screen);
-			if (h != null && h.StartsWith("token:") && int.TryParse(h.Substring(6), out int i))
+			if (h != null && h.StartsWith("token:") && int.TryParse(h.Substring(6), out int i) && i >= 0 && i < 3 && !dropped[i])
 				addToken = i;
 		}
 

@@ -9,7 +9,7 @@ APPARATUS_PREVIEWS=art/staging/apparatus/previews \
   xvfb-run -a blender -b --factory-startup --python tools/blender/unity/apparatus.py -- art/staging/apparatus/Apparatus.fbx
 ```
 
-The build takes about 10 seconds. `APPARATUS_ONLY=Calcination,Garden` builds only those groups. `APPARATUS_STATS=<file.json>` writes out every name, triangle count, bound and anchor. The build is deterministic: every random choice uses a fixed seed. Nothing here has been opened in Unity yet.
+The build takes about 10 seconds. `APPARATUS_ONLY=Calcination,Garden` builds only those groups. `APPARATUS_STATS=<file.json>` writes out every name, triangle count, bound and anchor. The build is reproducible: every random choice uses a fixed seed, and the wobble is built from `mathutils.noise.noise`, because `noise.noise_vector` is seeded afresh on every Blender 4.5 run. Two builds give the same geometry, and only the FBX header's timestamp differs. Nothing here has been opened in Unity yet.
 
 ## The naming contract
 
@@ -40,31 +40,36 @@ Apparatus (FBX root)
 
 ## Pieces
 
-Sizes and bounds are in Unity station-local metres (x right, y up, z away from the player). Triangle counts are after triangulation. The budget was 6,000 per station piece and 1,500 per garden piece; the whole file has 28,162 triangles.
+Sizes and bounds are in Unity station-local metres (x right, y up, z away from the player). Triangle counts are after triangulation. The budget was 6,000 per station piece, 1,500 per garden piece and 800 per cauldron tool; the whole file has 31,154 triangles.
 
 | Piece | Objects (triangles) | Tris | Size x × y × z | Bounds |
 |---|---|---|---|---|
-| Calcination | Ink (5330), Flame (360) | 5690 | 1.17 × 0.64 × 0.75 | x -0.78..0.39, y -0.64..0.00, z -0.42..0.33 |
-| Fermentation | Ink (3870) | 3870 | 0.80 × 0.69 × 0.45 | x -0.56..0.23, y -0.43..0.26, z -0.21..0.24 |
-| Distillation | Ink (2422), Glass (1004), Living (160), Flame (120) | 3706 | 0.69 × 0.40 × 0.32 | x -0.25..0.44, y -0.03..0.38, z -0.16..0.16 |
-| Trituration | Ink (658), Living (1016) | 1674 | 0.68 × 0.07 × 0.33 | x -0.53..0.15, y -0.07..0.00, z -0.18..0.15 |
-| Pendulum | Ink (544) | 544 | 0.20 × 0.40 × 0.10 | x 0.20..0.40, y -0.04..0.36, z 0.10..0.20 |
+| Calcination | Ink (5330), Flame (360) | 5690 | 1.18 × 0.64 × 0.75 | x -0.80..0.38, y -0.66..-0.01, z -0.42..0.33 |
+| Fermentation | Ink (3870) | 3870 | 0.80 × 0.69 × 0.45 | x -0.57..0.23, y -0.43..0.26, z -0.22..0.23 |
+| Distillation | Ink (2422), Glass (1004), Living (160), Flame (120) | 3706 | 0.69 × 0.40 × 0.31 | x -0.25..0.44, y -0.02..0.38, z -0.16..0.15 |
+| Trituration | Living (1016), Ink (658) | 1674 | 0.68 × 0.07 × 0.33 | x -0.53..0.15, y -0.07..0.00, z -0.18..0.15 |
+| Pendulum | Ink (544) | 544 | 0.20 × 0.40 × 0.10 | x 0.20..0.40, y -0.04..0.36, z 0.11..0.20 |
 | PendulumBob (moves) | Ink (164) | 164 | 0.05 × 0.27 × 0.02 | x 0.27..0.33, y 0.04..0.31, z 0.10..0.12 |
-| Decoction | Ink (3534), Flame (280) | 3814 | 0.69 × 1.65 × 0.61 | x -0.39..0.30, y -0.55..1.10, z -0.27..0.34 |
-| Sublimation | Ink (1678), Glass (520), Flame (180) | 2378 | 0.53 × 0.38 × 0.45 | x -0.19..0.34, y -0.02..0.36, z -0.25..0.20 |
-| SubBellows (optional) | Ink (520) | 520 | 0.39 × 0.05 × 0.24 | x -0.54..-0.15, y -0.03..0.02, z -0.27..-0.03 |
+| Decoction | Ink (3534), Flame (280) | 3814 | 0.69 × 1.65 × 0.61 | x -0.40..0.29, y -0.55..1.10, z -0.27..0.35 |
+| Sublimation | Ink (1678), Glass (520), Flame (180) | 2378 | 0.52 × 0.38 × 0.45 | x -0.19..0.33, y -0.02..0.36, z -0.24..0.20 |
+| SubBellows (optional) | Ink (520) | 520 | 0.39 × 0.05 × 0.23 | x -0.54..-0.15, y -0.03..0.02, z -0.27..-0.03 |
 | SubBellowsTop (moves) | Ink (368) | 368 | 0.29 × 0.07 × 0.19 | x -0.53..-0.24, y 0.00..0.07, z -0.26..-0.08 |
 | SubBellowsLeather (scales) | Ink (248) | 248 | 0.23 × 0.04 × 0.17 | x -0.48..-0.25, y 0.00..0.04, z -0.25..-0.08 |
-| Bellows | Ink (888) | 888 | 0.60 × 0.11 × 0.61 | x -0.88..-0.27, y -0.90..-0.79, z 0.27..0.88 |
+| Bellows | Ink (888) | 888 | 0.60 × 0.11 × 0.60 | x -0.88..-0.27, y -0.90..-0.79, z 0.27..0.88 |
 | BellowsTop (moves) | Ink (744) | 744 | 0.46 × 0.12 × 0.46 | x -0.87..-0.41, y -0.82..-0.70, z 0.41..0.87 |
 | BellowsLeather (scales) | Ink (248) | 248 | 0.42 × 0.08 × 0.42 | x -0.83..-0.42, y -0.82..-0.74, z 0.42..0.83 |
-| Pot | Ink (528) | 528 | 0.23 × 0.14 × 0.23 | x ±0.116, y 0..0.140, z ±0.116 |
-| PotSaucer | Ink (240) | 240 | 0.28 × 0.02 × 0.28 | x ±0.14, y -0.004..0.013, z ±0.14 |
-| PotSoil (recoloured) | Ink (192) | 192 | 0.20 × 0.01 × 0.20 | x ±0.098, y 0.113..0.127, z ±0.098 |
-| Can | Ink (956) | 956 | 0.17 × 0.26 × 0.38 | x ±0.085, y 0..0.26, z -0.09..0.29 |
-| Bucket | Ink (950) | 950 | 0.32 × 0.27 × 0.29 | x ±0.16, y 0..0.27, z -0.14..0.15 |
-| BucketLadle | Ink (200) | 200 | 0.23 × 0.14 × 0.08 | x -0.02..0.22, y 0.17..0.31, z -0.07..0.01 |
-| SeedTwist | Ink (140), Living (100) | 240 | 0.14 × 0.04 × 0.05 | x -0.04..0.09, y 0..0.04, z -0.02..0.03 |
+| Pot | Ink (528) | 528 | 0.23 × 0.14 × 0.23 | x -0.12..0.12, y 0.00..0.14, z -0.12..0.12 |
+| PotSaucer | Ink (240) | 240 | 0.28 × 0.02 × 0.28 | x -0.14..0.14, y 0.00..0.01, z -0.14..0.14 |
+| PotSoil (recoloured) | Ink (192) | 192 | 0.20 × 0.01 × 0.20 | x -0.10..0.10, y 0.11..0.13, z -0.10..0.10 |
+| Can | Ink (956) | 956 | 0.17 × 0.26 × 0.38 | x -0.08..0.08, y 0.00..0.26, z -0.09..0.29 |
+| Bucket | Ink (950) | 950 | 0.32 × 0.27 × 0.29 | x -0.16..0.16, y 0.00..0.27, z -0.14..0.15 |
+| BucketLadle | Ink (200) | 200 | 0.23 × 0.14 × 0.08 | x -0.01..0.22, y 0.17..0.31, z -0.07..0.01 |
+| SeedTwist | Ink (140), Living (100) | 240 | 0.14 × 0.04 × 0.05 | x -0.04..0.09, y 0.00..0.04, z -0.02..0.03 |
+| CauldronJug | Ink (728) | 728 | 0.31 × 0.41 × 0.14 | x 0.39..0.70, y -0.27..0.14, z 0.11..0.25 |
+| CauldronWhisk | Ink (564) | 564 | 0.26 × 0.30 × 0.09 | x -0.67..-0.41, y -0.15..0.15, z -0.10..-0.01 |
+| CauldronSalt | Ink (484) | 484 | 0.30 × 0.41 × 0.18 | x -0.68..-0.38, y -0.27..0.14, z 0.15..0.33 |
+| CauldronTray | Living (438) | 438 | 0.23 × 0.09 × 0.25 | x -0.49..-0.26, y 0.05..0.13, z 0.31..0.56 |
+| CauldronGlass | Ink (478), Glass (300) | 778 | 0.20 × 0.41 × 0.20 | x 0.29..0.49, y -0.27..0.14, z 0.29..0.49 |
 
 ### Anchors (Unity station-local metres)
 
@@ -91,6 +96,9 @@ Sizes and bounds are in Unity station-local metres (x right, y up, z away from t
 | Pot__Anchor_Soil | (0, 0.125, 0) | the soil's top, where plants stand |
 | Can__Anchor_Spout | (0, 0.212, 0.278) | the face of the rose (WateringCan.cs puts its Spout at (0, 0.205, 0.27)) |
 | BucketLadle__Anchor_Grip / Bowl | (0.215, 0.308, -0.012) / (0.025, 0.192, -0.03) | the dipper's handle end and bowl |
+| CauldronTray__Anchor_Centre | (-0.391, 0.062, 0.456) | the dish's floor at its centre (Brew frame) |
+| CauldronTray__Anchor_Token0 / 1 / 2 | (-0.446, 0.062, 0.471) / (-0.391, 0.062, 0.426) / (-0.336, 0.062, 0.471) | where the three tokens lie: the code's `TrayPlace` pattern round the new centre, on the floor (y 0.062) |
+| CauldronGlass__Anchor_Base | (0.42, -0.06, 0.42) | the sand-glass's base centre: the code's sand sits at +0.013 and +0.112 above it |
 
 ## Each piece
 
@@ -151,11 +159,29 @@ Sizes and bounds are in Unity station-local metres (x right, y up, z away from t
 **8. Garden kit** (each piece has its own origin at its base centre, on the surface it stands on)
 - **Pot:** a clay pot: base radius 0.086, rim 0.116, 0.14 high, with a rolled rim.
 - **PotSaucer:** the saucer that `Pot.cs` now draws under the pot (radius 0.13 to 0.14, y -0.004 to 0.013). It is a separate piece so it can be left out.
-- **PotSoil:** a separate, slightly domed disc, radius 0.098. Its top is at 0.125 (0.1255 at the centre, 0.122 at the edge), which is `Pot.SoilY`. It is baked as `Pot.cs` paints it: class 6, tone 0.4 (dry). `Pot.ShowWater` repaints it with `PlantShapes.Paint(soil, MeshKit.Ink(tone, 6))`, tone 0.44 (dry) to 0.05 (wet), and that works on this mesh unchanged.
+- **PotSoil:** a separate, slightly domed disc, radius 0.098. Its top is at 0.125 (0.1255 at the centre, 0.122 at the edge), which is `Pot.SoilY`. It is baked as class 5 (floor), tone 0.4 (dry). Classes 6, 7 and 15 print in the outdoor navy, so they must not be used. `Pot.ShowWater` repaints the vertex colours by wetness, which works on this mesh unchanged.
 - **Can:** a tin watering can whose spout and rose point **+z**, forward, as in `WateringCan.cs`. A positive rotation about local +x tips the rose down to pour. Its size is close to the code's can: body radius 0.083 and 0.19 high, rose at (0, 0.212, 0.278).
 - **Bucket:** a staved bucket with hoops, ears, a bail laid back and dark water at y 0.19.
 - **BucketLadle:** a wooden dipper resting in the bucket. It shares the bucket's origin, so place it under the same parent as the bucket.
 - **SeedTwist:** a paper twist lying on its side, with five spilled seeds (Living).
+
+**9. The cauldron's setting tools** (origin: the **Brew** GameObject, as for the bellows: Unity world axes, +z toward the player)
+- **Where they are:** each tool keeps its centre where `CauldronGame.BuildTray` puts it, so the code's colliders still fit.
+- **Brackets:**
+  - Nothing in the room lies under those points. The hearth bed is 0.75 to 0.9 m lower; I checked against `LabRoom.fbx`.
+  - So the jug, salt box and sand-glass each stand on a small oak shelf, and the whisk hangs in an iron ring. Each is carried by an iron strap hooked over the cauldron's rim, with a strut against its belly, as the token tray hooks on the rim.
+  - The brackets are part of each tool's Ink mesh. They are kept unwobbled and fitted to the rim as exported in `LabRoom.fbx`: inner radius 0.415 to 0.447, outer 0.483 to 0.513, top y 0.099 to 0.108. The hooks clear the bail's feet at Unity ±x and the code's brass mirror.
+- **CauldronJug** (Water): an earthenware jug, 0.162 tall, base at y -0.10, centred at (0.62, 0.18). Its pinched lip faces the pot, its handle faces away, and it has one dark slip band.
+- **CauldronWhisk** (Air): sixteen birch twigs bound with cord to a turned handle, 0.30 long (y -0.15 to 0.15), at (-0.62, -0.05). It hangs in an iron ring on a hook over the rim. The hook goes over at 186°, to stay clear of the bail at 180° and the mirror at about 199°.
+- **CauldronSalt** (Earth): a small wooden box, 0.12 wide, 0.10 deep, 0.055 high at the front and 0.085 at the back.
+  - Its sloped lid is propped open on two leather hinges, and a heap of salt shows (Ink, class 2, tone 0.95).
+  - Base at y -0.115, centred at (-0.58, 0.24). Its front faces the brewer's eye.
+- **CauldronTray:** a brass dish (Living, tint d1a352 = `CauldronGame.Brass`), radius 0.10, its floor's top at y 0.062. A brass hook runs over the rim, its leg ending inside at (-0.27, 0.086, 0.31).
+  - **I moved its centre** from the code's (-0.36, 0.42) out along the same bearing to (-0.391, 0.456). At the code's centre the dish's near edge would sit at radius 0.45, about 5 cm inside the rim's outer face (0.50); the current game shows the dish cutting into the pot.
+  - Put the tokens on `CauldronTray__Anchor_Token0..2` (the same pattern as `TrayPlace`, round the new centre, at y 0.062). `TrayPlace` puts them at y 0.066, so they would hover 4 mm.
+- **CauldronGlass:** a sand-glass whose two glass bulbs (Glass) sit between turned oak plates on three pillars, 0.2 tall. Base at `CauldronGlass__Anchor_Base` = (0.42, -0.06, 0.42). The sand stays in code.
+  - The bulbs are roomy round the axis where the code's sand goes: radius 0.041 at their widest, at least 0.032 at the top sand's foot (+0.112) and at the bottom sand's foot (+0.013 to +0.015).
+  - The neck is at +0.099, radius 0.006.
 
 ## What the integrator must also do
 
@@ -176,16 +202,22 @@ Sizes and bounds are in Unity station-local metres (x right, y up, z away from t
    - The Trituration block sinks 2.5 cm into the table.
    - Legs and feet end at the nominal floor, and the bellows' feet at the nominal hearth bed.
    - Look at each station in the scene and nudge the piece's `localPosition.y` if something floats or sinks. Its anchors move with it.
-4. **Walk colliders** (`LabSceneBuilder.MakeWalls`): the furnace, brazier and crock-stand boxes are smaller than the new footprints. The hand bellows at Calcination reaches local x -0.78, the Decoction crane post stands at (-0.3, 0.25), and the cask at Fermentation is at x -0.44. Enlarge the boxes if the walker should not pass through these.
+4. **The cauldron tools:** drop the code-built jug, whisk, salt box, tray and sand-glass frame and bulbs. Keep the code's colliders, tokens and sand. Place the tokens on the tray's anchors and the sand on the glass's base.
+5. **Walk colliders** (`LabSceneBuilder.MakeWalls`): the furnace, brazier and crock-stand boxes are smaller than the new footprints. The hand bellows at Calcination reaches local x -0.78, the Decoction crane post stands at (-0.3, 0.25), and the cask at Fermentation is at x -0.44. Enlarge the boxes if the walker should not pass through these.
 
 ## Style notes, and what I'm unsure of
 
-- **Tones:** iron 0.07 to 0.14, wood 0.26 to 0.5, clay and plaster about 0.6, stone 0.5, sand 0.8, linen 0.86, paper 0.92, brass about 0.66 (class Brass, Ink material). Colour appears only on the herbs, the liquor and the seeds.
-- **Wobble:** a smooth noise field (up to about 1 cm on the furnaces and the crane), held still at each station's critical point (the crucible, the crock's base, the still's mouth, the hook, the sand). Glassware, round vessels (crock, pot, dish, sand bath) and every moving part are left true.
+- **Tones:** iron 0.07 to 0.14, wood 0.26 to 0.5, clay and plaster about 0.6, stone 0.5, sand 0.8, linen 0.86, paper 0.92, brass about 0.66 (class Brass, Ink material). Colour appears only on the herbs, the liquor, the seeds and the cauldron's brass tray (Living with the brass tint, as asked).
+- **Wobble:** a smooth noise field (up to about 1 cm on the furnaces and the crane), held still at each station's critical point (the crucible, the crock's base, the still's mouth, the hook, the sand). Glassware, round vessels (crock, pot, dish, sand bath, jug, tray), the rim brackets and every moving part are left true.
+  - Until this export the wobble used `noise.noise_vector`, which Blender 4.5 seeds afresh on every run, so each build bent the static pieces differently.
+  - It now uses `noise.noise` and is the same every time. Against the copy now in the game, the 12 static Ink meshes moved by at most 1.2 cm. Every anchor and every moving, glass or Living part is unchanged.
+  - The same holds for the room: `unity_export.warp` (crookify) uses `noise_vector`, so **every `lab_room.py` export bends the room differently**, by up to several centimetres on large things. The cauldron's rim, the benches and the floors under the stations move with it, and the rim brackets were fitted to the `LabRoom.fbx` now in the game. A fix would be the same three-`noise.noise` trick in `unity_export.warp`. I was told not to edit that file, so I haven't.
 - **Glass** is modelled as closed solids, as `house_kit.jar` does. The head overlaps the cucurbit's neck, and the upper aludel pot sleeves over the lower pot's neck. I have not seen how the Unity Glass shader prints such overlaps; look at them in the game.
 - **The herb leaves** are one-sided, facing up, as in the room's herbs. They lie flat on the board, so culling should not show.
 - **Calcination** is the heaviest piece at 5,690 triangles, under the 6,000 budget. The stones' subdivision for the wobble accounts for much of it.
 - **Previews** (`previews/<Group>_view.png` is the game's own station camera, `<Group>_3q.png` a three-quarter view) are Workbench renders, not the print shader:
   - grey is each part's print tone; orange is the code's own moving parts, drawn from their `Build()` sizes to check the fit; magenta dots are anchors; the slab is the floor or bench; amber is Flame, pale blue is Glass.
-  - The cauldron, its feet and the hearth kerb in `Bellows_*.png` are context drawn from lab_room.py, and are not exported.
+  - The cauldron, its feet and the hearth kerb in `Bellows_*.png` and `Cauldron_*.png` are context drawn from lab_room.py, and are not exported.
+  - The cauldron tools have three views: `Cauldron_view.png` is the game's own cauldron camera (eye Brew + (-0.1, 0.85, 1.05), looking at Brew + (-0.1, -0.14, 0), 56°), `Cauldron_room.png` is from where the player stands, and `Cauldron_side.png` is a close look at the hooks.
+  - The orange brew, tokens, sand and mirror are the game's; the mirror's tilt is only roughly drawn.
 - **Not checked:** how the pieces look under the real print shader, on the tablet, or in Unity at all.

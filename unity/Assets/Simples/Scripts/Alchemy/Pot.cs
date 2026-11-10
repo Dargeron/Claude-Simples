@@ -20,7 +20,7 @@ namespace Simples.Alchemy
 		MeshFilter soil, leaves;
 		readonly List<GameObject> parts = new List<GameObject>();
 		readonly List<GameObject> aphids = new List<GameObject>();
-		float picking;
+		float picking, wetSeen = -1f;
 		string builtPlant;
 		int builtLook = -1;
 		float shownWet = -1f;
@@ -177,8 +177,11 @@ namespace Simples.Alchemy
 			looking = lookingAtSeed = false;
 			if (Workplace.Cam == null || Workplace.Busy)
 				return;
-			if (P.wet != shownWet)
+			if (P.wet != wetSeen)
+			{
+				wetSeen = P.wet;
 				ShowWater();
+			}
 			// the plant stirs in the draught from the window, and shakes when a part is cut
 			if (body != null && builtLook > 0)
 			{
@@ -187,21 +190,19 @@ namespace Simples.Alchemy
 				body.localRotation = droopRot * Quaternion.Euler(Mathf.Sin(t * 0.9f) * 1.6f + Mathf.Sin(Time.time * 31f) * 7f * shake, 0f, Mathf.Sin(t * 0.7f + 1f) * 1.2f + Mathf.Sin(Time.time * 27f) * 5f * shake);
 			}
 			looking = Look.At(this, reach);
+			// a finger held on a plant with greenfly picks them, wherever it is on the screen
+			if (!looking && !WateringCan.InHand && P.aphids > 0 && FingerOn())
+			{
+				Picking(true);
+				return;
+			}
 			if (!looking || WateringCan.InHand)
 				return;
 			lookingAtSeed = P.seed && Look.Hit != null && Look.Hit.transform == seedTr;
 			// greenfly must be picked off before anything is cut: hold E (or a finger) on the plant
 			if (P.aphids > 0 && !lookingAtSeed)
 			{
-				bool hold = HoldingOn();
-				picking = hold ? picking + Time.deltaTime : 0f;
-				if (hold && Random.value < Time.deltaTime * 5f)
-					Sfx.Play("crunch", 0.18f, Random.Range(1.6f, 2.0f));
-				if (picking >= Rules.AphidPick)
-				{
-					picking = 0f;
-					PickAphids();
-				}
+				Picking(HoldingOn());
 				return;
 			}
 			if (!Look.Used(this, reach))
@@ -214,6 +215,26 @@ namespace Simples.Alchemy
 				Sow(Game.S.seedsHeld[Game.S.seedsHeld.Count - 1]);
 			else if (P.seed)
 				TakeSeed();
+		}
+
+		void Picking(bool hold)
+		{
+			picking = hold ? picking + Time.deltaTime : 0f;
+			if (hold && Random.value < Time.deltaTime * 5f)
+				Sfx.Play("crunch", 0.18f, Random.Range(1.6f, 2.0f));
+			if (picking >= Rules.AphidPick)
+			{
+				picking = 0f;
+				PickAphids();
+			}
+		}
+
+		bool FingerOn()
+		{
+			foreach (var f in UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches)
+				if (Physics.Raycast(Workplace.Cam.ScreenPointToRay(f.screenPosition), out var h, reach) && h.collider.GetComponentInParent<Pot>() == this)
+					return true;
+			return false;
 		}
 
 		bool HoldingOn()
