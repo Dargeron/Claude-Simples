@@ -1,65 +1,56 @@
-# The plan: Simples 0.5, "The Witch's Night"
+# The plan: Simples 0.6, "The Craft"
 
-*Written 9 November 2026, 23:40 UTC, by Claude (Fable), given full leadership by Albert for nine hours while he sleeps. This file is the working plan for that night; when it's done, the long-term plan for the next agents is `docs/ROADMAP.md` and the design is `docs/DIRECTION.md`.*
+*Written 10 November 2026, 17:30 UTC, by Claude, for the night Albert asked for (his words: "keep on building. Avoid building the story. Focus on the potion brewing and plant growing mechanics. Remember you are inspired by Iron Nest. Make it awesome to play. Make it feel good... Improve the graphics if you can. Use blender. Make the code more efficient. You may spawn agents for each separate task", and: "also build an introduction or tutorial, or some kind of way for a new player to understand how the game works"). The previous night's plan is `docs/archive/PLAN_0.5_witchs_night.md`.*
 
-## The review, in short
+## What "after Iron Nest" means here
 
-What works, and stays:
-- **The look.** The real-time linocut print (bistre indoors, navy outdoors, amber flames, colour only for living things and magic) is the game's face. Albert likes how it moves.
-- **Albert's alchemy.** Four hidden elements, six paths, three Ingredients triangulated by hand on the brass Table, 72 potions on single squares, a cauldron skill game. It's built and it plays end to end.
-- **The test rigs.** `-stationdemo`, `-inputprobe`, `-tabledemo`, `-tour`.
+Iron Nest puts you in one room with a machine you learn by hand: every action is a lever, a crank, a valve; every reading is a needle, a glow, a sound; nothing floats on the screen; and the machine needs looking after. Simples' house should feel the same:
 
-What's missing (the whole reason to play):
-1. **Nobody comes to the door.** The pitch is "Papers, Please as a village herbalist": people with needs and hidden truths, answers with consequences. The 3D game has none of it. A potion goes on a dresser and nothing happens.
-2. **Nothing is scarce and nothing is at stake.** Plants regrow in 15 seconds; there's no night, no silver, no goodwill, no way to lose.
-3. **Nothing tells you where a potion lies.** 72 potions hide in 625 squares, with no lore, no incense, no way to plan without spending Ingredients.
-4. **It's silent,** the panels are in Arial, and the big room lost the look test's bold blacks and calm paper.
-5. **The next agent has no map:** `CLAUDE.md` still describes the Godot game; the build scripts live in a scratch folder.
+1. **Read the apparatus, not a bar.** The crucible's glow, the size of the bubbles, the colour of the drops, the sound of the boil. Screen-space gauges go.
+2. **Work it with its own parts.** Pump the bellows, turn the pestle, drop the token in, tip the can.
+3. **Every action answers.** A sound, a movement, a puff of steam, a clink. Nothing happens silently.
+4. **The house needs you.** Plants want water, and give back what you give them.
 
 ## Tonight's steps
 
-**A. Ground** (so everything after is faster)
-- [x] A1. Build and test scripts into `tools/unity/` (they were in a scratch folder).
-- [x] A2. `docs/DIRECTION.md`: the game's rules as decided tonight.
+**A. Ground**
+- [ ] A1. This plan; the helpers started (Blender apparatus, Blender plants, sounds).
+- [ ] A2. Leaner code: one look-ray a frame for everything that can be used; IMGUI layout passes off; styles and colour arrays cached; fewer lights casting shadows (the tablet).
 
-**B. The night** (the game loop)
-- [x] B1. Game state: night number, silver, goodwill, reputation, flags; one rules file; save and continue.
-- [x] B2. Scarcity: each plant bears a few parts a night; the night candle burns a notch per station use and brew; snuff it to sleep.
-- [x] B3. The door: a hatch in the front door, the snow lane and far village lights outside, a caller's figure with a lantern.
-- [x] B4. Callers: knock, speak, wait; hand over a bottle or send them away.
-- [x] B5. Dawn: a note under the door for each caller (what your answer did), silver / goodwill / reputation, the tithe; the torches if goodwill runs out; begin again or wake at the last dusk.
+**B. Growing** (the bench becomes a garden)
+- [ ] B1. Pots, not plants: any seed in any empty pot; each pot keeps its plant, its stage (sown, young, bearing), its vigour and its soil's wetness; saved.
+- [ ] B2. Water: a can by the bench, filled at the butt; tip it on a pot; each plant has a liking (dry, moist, wet) that the book and the plant's look tell you; the soil darkens as it wets.
+- [ ] B3. Vigour: at dusk a plant watered to its liking and not cut bare grows stronger (more cuttings); a thirsty, drowned or stripped plant weakens. You count its flowers or berries to know what it will give.
+- [ ] B4. Seed: a plant at full vigour sets seed at dusk; pick it up, sow it in an empty pot; it bears two dusks later. The pedlar's seed works the same way.
 
-**C. The people** (content)
-- [x] C1. The request format and five callers written as the pattern (`unity/Assets/Simples/Data/requests.json`).
-- [x] C2. Five nights of callers with story threads between them; every caller answers to every minor potion, to a useless brew, and to a shut door.
+**C. The machines read by eye**
+- [ ] C1. The six stations lose their bars: the pestle keeps time with a swinging pendulum, the aludel's coals and frost show its heats, the decoction is read by its bubbles alone.
+- [ ] C2. The cauldron: its heat read from the brew's surface, steam and sound; the bellows pumped by hand; the three tokens dropped in from a little tray by the pot.
+- [ ] C3. Bottling: the ladle fills a bottle in the brew's colour, the cork goes in, the bottle goes to the dresser.
 
-**D. Finding potions**
-- [x] D1. E.W.'s grimoire on the lectern: lore for the eight minor branches (some of it wrong), three starter recipes.
-- [x] D2. Proofs: every Ingredient once made leaves a tin proof in the Table's drawer, to plan with for free.
-- [x] D3. Incense: burn a cone on a square; the smoke gathers where a potion lies within the nine squares. The pedlar sells cones.
+**D. Feel**
+- [ ] D1. Footsteps and a little weight to walking; boards that creak.
+- [ ] D2. Sparks, steam, splashes and drips, built as small meshes for the print shaders.
+- [ ] D3. New sounds from the helper, each wired to its action.
 
-**E. Feel**
-- [x] E1. Sound: fire, the brew by its heat, the stations, knocks, pages, coins, a winter night, music.
-- [x] E2. An old-style serif face on every panel; a title page.
-- [x] E3. The room's values: calm paper walls, dark beams and floor.
-- [x] E4. Callers' woodcut portraits (Vertex), if time allows.
+**E. The first lesson**
+- [ ] E1. On the first night, E.W.'s numbered paper tags hang on the plant, the crock, the Table, the cauldron, the can and the door, one at a time, in the order of the lesson; a lesson card in the corner says what to do and why, and ticks itself.
+- [ ] E2. "The craft, in short" as the first spread of E.W.'s book, and a way to replay the lesson.
 
-**F. Proof and handoff**
-- [x] F1. `-nightdemo`: a bot plays two nights through real game paths; the input probe covers the door.
-- [x] F2. Windows build and Android APK, 0.5.
-- [x] F3. `CLAUDE.md` rewritten Unity-first; `docs/ROADMAP.md` with a week of work cut into tasks a smaller model can do; `docs/STATUS.md`.
-- [x] F4. Morning summary to Albert.
+**F. The look (Blender)**
+- [ ] F1. The six stations' apparatus modelled, with the moving parts left to code.
+- [ ] F2. The ten plants, grown in stages, with their harvested parts as separate pieces.
+- [ ] F3. Pots, the can, the water butt.
+
+**G. Proof and handoff**
+- [ ] G1. The bots cover growing, watering, sowing, the lesson, and the new cauldron, by real clicks.
+- [ ] G2. Windows build and Android APK, 0.6.
+- [ ] G3. `CLAUDE.md`, `docs/STATUS.md`, `docs/ROADMAP.md`, `docs/DIRECTION.md` brought up to date; a summary for Albert.
+
+## Rules for the helpers (agents)
+
+- Only one Unity editor can run on the project, and disk is tight (about 2 GB free). Helpers never run Unity and never write under `unity/`. They write to `art/staging/<their task>/` and to new files under `tools/`; Claude integrates.
+- They don't edit shared files (`tools/blender/concepts/house_kit.py`, `tools/blender/unity/unity_export.py`, `lab_room.py`); they import them.
 
 ## Log (UTC)
-- **23:40** Plan written after reading every doc, the data and the code.
-- **00:00** The night loop built and running on its first compile: title, dusk, callers at the hatch, the candle, dawn's notes, the torches, the epilogue; the book, proofs, incense; one look for every panel; sounds. `-nightdemo` passes 22 of 24 checks (the two misses were only missing content).
-- **00:10** The container restarted mid-run (nothing lost). Three writers delivered 21 callers; with Tobin and Brother Anselm that is 23 callers and 361 endings over five nights. `tools/story_sim.py` finds no holes in any path. News lines and the epilogue written. Tone settings changed for the big room.
-- **00:26** Added: a cup of Truth at the hatch, portraits beside the caller's words (being made), a pause page, the night starting at the candle by the door, the caller's ask in the HUD. `-nightdemo` and `-inputprobe` pass every check.
-- **00:28 to 04:50** Nothing: the account's usage limit stopped the session (three writers and a portrait maker had run at once), and it reset at 04:00. The portrait maker had finished all 18 portraits and the title picture before it stopped.
-- **05:05** 0.5 built (Windows zip 48 MB, APK 45 MB) after both bots passed, and sent to Albert with screenshots. `CLAUDE.md` rewritten Unity-first; `docs/ROADMAP.md` and `docs/STATUS.md` written.
-- **05:15** Fixed: "begin again" kept the old life's bottles (the shelf's list is static). Added: chalk marks on the Table, callers walking up the lane, incense smoke, ink scroll bars, a third cutting on the first night. The bot now also wakes at the last dusk, plays to the last page and begins again. Building 0.5.1.
-- **05:35** Found the night's worst mistake before Albert did: every button was Unity's `GUI.Button`, and Unity sends IMGUI no input in a built player when only the Input System package is active. Both bots had passed because they call what the buttons call. Wrote `Ui.Button`, `Ui.BeginScroll` and `Ui.EndScroll` (mouse and any finger, read once a frame; a drag in a list scrolls and presses nothing), replaced every button and scrolling list, and taught the input probe to click and tap buttons where they are drawn. Both bots pass. Building 0.5.2.
-- **06:12** 0.5.2 built and sent (Windows zip 48 MB, APK 45 MB): `inputprobe` passes 42 checks, among them real clicks and taps on buttons, and a list scrolled by the wheel and by a finger. The first screenshot of the stations' list showed its level buttons cutting their own text off; they now say Easy, Medium, Hard under one line that explains them. Next: the night bot presses the buttons a player needs to get through a night.
-- **06:30** The night bot now gets through a night by clicking: it lights the candle, gives the bottle (and its screenshot shows the "give Tobin the bottle of Invisibility?" question for the first time), pours a cup of Truth, sends the second caller away, snuffs the candle, sleeps through the day, buys from the pedlar, turns the book's page, wakes at the last dusk and begins again, all through buttons. Its first run failed, usefully: it clicked where a button had been a frame before the panel laid itself out anew, so both bots now wait for a button to stand still. The question at the hatch can't be answered by a double click. The pause page says how to move. Both bots pass (41 and 42 checks). Building 0.5.3, the last of the night.
-- **06:40** 0.5.3 built and sent (both bots pass; `stationdemo` wins all six stations and brews). Wrote `tools/unity/setup.sh`: the next agent will most likely wake in an empty machine, and nothing said how Unity got onto this one.
-
+- **17:30** Plan written after reading the craft's code and the stations' screenshots.
