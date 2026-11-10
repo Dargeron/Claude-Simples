@@ -7,6 +7,8 @@ namespace Simples
 	/// the shelf, who waits at the door, and the latest news (a harvest, a knock).
 	public class Hud : MonoBehaviour
 	{
+		void Awake() { useGUILayout = false; }
+
 		void OnGUI()
 		{
 			if (Workplace.Busy)
@@ -48,7 +50,7 @@ namespace Simples
 			GUI.Box(r, GUIContent.none, Ui.box);
 			GUI.color = old;
 			string head = "Night " + Game.S.night;
-			var hs = new GUIStyle(Ui.label) { alignment = TextAnchor.MiddleLeft, font = Ui.caps != null ? Ui.caps : Ui.roman };
+			var hs = Ui.capsLeft;
 			GUI.Label(new Rect(r.x + u * 0.5f, r.y, u * 5, u * 1.6f), head, hs);
 			// the candle as pips: what is left of the night
 			float px = r.x + u * 5.2f, pw = u * 0.42f;
@@ -58,7 +60,7 @@ namespace Simples
 				GUI.DrawTexture(new Rect(px + i * (pw + 2), r.y + u * 0.45f, pw, u * 0.7f), Texture2D.whiteTexture);
 			}
 			GUI.color = old;
-			GUI.Label(new Rect(px + Rules.CandleNotches * (pw + 2) + u * 0.6f, r.y, u * 9, u * 1.6f), "Purse: " + Game.S.silver + " silver", new GUIStyle(Ui.label) { alignment = TextAnchor.MiddleLeft });
+			GUI.Label(new Rect(px + Rules.CandleNotches * (pw + 2) + u * 0.6f, r.y, u * 9, u * 1.6f), "Purse: " + Game.S.silver + " silver", Ui.labelLeft);
 			if (body.Length > 0)
 				GUI.Label(new Rect(r.x + u * 0.5f, r.y + u * 1.5f, w - u, bodyH), body, Ui.small);
 			// a touch screen has no Esc

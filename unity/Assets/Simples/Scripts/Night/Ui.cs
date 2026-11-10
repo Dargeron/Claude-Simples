@@ -17,6 +17,8 @@ namespace Simples
 		public static readonly Color Amber = new Color(0.78f, 0.42f, 0.1f);
 
 		public static GUIStyle box, label, small, italic, big, title, button, centre, note;
+		/// Variants, made once with the rest (never make a GUIStyle in OnGUI: it is called several times a frame).
+		public static GUIStyle smallCentre, labelLeft, capsLabel, capsLeft, smallItalic, head, bigWrap;
 		public static Font roman, italicFont, caps;
 		static int builtFor;
 		static Texture2D paper, face, hover, down, dark;
@@ -58,6 +60,13 @@ namespace Simples
 			note = new GUIStyle(label) { fontSize = fs * 11 / 10, padding = new RectOffset(0, 0, 0, 0) };
 			big = new GUIStyle(label) { font = caps != null ? caps : roman, fontSize = fs * 3 / 2, alignment = TextAnchor.MiddleCenter };
 			title = new GUIStyle(big) { fontSize = fs * 3 };
+			smallCentre = new GUIStyle(small) { alignment = TextAnchor.MiddleCenter };
+			labelLeft = new GUIStyle(label) { alignment = TextAnchor.MiddleLeft };
+			capsLabel = new GUIStyle(label) { font = caps != null ? caps : roman };
+			capsLeft = new GUIStyle(capsLabel) { alignment = TextAnchor.MiddleLeft };
+			smallItalic = new GUIStyle(small) { font = italicFont != null ? italicFont : roman };
+			head = new GUIStyle(capsLabel) { fontSize = fs * 6 / 5 };
+			bigWrap = new GUIStyle(big) { wordWrap = true };
 			button = new GUIStyle(GUI.skin.button)
 			{
 				font = roman, fontSize = fs, wordWrap = false, richText = true,

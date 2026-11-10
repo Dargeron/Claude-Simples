@@ -142,9 +142,13 @@ namespace Simples.Alchemy
 			lamp.transform.SetParent(transform, false);
 			lamp.transform.localPosition = new Vector3(0, PlateTop + 1.35f, 0.05f);
 			var li = lamp.AddComponent<Light>();
-			li.type = LightType.Point;
+			// a spot looking down: one shadow map, not a point light's six (the tablet's GPU)
+			li.type = LightType.Spot;
+			lamp.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+			li.spotAngle = 118f;
+			li.innerSpotAngle = 70f;
 			li.color = new Color(1f, 0.8f, 0.55f);
-			li.intensity = 3.2f;
+			li.intensity = 3.4f;
 			li.range = 4.2f;
 			li.shadows = LightShadows.Soft;
 			var lampBody = new MeshKit(w).Paint(MeshKit.Ink(0.3f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.up);

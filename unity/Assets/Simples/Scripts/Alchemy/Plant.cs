@@ -23,6 +23,8 @@ namespace Simples.Alchemy
 
 		static readonly Color Leaf = new Color(0.36f, 0.56f, 0.26f, 0.5f);
 
+		void Awake() { useGUILayout = false; }
+
 		void Start()
 		{
 			data = System.Array.Find(AlchemyData.Plants, p => p.name == plantName);
@@ -168,22 +170,10 @@ namespace Simples.Alchemy
 		void Update()
 		{
 			looking = false;
-			var cam = Workplace.Cam;
-			if (cam == null || Workplace.Busy)
+			if (Workplace.Cam == null || Workplace.Busy)
 				return;
-			var ray = new Ray(cam.transform.position, cam.transform.forward);
-			if (Physics.Raycast(ray, out var hit, reach) && hit.collider.GetComponentInParent<Plant>() == this)
-				looking = true;
-			bool tapped = false;
-			var pointer = Pointer.current;
-			if (pointer is Touchscreen && pointer.press.wasPressedThisFrame)
-			{
-				var r = cam.ScreenPointToRay(pointer.position.ReadValue());
-				tapped = Physics.Raycast(r, out var h2, reach) && h2.collider.GetComponentInParent<Plant>() == this;
-			}
-			var kb = Keyboard.current;
-			bool clicked = looking && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked;
-			if ((looking && kb != null && kb.eKey.wasPressedThisFrame) || clicked || tapped)
+			looking = Look.At(this, reach);
+			if (Look.Used(this, reach))
 				Harvest();
 		}
 

@@ -14,8 +14,8 @@ Iron Nest puts you in one room with a machine you learn by hand: every action is
 ## Tonight's steps
 
 **A. Ground**
-- [ ] A1. This plan; the helpers started (Blender apparatus, Blender plants, sounds).
-- [ ] A2. Leaner code: one look-ray a frame for everything that can be used; IMGUI layout passes off; styles and colour arrays cached; fewer lights casting shadows (the tablet).
+- [x] A1. This plan; the helpers started (Blender apparatus, Blender plants, sounds).
+- [x] A2. Leaner code: one look-ray a frame for everything that can be used; IMGUI layout passes off; styles and colour arrays cached; fewer lights casting shadows (the tablet).
 
 **B. Growing** (the bench becomes a garden)
 - [ ] B1. Pots, not plants: any seed in any empty pot; each pot keeps its plant, its stage (sown, young, bearing), its vigour and its soil's wetness; saved.
@@ -54,3 +54,6 @@ Iron Nest puts you in one room with a machine you learn by hand: every action is
 
 ## Log (UTC)
 - **17:30** Plan written after reading the craft's code and the stations' screenshots.
+- **17:30** Helpers started: the stations' apparatus and the plants in Blender, the sounds. The sounds came back in 3 minutes (26 of them, unheard: nothing here has speakers).
+- **17:30** Leaner code: one look-ray a frame shared by every usable thing (there were about 30 rays a frame); IMGUI's layout pass off everywhere (nothing uses GUILayout); no GUIStyle made per frame (there were 18); colour arrays reused; only the hearth (and a spot over the Table) cast shadows, down from 18 shadow maps to 7. Footsteps on the boards, a creak on one board in eight (always the same boards), a little rise and fall of the head. Both bots pass.
+

@@ -14,6 +14,7 @@ namespace Simples.Alchemy
 
 		void Start()
 		{
+			useGUILayout = false;
 			var g = new MeshKit(Matrix4x4.identity).Paint(new Color(tint.r, tint.g, tint.b, 0.5f), MeshKit.Uv.None);
 			g.Sphere(new Vector3(0, 0.055f, 0), 0.045f, 8, 14, new Vector3(1f, 1.15f, 1f));
 			g.Cylinder(new Vector3(0, 0.1f, 0), 0.016f, 0.045f, 12);
@@ -36,8 +37,7 @@ namespace Simples.Alchemy
 			var cam = Workplace.Cam;
 			if (cam == null || Workplace.Busy)
 				return;
-			var ray = new Ray(cam.transform.position, cam.transform.forward);
-			looking = Physics.Raycast(ray, out var hit, 2.4f) && hit.collider.GetComponentInParent<Bottle>() == this;
+			looking = Look.At(this, 2.4f);
 		}
 
 		void OnGUI()

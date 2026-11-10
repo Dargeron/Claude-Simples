@@ -72,6 +72,7 @@ namespace Simples
 
 		void Awake()
 		{
+			useGUILayout = false;
 			Instance = this;
 			if (!modeSet)
 			{
@@ -479,7 +480,7 @@ namespace Simples
 				Game.DeleteSave();
 				Reload("new");
 			}
-			GUI.Label(new Rect(r.x, r.yMax - u * 1.6f, r.width, u * 1.2f), "<i>a prototype  ·  " + Application.version + "</i>", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter });
+			GUI.Label(new Rect(r.x, r.yMax - u * 1.6f, r.width, u * 1.2f), "<i>a prototype  ·  " + Application.version + "</i>", Ui.smallCentre);
 		}
 
 		Texture2D titleArt;
@@ -511,11 +512,11 @@ namespace Simples
 			Ui.Sheet(Mathf.Clamp01(age / 1.2f) * 0.85f, false);
 			var r = Page(u, 30, 26);
 			GUI.Label(new Rect(r.x, r.y + u * 0.8f, r.width, u * 2), "Dawn", Ui.big);
-			GUI.Label(new Rect(r.x, r.y + u * 2.5f, r.width, u * 1.3f), "<i>what was pushed under the door, and what the lane is saying</i>", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter });
+			GUI.Label(new Rect(r.x, r.y + u * 2.5f, r.width, u * 1.3f), "<i>what was pushed under the door, and what the lane is saying</i>", Ui.smallCentre);
 			var area = new Rect(r.x + u * 1.6f, r.y + u * 4.3f, r.width - u * 3.2f, r.height - u * 7.6f);
 			float w = area.width - u * 1.2f, h = 0;
-			var head = new GUIStyle(Ui.label) { font = Ui.caps != null ? Ui.caps : Ui.roman };
-			var tail = new GUIStyle(Ui.small) { font = Ui.italicFont != null ? Ui.italicFont : Ui.roman };
+			var head = Ui.capsLabel;
+			var tail = Ui.smallItalic;
 			foreach (var n in notes)
 				h += (n.head != "" ? head.CalcHeight(new GUIContent(n.head), w) : 0) + Ui.note.CalcHeight(new GUIContent(n.text), w) + (string.IsNullOrEmpty(n.tail) ? 0 : tail.CalcHeight(new GUIContent(n.tail), w)) + u * 1.0f;
 			scroll = Ui.BeginScroll(area, scroll, h);
@@ -540,7 +541,7 @@ namespace Simples
 				y += u * 1.0f;
 			}
 			Ui.EndScroll();
-			GUI.Label(new Rect(r.x + u * 1.6f, r.yMax - u * 2.7f, u * 10, u * 1.7f), "Purse: " + Game.S.silver + " silver", new GUIStyle(Ui.label) { alignment = TextAnchor.MiddleLeft });
+			GUI.Label(new Rect(r.x + u * 1.6f, r.yMax - u * 2.7f, u * 10, u * 1.7f), "Purse: " + Game.S.silver + " silver", Ui.labelLeft);
 			if (age > 1f && Ui.Button(new Rect(r.xMax - u * 9.6f, r.yMax - u * 2.7f, u * 8, u * 1.7f), dawnLeadsTo == Phase.Dusk ? "Sleep through the day" : "Go on"))
 			{
 				Sfx.Play("page", 0.6f);
@@ -582,7 +583,7 @@ namespace Simples
 				Reload(null);
 			if (Ui.Button(new Rect(x, y + u * 6.9f, w, u * 1.8f), "Leave the game"))
 				Application.Quit();
-			var mid = new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter };
+			var mid = Ui.smallCentre;
 			string how = Application.isMobilePlatform
 				? "A finger on the left half of the screen walks; on the right half it looks. Tap a thing to use it."
 				: "W, A, S, D or the arrows walk; the mouse looks; Shift hurries. E or a click uses what you look at. Esc steps back from it, and brings this page.";

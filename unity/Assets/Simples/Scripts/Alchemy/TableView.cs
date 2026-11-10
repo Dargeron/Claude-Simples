@@ -59,17 +59,8 @@ namespace Simples.Alchemy
 				lookingAtTable = false;
 				if (table == null || cam == null || Workplace.Current != null || Night.Blocking)
 					return;
-				var ray = new Ray(cam.transform.position, cam.transform.forward);
-				if (Physics.Raycast(ray, out var hit, reach) && hit.collider.GetComponentInParent<AlchemyTable>() == table)
-					lookingAtTable = true;
-				bool tapped = false;
-				if (pointer is Touchscreen && pointer.press.wasPressedThisFrame)
-				{
-					var r = cam.ScreenPointToRay(pointer.position.ReadValue());
-					tapped = Physics.Raycast(r, out var h2, reach) && h2.collider.GetComponentInParent<AlchemyTable>() == table;
-				}
-				bool clicked = lookingAtTable && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked;
-				if ((lookingAtTable && kb != null && kb.eKey.wasPressedThisFrame) || clicked || tapped)
+				lookingAtTable = Look.At(table, reach);
+				if (Look.Used(table, reach))
 					Enter();
 				return;
 			}
@@ -482,7 +473,7 @@ namespace Simples.Alchemy
 			var pr = new Rect(u * 0.4f, u * 0.4f, u * 12f, Screen.height - u * 0.8f);
 			guiRects.Add(pr);
 			Ui.Panel(pr);
-			GUI.Label(new Rect(pr.x + u * 0.6f, pr.y + u * 0.4f, pr.width - u * 1.2f, u * 1.5f), "The drawer of proofs", new GUIStyle(label) { font = Ui.caps != null ? Ui.caps : Ui.roman });
+			GUI.Label(new Rect(pr.x + u * 0.6f, pr.y + u * 0.4f, pr.width - u * 1.2f, u * 1.5f), "The drawer of proofs", Ui.capsLabel);
 			GUI.Label(new Rect(pr.x + u * 0.6f, pr.y + u * 1.8f, pr.width - u * 1.2f, u * 3.2f),
 				proofs.Count == 0 ? "<i>Empty. Every Ingredient you make leaves its tin proof here, stamped with its square.</i>"
 				: "<i>Lay proofs on the map to try a brew for nothing. A real brew wants the brass tokens.</i>", small);
@@ -593,7 +584,7 @@ namespace Simples.Alchemy
 				var r = new Rect(Screen.width * 0.5f - u * 7, Screen.height * 0.3f, u * 14, u * 6);
 				guiRects.Add(r);
 				Ui.Panel(r);
-				GUI.Label(new Rect(r.x + u * 0.5f, r.y + u * 0.4f, r.width - u, r.height - u * 2), result, new GUIStyle(big) { wordWrap = true });
+				GUI.Label(new Rect(r.x + u * 0.5f, r.y + u * 0.4f, r.width - u, r.height - u * 2), result, Ui.bigWrap);
 				if (Ui.Button(new Rect(r.center.x - u * 2.5f, r.yMax - u * 1.8f, u * 5, u * 1.4f), "Good"))
 					result = null;
 			}

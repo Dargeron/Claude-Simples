@@ -36,6 +36,9 @@ namespace Simples.Alchemy
 		protected virtual float ViewFov => 48f;
 
 		protected virtual void ActiveUpdate() { }
+
+		/// Nothing here lays out with GUILayout, so IMGUI's layout pass is skipped.
+		protected virtual void Awake() { useGUILayout = false; }
 		protected virtual void ActiveGUI() { }
 		protected virtual void OnEnter() { }
 		protected virtual void OnExit() { }
@@ -46,20 +49,8 @@ namespace Simples.Alchemy
 				return;
 			if (!Busy)
 			{
-				looking = false;
-				var ray = new Ray(Cam.transform.position, Cam.transform.forward);
-				if (Physics.Raycast(ray, out var hit, reach) && hit.collider.GetComponentInParent<Workplace>() == this)
-					looking = true;
-				bool tapped = false;
-				var pointer = Pointer.current;
-				if (pointer is Touchscreen && pointer.press.wasPressedThisFrame)
-				{
-					var r = Cam.ScreenPointToRay(pointer.position.ReadValue());
-					tapped = Physics.Raycast(r, out var h2, reach) && h2.collider.GetComponentInParent<Workplace>() == this;
-				}
-				var kb = Keyboard.current;
-				bool clicked = looking && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked;
-				if ((looking && kb != null && kb.eKey.wasPressedThisFrame) || clicked || tapped)
+				looking = Look.At(this, reach);
+				if (Look.Used(this, reach))
 					Enter();
 				return;
 			}

@@ -25,13 +25,17 @@ namespace Simples
 
 		CharacterController body;
 		float pitch;
+		float stride;            // metres walked since the last step
+		float bob;               // the head's rise and fall with the stride
+		float headY = float.NaN; // where the head sits when standing still
+		int lastBoard = int.MinValue;
 		float fallSpeed;
 		int walkFinger = -1;
 		int lookFinger = -1;
 		Vector2 walkFrom;
 
 		void OnEnable() => EnhancedTouchSupport.Enable();
-		void OnDisable() => EnhancedTouchSupport.Disable();
+
 
 		void Start()
 		{
@@ -98,7 +102,46 @@ namespace Simples
 			Vector3 v = Vector3.ClampMagnitude(transform.forward * move.y + transform.right * move.x, 1f) * speed;
 			fallSpeed = body.isGrounded ? -1f : fallSpeed - 9.8f * Time.deltaTime;
 			v.y = fallSpeed;
+			Vector3 before = transform.position;
 			body.Move(v * Time.deltaTime);
+			Steps(before, hurry);
+		}
+
+		/// Footsteps on the old boards, a little rise and fall of the head, and the boards that creak
+		/// (always the same ones: the house is old, not haunted).
+		void Steps(Vector3 before, bool hurry)
+		{
+			if (float.IsNaN(headY))
+				headY = head.localPosition.y;
+			Vector3 d = transform.position - before;
+			d.y = 0f;
+			float moved = body.isGrounded ? d.magnitude : 0f;
+			float length = hurry ? 0.78f : 0.62f;
+			stride += moved;
+			if (moved > 0.0005f)
+				bob = Mathf.Sin(stride / length * Mathf.PI) * (hurry ? 0.018f : 0.011f);
+			else
+				bob = Mathf.MoveTowards(bob, 0f, Time.deltaTime * 0.05f);
+			var hp = head.localPosition;
+			head.localPosition = new Vector3(hp.x, headY - Mathf.Abs(bob), hp.z);
+			if (stride < length)
+				return;
+			stride -= length;
+			Sfx.Play("step_wood_" + Random.Range(1, 5), hurry ? 0.42f : 0.3f, Random.Range(0.92f, 1.08f));
+			// a creaking board: about one in eight, fixed to its place on the floor
+			int bx = Mathf.FloorToInt(transform.position.x / 0.22f), bz = Mathf.FloorToInt(transform.position.z / 0.9f);
+			int board = bx * 7919 + bz * 104729;
+			if (board != lastBoard && ((board ^ (board >> 3)) & 7) == 0)
+				Sfx.Play(Random.value < 0.5f ? "board_creak_1" : "board_creak_2", 0.45f, Random.Range(0.9f, 1.1f));
+			lastBoard = board;
+		}
+
+		void OnDisable()
+		{
+			EnhancedTouchSupport.Disable();
+			// a workplace takes the head: leave it where it stands
+			bob = 0f;
+			stride = 0f;
 		}
 
 		void Fingers(ref Vector2 move, ref Vector2 look)

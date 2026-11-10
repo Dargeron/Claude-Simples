@@ -14,6 +14,7 @@ namespace Simples
 
 		void Start()
 		{
+			useGUILayout = false;
 			start = Time.time;
 			if (Application.isMobilePlatform)
 				text = touchText;
@@ -31,11 +32,8 @@ namespace Simples
 			if (age > showFor || Alchemy.Workplace.Busy)
 				return;
 			Ui.Begin();
-			style = null;
-			if (style == null)
-			{
+			if (style == null || style.fontSize != Ui.label.fontSize)
 				style = new GUIStyle(Ui.label) { alignment = TextAnchor.MiddleCenter };
-			}
 			float a = Mathf.Clamp01((showFor - age) / 2f);
 			style.normal.textColor = new Color(0.12f, 0.14f, 0.28f, a);
 			bool two = text.Contains("\n");

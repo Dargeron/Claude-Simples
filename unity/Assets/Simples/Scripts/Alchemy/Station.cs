@@ -208,14 +208,14 @@ namespace Simples.Alchemy
 			{
 				var hr = new Rect(u * 0.5f, Screen.height - u * 2.1f, Screen.width - u * 7f, u * 1.7f);
 				GUI.Box(hr, GUIContent.none, box);
-				GUI.Label(new Rect(hr.x + u * 0.4f, hr.y, hr.width - u * 0.8f, hr.height), HowTo, new GUIStyle(label) { alignment = TextAnchor.MiddleLeft });
+				GUI.Label(new Rect(hr.x + u * 0.4f, hr.y, hr.width - u * 0.8f, hr.height), HowTo, Ui.labelLeft);
 				PlayGUI();
 			}
 			else
 			{
 				var r = new Rect(Screen.width * 0.5f - u * 9, Screen.height * 0.3f, u * 18, u * 7);
 				Panel(r);
-				GUI.Label(new Rect(r.x + u * 0.6f, r.y + u * 0.4f, r.width - u * 1.2f, r.height - u * 2.4f), outcome, new GUIStyle(label) { alignment = TextAnchor.MiddleCenter });
+				GUI.Label(new Rect(r.x + u * 0.6f, r.y + u * 0.4f, r.width - u * 1.2f, r.height - u * 2.4f), outcome, Ui.centre);
 				if (Button(new Rect(r.center.x - u * 2.6f, r.yMax - u * 1.9f, u * 5.2f, u * 1.4f), "Again"))
 					phase = Phase.Choosing;
 			}
@@ -227,11 +227,18 @@ namespace Simples.Alchemy
 		protected static void Recolour(MeshFilter mf, Color c)
 		{
 			var m = mf.sharedMesh;
-			var cols = new Color[m.vertexCount];
-			for (int i = 0; i < cols.Length; i++)
-				cols[i] = c;
-			m.colors = cols;
+			int n = m.vertexCount;
+			// already this colour: nothing to send to the GPU
+			if (lastColour.TryGetValue(m, out var was) && was == c)
+				return;
+			lastColour[m] = c;
+			recolourBuffer.Clear();
+			for (int i = 0; i < n; i++)
+				recolourBuffer.Add(c);
+			m.SetColors(recolourBuffer);
 		}
+		static readonly System.Collections.Generic.List<Color> recolourBuffer = new System.Collections.Generic.List<Color>();
+		static readonly System.Collections.Generic.Dictionary<Mesh, Color> lastColour = new System.Collections.Generic.Dictionary<Mesh, Color>();
 
 		/// A bar for a minigame's gauge: a band to keep inside, and where the value is.
 		protected void Gauge(Rect r, float value, float bandLo, float bandHi, string name, Color fill)

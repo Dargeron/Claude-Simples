@@ -172,7 +172,7 @@ namespace Simples
 				Panel(r);
 				if (page < Pages.Length)
 					GUI.Label(new Rect(r.x + u * 1.4f, r.y + u * 1.3f, r.width - u * 2.8f, r.height - u * 3.2f), Pages[page], Ui.note);
-				GUI.Label(new Rect(r.x, r.yMax - u * 1.7f, r.width, u * 1.2f), page < Pages.Length ? (page + 1).ToString() : "", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter });
+				GUI.Label(new Rect(r.x, r.yMax - u * 1.7f, r.width, u * 1.2f), page < Pages.Length ? (page + 1).ToString() : "", Ui.smallCentre);
 			}
 			float by = y0 + ph + u * 0.5f;
 			GUI.enabled = spread > 0;

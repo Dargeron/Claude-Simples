@@ -295,7 +295,7 @@ namespace Simples
 			}
 			var c = talking.caller;
 			Portrait(c, u);
-			var head = new GUIStyle(Ui.label) { font = Ui.caps != null ? Ui.caps : Ui.roman, fontSize = Ui.label.fontSize * 6 / 5 };
+			var head = Ui.head;
 			string says = c.says != null ? string.Join("\n\n", c.says) : "";
 			if (talking.toldTruth)
 				says += "\n\n<i>" + (c.truth != null && c.truth.Length > 0 ? string.Join("\n\n", c.truth)
@@ -397,7 +397,7 @@ namespace Simples
 					OfferTruth();
 				y += u * 2f;
 			}
-			GUI.Label(new Rect(bx, y - u * 0.1f, bw, u * 1.5f), "<i>or step back: they will wait till dawn</i>", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter });
+			GUI.Label(new Rect(bx, y - u * 0.1f, bw, u * 1.5f), "<i>or step back: they will wait till dawn</i>", Ui.smallCentre);
 		}
 	}
 

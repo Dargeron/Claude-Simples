@@ -222,7 +222,7 @@ namespace Simples.EditorTools
 				{
 					l.intensity = 2.2f;
 					l.range = 5f;
-					l.shadows = n == "Light_lantern0" ? LightShadows.Soft : LightShadows.None;
+					l.shadows = LightShadows.None;      // only the hearth casts shadows among the point lights (six maps each)
 					flicker.amount = 0.08f;
 				}
 				else if (n == "Light_furnace")

@@ -364,7 +364,7 @@ namespace Simples.Alchemy
 			{
 				var r = new Rect(Screen.width * 0.5f - u * 9.5f, Screen.height * 0.26f, u * 19, u * 9);
 				Panel(r);
-				GUI.Label(new Rect(r.x + u * 0.6f, r.y + u * 0.4f, r.width - u * 1.2f, r.height - u * 2.4f), result, new GUIStyle(label) { alignment = TextAnchor.MiddleCenter });
+				GUI.Label(new Rect(r.x + u * 0.6f, r.y + u * 0.4f, r.width - u * 1.2f, r.height - u * 2.4f), result, Ui.centre);
 				if (Button(new Rect(r.center.x - u * 2.6f, r.yMax - u * 1.9f, u * 5.2f, u * 1.4f), "Good"))
 				{
 					stage = Stage.Ready;
@@ -379,7 +379,7 @@ namespace Simples.Alchemy
 				: "Setting: keep the brew's point on its square in the mirror. Bellows: Fire. Water: Water. Whisk: Air. Salt: Earth.";
 			var hr = new Rect(u * 0.5f, Screen.height - u * 2.1f, Screen.width - u * 7f, u * 1.7f);
 			GUI.Box(hr, GUIContent.none, box);
-			GUI.Label(new Rect(hr.x + u * 0.4f, hr.y, hr.width - u * 0.8f, hr.height), ask, new GUIStyle(label) { alignment = TextAnchor.MiddleLeft });
+			GUI.Label(new Rect(hr.x + u * 0.4f, hr.y, hr.width - u * 0.8f, hr.height), ask, Ui.labelLeft);
 
 			if (stage != Stage.Setting)
 			{
@@ -414,7 +414,7 @@ namespace Simples.Alchemy
 			GUI.color = down ? new Color(0.8f, 0.72f, 0.58f) : Color.white;
 			GUI.Box(new Rect(r.x + 3, r.y + 3, r.width - 6, r.height - 6), GUIContent.none, box);
 			GUI.color = old;
-			GUI.Label(r, text, new GUIStyle(label) { alignment = TextAnchor.MiddleCenter });
+			GUI.Label(r, text, Ui.centre);
 		}
 
 		/// The brass mirror's picture: five squares round the brew's square, and its point.
