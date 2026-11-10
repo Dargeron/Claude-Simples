@@ -345,6 +345,8 @@ namespace Simples.EditorTools
 			game.shelfStep = B(0.13f, 0f, 0f);
 		}
 
+		static readonly string[] Apparatus = { "the furnace", "the crock", "the still", "the mortar", "the simmering pot", "the aludel" };
+
 		/// The six paths' stations at their markers, each turned so its front (-z)
 		/// faces the open floor, and the six plants on the bench under the window.
 		static void MakeWorkplaces(Dictionary<string, Material> mats, Camera cam, Dictionary<string, Transform> marks)
@@ -367,7 +369,7 @@ namespace Simples.EditorTools
 				go.transform.rotation = Quaternion.LookRotation(-open);
 				var st = go.AddComponent<T>();
 				st.path = (AlchemyData.Path)System.Enum.Parse(typeof(AlchemyData.Path), name);
-				st.title = "the " + name.ToLowerInvariant();
+				st.title = Apparatus[(int)st.path] + " (" + name + ")";
 				st.ink = mats["Ink"];
 				st.metal = mats["Metal"];
 				st.living = mats["Living"];

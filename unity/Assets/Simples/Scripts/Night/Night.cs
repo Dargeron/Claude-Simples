@@ -19,7 +19,7 @@ namespace Simples
 		public TextAsset[] callerFiles;
 		public FirstPersonWalker walker;
 
-		public enum Phase { Title, Dusk, Night, Dawn, Over, Epilogue }
+		public enum Phase { Title, Dusk, Night, Dawn, Over, Epilogue, Paused }
 		public Phase phase = Phase.Night;
 		/// A page is up: nothing in the room can be used.
 		public static bool Blocking => Instance != null && Instance.phase != Phase.Night;
@@ -32,6 +32,7 @@ namespace Simples
 			public Caller caller;
 			public State state;
 			public bool heard;          // the player has opened the hatch to them
+			public bool toldTruth;      // they have drunk a cup of Truth at the hatch
 			public string given;        // a potion's name, or "none"
 			public int knockAt;         // notches burnt when they knock
 			public float lastKnock;
@@ -164,6 +165,12 @@ namespace Simples
 				}
 				return;
 			}
+			var kb = UnityEngine.InputSystem.Keyboard.current;
+			if (kb != null && kb.escapeKey.wasPressedThisFrame && Workplace.Current == null && !TableView.InUse && !TestMode)
+			{
+				Pause();
+				return;
+			}
 			int burnt = Rules.CandleNotches - Game.candle;
 			foreach (var v in tonight)
 			{
@@ -175,6 +182,13 @@ namespace Simples
 				else if (v.state == State.AtDoor && !v.heard && v.knocks < 4 && Time.time - v.lastKnock > 16f)
 					Knock(v);
 			}
+		}
+
+		/// Esc while walking (or the HUD's button on a touch screen): the game waits.
+		public void Pause()
+		{
+			if (phase == Phase.Night && Workplace.Current == null && !TableView.InUse)
+				SetPhase(Phase.Paused);
 		}
 
 		/// Hand a caller a bottle from the shelf (index into Bottles.List), or -1 to send them away.
@@ -406,6 +420,7 @@ namespace Simples
 				case Phase.Dawn: DawnPage(u, age); break;
 				case Phase.Over: OverPage(u, age); break;
 				case Phase.Epilogue: EpiloguePage(u, age); break;
+				case Phase.Paused: PausedPage(u); break;
 			}
 		}
 
@@ -418,7 +433,20 @@ namespace Simples
 
 		void TitlePage(float u)
 		{
-			Ui.Sheet(0.45f);
+			if (titleArt == null && !titleTried)
+			{
+				titleTried = true;
+				titleArt = Resources.Load<Texture2D>("Title");
+			}
+			if (titleArt != null)
+			{
+				// the picture fills the screen, cropped to it
+				float sa = Screen.width / (float)Screen.height, ta = titleArt.width / (float)titleArt.height;
+				var uv = sa > ta ? new Rect(0, (1 - ta / sa) * 0.5f, 1, ta / sa) : new Rect((1 - sa / ta) * 0.5f, 0, sa / ta, 1);
+				GUI.DrawTextureWithTexCoords(new Rect(0, 0, Screen.width, Screen.height), titleArt, uv);
+			}
+			else
+				Ui.Sheet(0.45f);
 			var r = Page(u, 22, 17);
 			GUI.Label(new Rect(r.x, r.y + u * 1.6f, r.width, u * 4), "Simples", Ui.title);
 			GUI.Label(new Rect(r.x, r.y + u * 5.4f, r.width, u * 1.6f), "<i>The Witch's Night</i>", Ui.centre);
@@ -437,6 +465,9 @@ namespace Simples
 			}
 			GUI.Label(new Rect(r.x, r.yMax - u * 1.6f, r.width, u * 1.2f), "<i>a prototype  ·  0.5</i>", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter });
 		}
+
+		Texture2D titleArt;
+		bool titleTried;
 
 		void DuskPage(float u, float age)
 		{
@@ -515,6 +546,24 @@ namespace Simples
 				Game.DeleteSave();
 				Reload("new");
 			}
+		}
+
+		void PausedPage(float u)
+		{
+			Ui.Sheet(0.5f);
+			var r = Page(u, 18, 15.5f);
+			GUI.Label(new Rect(r.x, r.y + u * 0.9f, r.width, u * 2), "The night waits", Ui.big);
+			float y = r.y + u * 3.6f, x = r.center.x - u * 6.5f, w = u * 13f;
+			var kb = UnityEngine.InputSystem.Keyboard.current;
+			if (GUI.Button(new Rect(x, y, w, u * 1.8f), "Go on", Ui.button) || (kb != null && kb.escapeKey.wasPressedThisFrame && Time.unscaledTime - pageBegan > 0.3f))
+				SetPhase(Phase.Night);
+			if (GUI.Button(new Rect(x, y + u * 2.3f, w, u * 1.8f), Ambience.musicOn ? "Music: on" : "Music: off", Ui.button))
+				Ambience.musicOn = !Ambience.musicOn;
+			if (GUI.Button(new Rect(x, y + u * 4.6f, w, u * 1.8f), "Back to the title", Ui.button))
+				Reload(null);
+			if (GUI.Button(new Rect(x, y + u * 6.9f, w, u * 1.8f), "Leave the game", Ui.button))
+				Application.Quit();
+			GUI.Label(new Rect(r.x + u, r.yMax - u * 2.4f, r.width - 2 * u, u * 2f), "<i>The game is saved at each dusk. Leaving now, this night begins again.</i>", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter });
 		}
 
 		void EpiloguePage(float u, float age)

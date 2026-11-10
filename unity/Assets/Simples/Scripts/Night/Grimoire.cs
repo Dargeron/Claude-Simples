@@ -27,8 +27,11 @@ namespace Simples
 			"<b>Of plants and paths</b>\n\n" +
 			"Every plant holds the four elements in some measure: Fire, Water, Air, Earth. Cut one, and you will feel which run strong in it.\n\n" +
 			"A path keeps two of the four and burns off the rest.\n" +
-			"<i>Calcination</i> keeps Fire and Earth.\n<i>Fermentation</i>, Fire and Air.\n<i>Distillation</i>, Water and Air.\n<i>Trituration</i>, Water and Earth.\n" +
-			"<i>Decoction</i> sets Fire against Water, and <i>Sublimation</i> Air against Earth: those two put a thing dead on one of the Table's two axes.",
+			"<i>Calcination</i>, in the little furnace by the hearth, keeps Fire and Earth.\n" +
+			"<i>Fermentation</i>, in the crock by the fire: Fire and Air.\n" +
+			"<i>Distillation</i>, in the still on the east bench: Water and Air.\n" +
+			"<i>Trituration</i>, in the mortar on the west table: Water and Earth.\n" +
+			"<i>Decoction</i>, in the pot over the brazier, sets Fire against Water; <i>Sublimation</i>, in the aludel by the still, Air against Earth. Those two put a thing dead on one of the Table's two axes.",
 			// 2
 			"<b>Of the Table</b>\n\n" +
 			"What comes off a path is an Ingredient. Its brass token is stamped with its own square, and that never changes.\n\n" +

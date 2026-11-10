@@ -260,7 +260,8 @@ def lane():
 				L.box((0.5, 0.5, 1.2), (x + w * 0.3, y, z + h + dpt * 0.45), None, name="snowchimney")
 			if lit:
 				with tag(K.FLAME, 1.0, flame=True):
-					L.box((0.45, 0.06, 0.5), (x - w * 0.2, y + dpt / 2 + 0.02, z + 1.4), None, name="window_light")
+					# round, not flat: the flame shader prints faces seen square-on as bare paper
+					L.sphere(0.42, (x - w * 0.2, y + dpt / 2 + 0.05, z + 1.4), None, scale=(1.0, 0.3, 1.1), sub=2, name="window_light")
 		cx, cy = 2.0, -47.0
 		cz = lane_z(cx, cy) - 0.2
 		with tag(K.STONE, 0.12, grain=(0, 0, 1)):

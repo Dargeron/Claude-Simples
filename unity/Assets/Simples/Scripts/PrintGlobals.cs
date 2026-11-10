@@ -19,8 +19,9 @@ namespace Simples
 		[Tooltip("Lit tone below this prints as solid ink")]
 		public float solidBelow = 0.06f;
 		[Tooltip("Lit tone above this prints as bare paper")]
-		public float paperAbove = 0.55f;
-		public float exposure = 1.3f;
+		public float paperAbove = 0.45f;
+		[Tooltip("2.0 and paper above 0.45 (10 Nov 2026): in the big Lab, lit walls print as calm paper and shadow as solid ink, with hatching only between. At 1.3 / 0.55 the whole room was grey hatching.")]
+		public float exposure = 2.0f;
 		public float ambient = 0.035f;
 
 		[Header("Lines")]

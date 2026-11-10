@@ -274,13 +274,24 @@ namespace Simples.Alchemy
 			string where = AlchemyData.SquareName(square) + (region != null ? ", " + region.name : "");
 			bot = false;
 			stage = Stage.Done;
+			float r = SureHand ? 0f : Random.value;
 			if (potion == null)
 			{
+				// nothing lives on this square. A careless brew may still slip onto a neighbour that holds
+				// something: the only way an unknown potion is ever made.
+				var beside = Neighbours();
+				if (r >= q && beside.Count > 0)
+				{
+					Bottles.Add(beside[Random.Range(0, beside.Count)].name, true);
+					result = "Nothing lives at " + where + ", but the brew slipped off its square as it set, and something took form. An unknown potion.\n" + how;
+					Pouch.News("An unknown potion stands on the dresser.");
+					return;
+				}
 				result = (region != null && region.ring == 0 ? "Nothing takes form: too little magic at " : "A useless brew: nothing lives at ") + where + ".\n" + how;
 				brew.colour = new Color(0.4f, 0.36f, 0.3f);
+				Sfx.Play("fizz", 0.6f);
 				return;
 			}
-			float r = SureHand ? 0f : Random.value;
 			if (r < q)
 			{
 				bool perfect = q >= 0.97f;
@@ -289,33 +300,26 @@ namespace Simples.Alchemy
 				result = (perfect ? "A perfect brew: " : "") + potion.name + ".\n" + potion.effect + "\n(" + where + ")\n" + how;
 				Pouch.News("A bottle of " + potion.name + " stands on the dresser.");
 			}
-			else if (r < q + Mathf.Min(0.1f, 1f - q))
-			{
-				// a neighbouring square's potion: it isn't what the Table promised
-				var near = new List<AlchemyData.Potion>();
-				for (int dx = -1; dx <= 1; dx++)
-					for (int dy = -1; dy <= 1; dy++)
-					{
-						var p = AlchemyData.PotionAt(square + new Vector2Int(dx, dy));
-						if ((dx != 0 || dy != 0) && p != null)
-							near.Add(p);
-					}
-				if (near.Count > 0)
-				{
-					var p = near[Random.Range(0, near.Count)];
-					Bottles.Add(p.name, true);
-					result = "It isn't " + potion.name + ": the brew slipped to a neighbouring square. An unknown potion.\n" + how;
-					Pouch.News("An unknown potion stands on the dresser.");
-				}
-				else
-					result = "The brew slipped off its square into nothing: useless.\n" + how;
-			}
 			else
 			{
 				result = "The brew went muddy: useless.\n" + how;
 				brew.colour = new Color(0.4f, 0.36f, 0.3f);
 				Sfx.Play("fizz", 0.6f);
 			}
+		}
+
+		/// The potions on the eight squares round the brew's square.
+		List<AlchemyData.Potion> Neighbours()
+		{
+			var near = new List<AlchemyData.Potion>();
+			for (int dx = -1; dx <= 1; dx++)
+				for (int dy = -1; dy <= 1; dy++)
+				{
+					var p = AlchemyData.PotionAt(square + new Vector2Int(dx, dy));
+					if ((dx != 0 || dy != 0) && p != null)
+						near.Add(p);
+				}
+			return near;
 		}
 
 		static string Pct(float v) => Mathf.RoundToInt(Mathf.Clamp01(v) * 100f) + "%";

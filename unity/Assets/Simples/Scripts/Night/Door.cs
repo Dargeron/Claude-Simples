@@ -15,7 +15,7 @@ namespace Simples
 		public Material ink, flame;
 		public Vector3 callerSpot;          // where a caller stands, in the world
 
-		const float Width = 1.0f, Height = 2.1f, HatchFrom = 1.16f;
+		const float Width = 1.0f, Height = 2.1f, HatchFrom = 1.04f;
 		Transform hatch;
 		Light spill;
 		float open;                          // 0 shut, 1 open
@@ -25,11 +25,13 @@ namespace Simples
 		bool choosing;
 		string parting;
 		float partingAt = -99f;
-		Vector2 bottleScroll;
 
-		protected override Vector3 ViewEye => transform.TransformPoint(new Vector3(0f, 1.56f, -0.72f));
-		protected override Vector3 ViewAt => transform.TransformPoint(new Vector3(0f, 1.36f, 1.6f));
-		protected override float ViewFov => 52f;
+		// the eye stands a little to the hinge side and looks past the caller's shoulder, so the
+		// caller stands right of the middle, clear of the words on the left
+		protected override Vector3 ViewEye => transform.TransformPoint(new Vector3(0.1f, 1.52f, -0.62f));
+		protected override Vector3 ViewAt => transform.TransformPoint(new Vector3(-0.32f, 1.24f, 1.75f));
+		protected override float ViewFov => 50f;
+		protected override string Verb => "open";
 
 		void Start()
 		{
@@ -197,6 +199,40 @@ namespace Simples
 				talking.heard = true;
 		}
 
+		/// A bottle of Truth on the shelf can be poured for a caller before answering them: they
+		/// say what they were keeping back. It spends the bottle.
+		bool CanOfferTruth => talking != null && !talking.toldTruth && !talking.caller.IsPedlar && Bottles.List.Exists(b => b.potion == "Truth" && !b.unknown);
+
+		public void OfferTruth()
+		{
+			if (!CanOfferTruth)
+				return;
+			Bottles.RemoveAt(Bottles.List.FindIndex(b => b.potion == "Truth" && !b.unknown));
+			talking.toldTruth = true;
+			Sfx.Play("splash", 0.4f);
+		}
+
+		static readonly Dictionary<string, Texture2D> portraits = new Dictionary<string, Texture2D>();
+
+		/// The caller's woodcut, if there is one in Resources/Portraits: by id ("agnes_child"),
+		/// else by the id's first word ("agnes" for "agnes_widow").
+		void Portrait(Caller c, float u)
+		{
+			if (!portraits.TryGetValue(c.id, out var tex))
+			{
+				tex = Resources.Load<Texture2D>("Portraits/" + c.id);
+				if (tex == null)
+					tex = Resources.Load<Texture2D>("Portraits/" + c.id.Split('_')[0]);
+				portraits[c.id] = tex;
+			}
+			if (tex == null)
+				return;
+			float h = u * 11f, w = h * tex.width / tex.height, m = u * 0.35f;
+			var r = new Rect(Screen.width - w - u * 1.2f - 2 * m, u * 1.2f, w + 2 * m, h + 2 * m);
+			Panel(r);
+			GUI.DrawTexture(new Rect(r.x + m, r.y + m, w, h), tex, ScaleMode.ScaleToFit);
+		}
+
 		protected override void ActiveGUI()
 		{
 			float u = Ui.U;
@@ -209,98 +245,113 @@ namespace Simples
 				talking = at[0];
 				talking.heard = true;
 			}
-			var r = new Rect(u * 1.0f, Screen.height - u * 13.2f, Screen.width * 0.56f, u * 10.6f);
+			float w = Mathf.Min(Screen.width * 0.4f, u * 20f), x = u, pad = u * 0.9f;
 			if (talking == null)
 			{
-				var e = new Rect(r.x, Screen.height - u * 6.4f, r.width, u * 3.8f);
-				Panel(e);
 				string s = Time.time - partingAt < 6f && parting != null ? parting
 					: at.Count == 0 ? "Nobody is at the door. Snow, and the lights of the lane below." : "";
-				GUI.Label(new Rect(e.x + u, e.y + u * 0.5f, e.width - 2 * u, e.height - u), s, Ui.label);
+				float eh = Ui.label.CalcHeight(new GUIContent(s), w - 2 * pad) + 2 * pad;
+				var e = new Rect(x, u * 2.2f, w, eh);
+				Panel(e);
+				GUI.Label(new Rect(e.x + pad, e.y + pad, e.width - 2 * pad, e.height - 2 * pad), s, Ui.label);
 				return;
 			}
 			var c = talking.caller;
-			Panel(r);
+			Portrait(c, u);
 			var head = new GUIStyle(Ui.label) { font = Ui.caps != null ? Ui.caps : Ui.roman, fontSize = Ui.label.fontSize * 6 / 5 };
-			GUI.Label(new Rect(r.x + u, r.y + u * 0.5f, r.width - 2 * u, u * 1.7f), c.name, head);
 			string says = c.says != null ? string.Join("\n\n", c.says) : "";
-			GUI.Label(new Rect(r.x + u, r.y + u * 2.3f, r.width - 2 * u, r.height - u * 5f), says, Ui.note);
+			if (talking.toldTruth)
+				says += "\n\n<i>" + (c.truth != null && c.truth.Length > 0 ? string.Join("\n\n", c.truth)
+					: "They drink, and say it all again in the same words. It was true the first time.") + "</i>";
+			float saysH = Ui.note.CalcHeight(new GUIContent(says), w - 2 * pad);
+			int n = Bottles.List.Count;
+			int wares = c.wares != null ? c.wares.Length : 0;
+			float below = c.IsPedlar ? u * 2.0f + wares * u * 2f + u * 2.2f
+				: confirmBottle != -2 ? u * 4.4f
+				: choosing ? u * 2.2f + Mathf.Max(1, n) * u * 2f + u * 2.2f
+				: u * 5.6f + (CanOfferTruth ? u * 2f : 0f);
+			float h = Mathf.Min(pad + u * 2f + saysH + u * 0.8f + below + pad, Screen.height - u * 4.6f);
+			var r = new Rect(x, u * 2.2f, w, h);
+			Panel(r);
+			GUI.Label(new Rect(r.x + pad, r.y + pad * 0.7f, r.width - 2 * pad, u * 1.8f), c.name, head);
+			GUI.Label(new Rect(r.x + pad, r.y + pad + u * 2f, r.width - 2 * pad, saysH), says, Ui.note);
+			float y = r.y + pad + u * 2f + saysH + u * 0.8f, bw = r.width - 2 * pad, bx = r.x + pad;
+
 			// others waiting behind them
-			if (at.Count > 1)
+			float ty = r.yMax + u * 0.4f;
+			foreach (var v in at)
 			{
-				float tx = r.x;
-				foreach (var v in at)
+				if (v == talking)
+					continue;
+				if (Button(new Rect(x, ty, w, u * 1.6f), "Also at the door: " + (v.heard ? v.caller.name.Split(',')[0] : "somebody else")))
 				{
-					if (v == talking)
-						continue;
-					string n = v.caller.name.Split(',')[0];
-					var tr = new Rect(tx, r.y - u * 1.9f, u * 9f, u * 1.6f);
-					if (Button(tr, "Also waiting: " + n))
-					{
-						talking = v;
-						v.heard = true;
-						choosing = false;
-						confirmBottle = -2;
-					}
-					tx += u * 9.3f;
+					talking = v;
+					v.heard = true;
+					choosing = false;
+					confirmBottle = -2;
 				}
+				ty += u * 1.9f;
 			}
 
-			float by = r.yMax - u * 2.2f, bx = r.x + u;
 			if (c.IsPedlar)
 			{
-				// the pedlar's wares, on the right
-				var pr = new Rect(Screen.width - u * 17f, u * 3f, u * 16f, u * 3.2f + (c.wares != null ? c.wares.Length : 0) * u * 2f);
-				Panel(pr);
-				GUI.Label(new Rect(pr.x + u * 0.7f, pr.y + u * 0.4f, pr.width - u * 1.4f, u * 1.6f), "The pack  ·  your purse: " + Game.S.silver + " silver", Ui.label);
-				float y = pr.y + u * 2.2f;
+				GUI.Label(new Rect(bx, y, bw, u * 1.6f), "<i>The pack. Your purse: " + Game.S.silver + " silver.</i>", Ui.label);
+				y += u * 2.0f;
 				if (c.wares != null)
 					foreach (var wre in c.wares)
 					{
 						bool owned = (wre.item == "trigon" && Game.S.trigon) || (wre.item.StartsWith("seed:") && Game.S.seeds.Contains(wre.item.Substring(5)));
 						GUI.enabled = wre.stock > 0 && !owned && Game.S.silver >= wre.price;
 						string t = wre.text + ": " + wre.price + " silver" + (owned ? " (bought)" : wre.stock <= 0 ? " (gone)" : wre.stock > 1 ? "  (" + wre.stock + " left)" : "");
-						if (Button(new Rect(pr.x + u * 0.7f, y, pr.width - u * 1.4f, u * 1.7f), t))
+						if (Button(new Rect(bx, y, bw, u * 1.7f), t))
 							night.Buy(wre);
 						GUI.enabled = true;
 						y += u * 2f;
 					}
-				if (Button(new Rect(bx, by, u * 9f, u * 1.7f), "Nothing more tonight"))
+				if (Button(new Rect(bx, y + u * 0.2f, bw, u * 1.7f), "Nothing more tonight"))
 					Give(-1);
 				return;
 			}
 
+			string who = c.name.Split(',')[0];
 			if (confirmBottle != -2)
 			{
-				string q = confirmBottle >= 0 ? "Give " + c.name.Split(',')[0] + " the bottle of " + Bottles.Label(Bottles.List[confirmBottle]) + "?" : "Send " + c.name.Split(',')[0] + " away with nothing?";
-				GUI.Label(new Rect(bx, by - u * 1.7f, r.width - 2 * u, u * 1.6f), q, Ui.italic);
-				if (Button(new Rect(bx, by, u * 8f, u * 1.7f), confirmBottle >= 0 ? "Hand it over" : "Shut the hatch"))
+				string q = confirmBottle >= 0 ? "Give " + who + " the bottle of " + Bottles.Label(Bottles.List[confirmBottle]) + "?" : "Send " + who + " away with nothing?";
+				GUI.Label(new Rect(bx, y, bw, u * 1.8f), "<i>" + q + "</i>", Ui.label);
+				if (Button(new Rect(bx, y + u * 2.1f, bw * 0.56f, u * 1.7f), confirmBottle >= 0 ? "Hand it over" : "Shut the hatch"))
 					Give(confirmBottle);
-				if (Button(new Rect(bx + u * 8.4f, by, u * 6f, u * 1.7f), "Not yet"))
+				if (Button(new Rect(bx + bw * 0.6f, y + u * 2.1f, bw * 0.4f, u * 1.7f), "Not yet"))
 					confirmBottle = -2;
 				return;
 			}
-			if (Button(new Rect(bx, by, u * 7.4f, u * 1.7f), choosing ? "Keep the bottles" : "Give a bottle"))
-				choosing = !choosing;
-			if (Button(new Rect(bx + u * 7.8f, by, u * 9.4f, u * 1.7f), "Send them away with nothing"))
-				confirmBottle = -1;
-			GUI.Label(new Rect(bx + u * 17.8f, by, r.xMax - bx - u * 18.4f, u * 1.7f), "<i>or step back: they will wait till dawn</i>", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleLeft });
-
 			if (choosing)
 			{
-				int n = Bottles.List.Count;
-				var pr = new Rect(Screen.width - u * 15f, u * 3f, u * 14f, Mathf.Min(u * 3f + Mathf.Max(1, n) * u * 2f, Screen.height - u * 8f));
-				Panel(pr);
-				GUI.Label(new Rect(pr.x + u * 0.7f, pr.y + u * 0.4f, pr.width - u * 1.4f, u * 1.6f), "On the dresser", Ui.label);
-				if (n == 0)
-					GUI.Label(new Rect(pr.x + u * 0.7f, pr.y + u * 2f, pr.width - u * 1.4f, u * 3f), "<i>Nothing is bottled yet.</i>", Ui.label);
-				var view = new Rect(pr.x + u * 0.5f, pr.y + u * 2.1f, pr.width - u, pr.height - u * 2.6f);
-				bottleScroll = GUI.BeginScrollView(view, bottleScroll, new Rect(0, 0, view.width - u, n * u * 2f));
-				for (int i = 0; i < n; i++)
-					if (GUI.Button(new Rect(0, i * u * 2f, view.width - u * 1.2f, u * 1.7f), Bottles.Label(Bottles.List[i]), Ui.button))
+				GUI.Label(new Rect(bx, y, bw, u * 1.6f), n == 0 ? "<i>Nothing is bottled yet.</i>" : "<i>From the dresser:</i>", Ui.label);
+				y += u * 2.0f;
+				for (int i = 0; i < n && y < r.yMax - u * 4f; i++)
+				{
+					if (Button(new Rect(bx, y, bw, u * 1.7f), Bottles.Label(Bottles.List[i])))
 						confirmBottle = i;
-				GUI.EndScrollView();
+					y += u * 2f;
+				}
+				if (n == 0)
+					y += u * 2f;
+				if (Button(new Rect(bx, y + u * 0.2f, bw, u * 1.7f), "Keep the bottles"))
+					choosing = false;
+				return;
 			}
+			if (Button(new Rect(bx, y, bw, u * 1.7f), "Give a bottle"))
+				choosing = true;
+			if (Button(new Rect(bx, y + u * 2f, bw, u * 1.7f), "Send them away with nothing"))
+				confirmBottle = -1;
+			y += u * 4f;
+			if (CanOfferTruth)
+			{
+				if (Button(new Rect(bx, y, bw, u * 1.7f), "First, pour them a cup of Truth"))
+					OfferTruth();
+				y += u * 2f;
+			}
+			GUI.Label(new Rect(bx, y - u * 0.1f, bw, u * 1.5f), "<i>or step back: they will wait till dawn</i>", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter });
 		}
 	}
 

@@ -101,7 +101,9 @@ namespace Simples
 			yield return Shot("given");
 			Check("the bottle is gone from the dresser", Bottles.List.Count == 0);
 			yield return new WaitForSeconds(2.2f);
-			Check("the second caller has knocked (three notches burnt)", night.AtDoor().Count == 1);
+			int callers = night.tonight.FindAll(v => !v.caller.IsPedlar).Count;
+			if (callers > 1)
+				Check("the second caller has knocked (three notches burnt)", night.AtDoor().Count == 1);
 			yield return new WaitForSeconds(1.5f);
 			yield return Shot("second");
 			if (door.Talking != null)
@@ -116,7 +118,7 @@ namespace Simples
 			int silver = Game.S.silver;
 			candle.Snuff();
 			yield return new WaitForSeconds(1.6f);
-			Check("dawn brings the notes", night.phase == Night.Phase.Dawn && night.NoteCount >= 3);
+			Check("dawn brings a note for each caller, and the lane's mood", night.phase == Night.Phase.Dawn && night.NoteCount >= callers + 1);
 			Debug.Log("NightDemo: dawn: " + night.NotesText());
 			if (first == "tobin")
 				Check("Tobin paid, and the cowherd hanged", Game.S.silver == silver + 2 && Game.Has("cowherd_hanged"));

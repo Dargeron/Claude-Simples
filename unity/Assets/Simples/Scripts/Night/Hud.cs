@@ -61,6 +61,9 @@ namespace Simples
 			GUI.Label(new Rect(px + Rules.CandleNotches * (pw + 2) + u * 0.6f, r.y, u * 9, u * 1.6f), "Purse: " + Game.S.silver + " silver", new GUIStyle(Ui.label) { alignment = TextAnchor.MiddleLeft });
 			if (body.Length > 0)
 				GUI.Label(new Rect(r.x + u * 0.5f, r.y + u * 1.5f, w - u, bodyH), body, Ui.small);
+			// a touch screen has no Esc
+			if (Application.isMobilePlatform && night != null && GUI.Button(new Rect(Screen.width - u * 5f, u * 0.5f, u * 4.5f, u * 1.6f), "Pause", Ui.button))
+				night.Pause();
 		}
 	}
 }

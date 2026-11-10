@@ -31,11 +31,13 @@ namespace Simples
 		public Look look;
 		public Ending[] endings;
 		public Ware[] wares;     // a pedlar's
+		public string[] truth;   // what they say after a cup of Truth (Data/Callers/callers_truths.json)
 		public bool IsPedlar => kind == "pedlar";
 	}
 
 	[Serializable] public class News { public int night; public string[] requires, forbids; public string text; }
-	[Serializable] class CallerFile { public Caller[] callers; public News[] news; public News[] epilogue; }
+	[Serializable] class Truth { public string id; public string[] says; }
+	[Serializable] class CallerFile { public Caller[] callers; public News[] news; public News[] epilogue; public Truth[] truths; }
 
 	public static class Callers
 	{
@@ -50,6 +52,7 @@ namespace Simples
 			Epilogue.Clear();
 			if (files == null)
 				return;
+			var truths = new List<Truth>();
 			foreach (var f in files)
 			{
 				if (f == null)
@@ -60,8 +63,16 @@ namespace Simples
 					if (d.callers != null) All.AddRange(d.callers);
 					if (d.news != null) AllNews.AddRange(d.news);
 					if (d.epilogue != null) Epilogue.AddRange(d.epilogue);
+					if (d.truths != null) truths.AddRange(d.truths);
 				}
 				catch (Exception e) { Debug.LogError("Callers: " + f.name + " is not valid: " + e.Message); }
+			}
+			// what each says under Truth is kept apart from the stories, by id
+			foreach (var t in truths)
+			{
+				var c = All.Find(x => x.id == t.id);
+				if (c != null)
+					c.truth = t.says;
 			}
 		}
 

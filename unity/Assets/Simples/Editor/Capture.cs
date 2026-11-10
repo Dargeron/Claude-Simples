@@ -12,6 +12,8 @@ namespace Simples.EditorTools
 	///         -scene Assets/Scenes/X.unity -out shot.png [-w 1600 -h 1000]
 	///         [-poses "x,y,z,yaw,pitch;x,y,z,yaw,pitch"]   (one PNG per pose: shot_0.png ...)
 	///         [-palettes "name=#indoor,#outdoor;name2=#indoor"]  (inks to try: shot_name_0.png ...)
+	///         [-tones "name=exposure,paperAbove,ambient,solidBelow;..."]  (tone settings to try)
+	///         [-lights 1.5]   (every point light's strength times this)
 	public static class Capture
 	{
 		public static void Run()
@@ -35,7 +37,28 @@ namespace Simples.EditorTools
 				globals.Apply();
 			string dir = Path.GetDirectoryName(outPath);
 			string stem = Path.GetFileNameWithoutExtension(outPath);
-			if (string.IsNullOrEmpty(palettes) || globals == null)
+			string tones = Arg("-tones", "");
+			float lights = float.Parse(Arg("-lights", "1"), CultureInfo.InvariantCulture);
+			if (lights != 1f)
+				foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+					if (l.type == LightType.Point)
+						l.intensity *= lights;
+			if (!string.IsNullOrEmpty(tones) && globals != null)
+			{
+				// tone settings to try: name=exposure,paperAbove[,ambient[,solidBelow]]
+				foreach (string entry in tones.Split(';'))
+				{
+					string[] kv = entry.Split('=');
+					string[] v = kv[1].Split(',');
+					globals.exposure = float.Parse(v[0], CultureInfo.InvariantCulture);
+					globals.paperAbove = float.Parse(v[1], CultureInfo.InvariantCulture);
+					if (v.Length > 2) globals.ambient = float.Parse(v[2], CultureInfo.InvariantCulture);
+					if (v.Length > 3) globals.solidBelow = float.Parse(v[3], CultureInfo.InvariantCulture);
+					globals.Apply();
+					ShootPoses(cam, globals, poses, w, h, dir, stem + "_" + kv[0], Path.Combine(dir, stem + "_" + kv[0] + ".png"));
+				}
+			}
+			else if (string.IsNullOrEmpty(palettes) || globals == null)
 				ShootPoses(cam, globals, poses, w, h, dir, stem, outPath);
 			else
 			{
