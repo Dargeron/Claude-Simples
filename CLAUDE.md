@@ -9,7 +9,7 @@ Read this first. Then, in order: `docs/STATUS.md` (where things stand), `docs/DI
 Albert (the owner) installs builds by hand on a Windows PC and an Android tablet. He directs; Claude builds.
 
 There are two games in this repo:
-- **`unity/`: the game.** All new work goes here. Current build: 0.5, "The Witch's Night".
+- **`unity/`: the game.** All new work goes here. Current build: 0.5.2, "The Witch's Night".
 - **`game/`: the earlier 2D game in Godot** (0.41, last released October 2026). It is kept as a reference for ideas and for its synthesised sounds. Don't develop it unless Albert asks. Its notes are at the end of this file.
 
 ### Design rules (keep them)
@@ -63,7 +63,7 @@ game/                       the Godot 2D game (reference)
 ```bash
 tools/unity/build.sh                 # rebuild the scene and the Linux test player (about 4 minutes): BUILD OK, or the errors
 tools/unity/run.sh nightdemo         # a bot plays the whole game's shape: about 40 checks, screenshots
-tools/unity/run.sh inputprobe        # keyboard, mouse and touch events through the real input paths: about 27 checks
+tools/unity/run.sh inputprobe        # keyboard, mouse and touch events through the real input paths, buttons clicked where they are drawn: about 40 checks
 tools/unity/run.sh stationdemo       # harvest, the six stations, the cauldron, by bot
 python3 tools/check_callers.py       # the callers' files: format, names, coverage
 python3 tools/story_sim.py           # 20,000 random playthroughs of the story: holes, balance
@@ -88,7 +88,7 @@ tools/unity/release.sh 0.6           # tests, then Windows zip and Android APK i
 - `Night.cs`: the game's shape. Phases: Title, Dusk, Night, Dawn, Over, Epilogue, Paused. `BeginNight`, `Answer`, `Buy`, `Sleep` (resolves endings, the tithe, goodwill). It also draws the pages between nights.
 - `Callers.cs`: loads `Data/Callers/callers_*.json`; `Callers.For(night)` and `Callers.Match(caller, potion)`.
 - `Door.cs`: the hatch (a `Workplace`): the talk, giving a bottle, the pedlar's wares, a cup of Truth, portraits. `CallerFigure.cs` builds the figure in the snow.
-- `Candle.cs`, `Grimoire.cs` (the book's pages are in the code), `Hud.cs`, `Ui.cs` (the one place panel styles are made), `Sfx.cs` and `Ambience.cs`.
+- `Candle.cs`, `Grimoire.cs` (the book's pages are in the code), `Hud.cs`, `Ui.cs` (the one place panel styles are made, and where buttons and scrolling read the pointer), `Sfx.cs` and `Ambience.cs`.
 - `NightDemo.cs`: the bot.
 
 **Alchemy/** (namespace `Simples.Alchemy`)
@@ -104,7 +104,7 @@ tools/unity/release.sh 0.6           # tests, then Windows zip and Android APK i
 
 - **Callers:** `Data/Callers/callers_*.json`. One file per thread; the game reads them all. Format and voice: `docs/WRITING_CALLERS.md`. After any change: `python3 tools/check_callers.py && python3 tools/story_sim.py`.
 - **What callers say under Truth:** `callers_truths.json`. **News and the epilogue:** `callers_news.json`. **The pedlar:** `callers_pedlar.json`.
-- **Portraits:** `Resources/Portraits/<caller id>.png` (or the id's first word: `agnes.png` serves `agnes_widow`). 384 × 512, exactly two colours (ink `#36271D`, paper `#F1EAD9`). How they were made: `art/portraits/` if present, else the brief in git history of `docs/PLAN.md`'s night.
+- **Portraits:** `Resources/Portraits/<caller id>.png` (or the id's first word: `agnes.png` serves `agnes_widow`). 384 × 512, exactly two colours (ink `#36271D`, paper `#F1EAD9`). How they were made, and how to make more: `tools/portraits/README.md`; the raw pictures and a contact sheet are in `art/portraits/`.
 - **The book:** `Grimoire.Pages`. Its recipes and squares are listed again in `tools/alchemy/check_grimoire.py`: change both together.
 - **Potions and squares:** `Data/potions.json`, written by `tools/alchemy/potions.py`. Don't move a potion without Albert.
 
@@ -116,6 +116,8 @@ tools/unity/release.sh 0.6           # tests, then Windows zip and Android APK i
 - **A point on a line between two squares belongs to the lower square.** One brew in twenty lands exactly on a line. `AlchemyData.SquareOf` and `tools/alchemy/exact.py` agree on this; never compute a square another way.
 - **The invisible walls are on the Ignore Raycast layer.** They stop the walker, not the eye. A new blocker on the default layer will make the thing behind it unusable (this hid the cauldron once).
 - **The flame shader prints faces seen square-on as bare paper.** A flat lit window disappears; make lights round.
+- **IMGUI gets no input in a built player** here, because only the Input System package is active: `GUI.Button`, `GUI.Toggle`, `GUILayout.Button` and `GUI.BeginScrollView` draw and never fire. Never use them. Use `Ui.Button(rect, text)` (or a `Workplace`'s `Button`) and `Ui.BeginScroll` / `Ui.EndScroll`, which read the mouse and fingers from the Input System. Lay panels out by hand with `Rect`s; don't use `GUILayout`.
+- **A bot that calls a method proves the method, not the button.** 0.5 and 0.5.1 went out with every button drawn by `GUI.Button`, which by Unity's own manual cannot fire in such a player; the bots passed because they called what the buttons call. `InputProbe` now clicks and taps buttons where they are drawn (`Click("Step back")`, through `Ui.Drawn`). A new panel needs one such click in the probe.
 - **IMGUI rich text** knows `<b>`, `<i>` and `<size=N>` in pixels only. Call `Ui.Begin()` first in every `OnGUI` and use `Ui`'s styles.
 - **Statics survive a scene reload** ("wake at the last dusk" reloads the scene). Reset them in `Workplace.Forget` or re-init them in `Start`, as `Bottles.Init` does.
 - **`JsonUtility`** leaves missing arrays null: check before looping. It can't read a bare list or a dictionary.

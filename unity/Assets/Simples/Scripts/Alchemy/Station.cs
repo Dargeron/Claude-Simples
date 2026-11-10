@@ -154,37 +154,47 @@ namespace Simples.Alchemy
 			{
 				var r = new Rect(u, u * 2.4f, u * 14f, Screen.height - u * 5f);
 				Panel(r);
-				GUILayout.BeginArea(new Rect(r.x + u * 0.4f, r.y + u * 0.4f, r.width - u * 0.8f, r.height - u * 0.8f));
-				GUILayout.Label(HowTo, small);
-				GUILayout.Space(u * 0.4f);
-				GUILayout.Label(Game.candle >= Rules.StationCost ? "Each try burns a notch of the candle (" + Game.candle + " left).\nFrom the pouch:" : "The candle is out: no more work tonight.", label);
+				float x = r.x + u * 0.6f, w = r.width - u * 1.2f, y = r.y + u * 0.5f;
+				float hh = small.CalcHeight(new GUIContent(HowTo), w);
+				GUI.Label(new Rect(x, y, w, hh), HowTo, small);
+				y += hh + u * 0.4f;
+				string head = Game.candle >= Rules.StationCost ? "Each try burns a notch of the candle (" + Game.candle + " left).\nFrom the pouch:" : "The candle is out: no more work tonight.";
+				hh = label.CalcHeight(new GUIContent(head), w);
+				GUI.Label(new Rect(x, y, w, hh), head, label);
+				y += hh + u * 0.2f;
 				if (!TrayHas(Level.Medium))
-					GUILayout.Label("The Table's tray is full: brew or put away some tokens first.", small);
-				listScroll = GUILayout.BeginScrollView(listScroll);
-				bool any = false;
-				foreach (var p in AlchemyData.Plants)
 				{
-					int have = Pouch.Count(p.name);
-					if (have == 0)
-						continue;
-					any = true;
-					GUILayout.Label(p.name + " " + p.part + " ×" + have, label);
-					GUILayout.BeginHorizontal();
+					GUI.Label(new Rect(x, y, w, u * 2.4f), "The Table's tray is full: brew or put away some tokens first.", small);
+					y += u * 2.5f;
+				}
+				var have = new System.Collections.Generic.List<AlchemyData.Plant>();
+				foreach (var p in AlchemyData.Plants)
+					if (Pouch.Count(p.name) > 0)
+						have.Add(p);
+				float rowH = u * 3.7f;
+				var area = new Rect(x, y, w, r.yMax - y - u * 0.5f);
+				listScroll = Ui.BeginScroll(area, listScroll, Mathf.Max(1, have.Count) * rowH);
+				for (int i = 0; i < have.Count; i++)
+				{
+					var p = have[i];
+					int n = Pouch.Count(p.name);
+					GUI.Label(new Rect(0, i * rowH, w, u * 1.6f), p.name + " " + p.part + " ×" + n, label);
+					float bw = (w - u * 1.0f) / 3f;
+					int k = 0;
 					foreach (Level lv in System.Enum.GetValues(typeof(Level)))
 					{
 						int need = lv == Level.Easy ? 2 : 1;
-						GUI.enabled = have >= need && TrayHas(lv) && Game.candle >= Rules.StationCost;
-						string t = lv + (lv == Level.Easy ? " (2 → 1)" : lv == Level.Medium ? " (1 → 1)" : " (1 → 2)");
-						if (GUILayout.Button(t, button))
+						GUI.enabled = n >= need && TrayHas(lv) && Game.candle >= Rules.StationCost;
+						string t = lv + (lv == Level.Easy ? " (2 for 1)" : lv == Level.Medium ? " (1 for 1)" : " (1 for 2)");
+						if (Ui.Button(new Rect(k * (bw + u * 0.2f), i * rowH + u * 1.65f, bw, u * 1.6f), t))
 							Play(p.name, lv);
 						GUI.enabled = true;
+						k++;
 					}
-					GUILayout.EndHorizontal();
 				}
-				if (!any)
-					GUILayout.Label("The pouch is empty. Cut a plant on the bench under the west window.", label);
-				GUILayout.EndScrollView();
-				GUILayout.EndArea();
+				if (have.Count == 0)
+					GUI.Label(new Rect(0, 0, w, u * 3f), "The pouch is empty. Cut a plant on the bench under the west window.", label);
+				Ui.EndScroll();
 			}
 			else if (phase == Phase.Playing)
 			{

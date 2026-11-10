@@ -152,7 +152,7 @@ namespace Simples.Alchemy
 		protected bool Button(Rect r, string text)
 		{
 			guiRects.Add(r);
-			return GUI.Button(r, text, button);
+			return Ui.Button(r, text);
 		}
 
 		protected void Panel(Rect r)

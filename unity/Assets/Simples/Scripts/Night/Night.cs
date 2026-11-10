@@ -427,6 +427,7 @@ namespace Simples
 			GUI.depth = -10;
 			float u = Ui.U;
 			float age = Time.unscaledTime - pageBegan;
+			Ui.Page = true;
 			switch (phase)
 			{
 				case Phase.Title: TitlePage(u); break;
@@ -436,6 +437,7 @@ namespace Simples
 				case Phase.Epilogue: EpiloguePage(u, age); break;
 				case Phase.Paused: PausedPage(u); break;
 			}
+			Ui.Page = false;
 		}
 
 		static Rect Page(float u, float widthUnits, float heightUnits)
@@ -468,11 +470,11 @@ namespace Simples
 			float y = r.y + u * 11f;
 			if (Game.HasSave)
 			{
-				if (GUI.Button(new Rect(r.center.x - u * 5, y, u * 10, u * 1.8f), "Go on with the winter", Ui.button))
+				if (Ui.Button(new Rect(r.center.x - u * 5, y, u * 10, u * 1.8f), "Go on with the winter"))
 					Reload("continue");
 				y += u * 2.2f;
 			}
-			if (GUI.Button(new Rect(r.center.x - u * 5, y, u * 10, u * 1.8f), Game.HasSave ? "Begin again, at the first night" : "Begin", Ui.button))
+			if (Ui.Button(new Rect(r.center.x - u * 5, y, u * 10, u * 1.8f), Game.HasSave ? "Begin again, at the first night" : "Begin"))
 			{
 				Game.DeleteSave();
 				Reload("new");
@@ -493,7 +495,7 @@ namespace Simples
 			GUI.Label(new Rect(r.x + u * 1.5f, r.y + u * 3.1f, r.width - u * 3, u * 2.2f), "<i>" + Dusk[Mathf.Clamp(n, 1, Dusk.Length - 1)] + "</i>", Ui.centre);
 			if (first)
 				GUI.Label(new Rect(r.x + u * 2f, r.y + u * 5.6f, r.width - u * 4, r.height - u * 8.4f), Letter, Ui.label);
-			if (GUI.Button(new Rect(r.center.x - u * 4, r.yMax - u * 2.5f, u * 8, u * 1.7f), "Light the candle", Ui.button))
+			if (Ui.Button(new Rect(r.center.x - u * 4, r.yMax - u * 2.5f, u * 8, u * 1.7f), "Light the candle"))
 			{
 				Sfx.Play("page", 0.6f);
 				// the night begins where the candle was lit: by the door
@@ -516,7 +518,7 @@ namespace Simples
 			var tail = new GUIStyle(Ui.small) { font = Ui.italicFont != null ? Ui.italicFont : Ui.roman };
 			foreach (var n in notes)
 				h += (n.head != "" ? head.CalcHeight(new GUIContent(n.head), w) : 0) + Ui.note.CalcHeight(new GUIContent(n.text), w) + (string.IsNullOrEmpty(n.tail) ? 0 : tail.CalcHeight(new GUIContent(n.tail), w)) + u * 1.0f;
-			scroll = GUI.BeginScrollView(area, scroll, new Rect(0, 0, w, h));
+			scroll = Ui.BeginScroll(area, scroll, h);
 			float y = 0;
 			foreach (var n in notes)
 			{
@@ -537,9 +539,9 @@ namespace Simples
 				}
 				y += u * 1.0f;
 			}
-			GUI.EndScrollView();
+			Ui.EndScroll();
 			GUI.Label(new Rect(r.x + u * 1.6f, r.yMax - u * 2.7f, u * 10, u * 1.7f), "Purse: " + Game.S.silver + " silver", new GUIStyle(Ui.label) { alignment = TextAnchor.MiddleLeft });
-			if (age > 1f && GUI.Button(new Rect(r.xMax - u * 9.6f, r.yMax - u * 2.7f, u * 8, u * 1.7f), dawnLeadsTo == Phase.Dusk ? "Sleep through the day" : "Go on", Ui.button))
+			if (age > 1f && Ui.Button(new Rect(r.xMax - u * 9.6f, r.yMax - u * 2.7f, u * 8, u * 1.7f), dawnLeadsTo == Phase.Dusk ? "Sleep through the day" : "Go on"))
 			{
 				Sfx.Play("page", 0.6f);
 				if (dawnLeadsTo == Phase.Dusk)
@@ -556,9 +558,9 @@ namespace Simples
 			GUI.Label(new Rect(r.x, r.y + u * 1.0f, r.width, u * 2), "The torches", Ui.big);
 			GUI.Label(new Rect(r.x + u * 2, r.y + u * 3.6f, r.width - u * 4, u * 7), overText, Ui.note);
 			float y = r.yMax - u * 4.9f;
-			if (age > 1.5f && Game.HasSave && GUI.Button(new Rect(r.center.x - u * 6, y, u * 12, u * 1.8f), "Wake at the last dusk, and choose again", Ui.button))
+			if (age > 1.5f && Game.HasSave && Ui.Button(new Rect(r.center.x - u * 6, y, u * 12, u * 1.8f), "Wake at the last dusk, and choose again"))
 				Reload("continue");
-			if (age > 1.5f && GUI.Button(new Rect(r.center.x - u * 6, y + u * 2.2f, u * 12, u * 1.8f), "Begin again, at the first night", Ui.button))
+			if (age > 1.5f && Ui.Button(new Rect(r.center.x - u * 6, y + u * 2.2f, u * 12, u * 1.8f), "Begin again, at the first night"))
 			{
 				Game.DeleteSave();
 				Reload("new");
@@ -572,13 +574,13 @@ namespace Simples
 			GUI.Label(new Rect(r.x, r.y + u * 0.9f, r.width, u * 2), "The night waits", Ui.big);
 			float y = r.y + u * 3.6f, x = r.center.x - u * 6.5f, w = u * 13f;
 			var kb = UnityEngine.InputSystem.Keyboard.current;
-			if (GUI.Button(new Rect(x, y, w, u * 1.8f), "Go on", Ui.button) || (kb != null && kb.escapeKey.wasPressedThisFrame && Time.unscaledTime - pageBegan > 0.3f))
+			if (Ui.Button(new Rect(x, y, w, u * 1.8f), "Go on") || (kb != null && kb.escapeKey.wasPressedThisFrame && Time.unscaledTime - pageBegan > 0.3f))
 				SetPhase(Phase.Night);
-			if (GUI.Button(new Rect(x, y + u * 2.3f, w, u * 1.8f), Ambience.musicOn ? "Music: on" : "Music: off", Ui.button))
+			if (Ui.Button(new Rect(x, y + u * 2.3f, w, u * 1.8f), Ambience.musicOn ? "Music: on" : "Music: off"))
 				Ambience.musicOn = !Ambience.musicOn;
-			if (GUI.Button(new Rect(x, y + u * 4.6f, w, u * 1.8f), "Back to the title", Ui.button))
+			if (Ui.Button(new Rect(x, y + u * 4.6f, w, u * 1.8f), "Back to the title"))
 				Reload(null);
-			if (GUI.Button(new Rect(x, y + u * 6.9f, w, u * 1.8f), "Leave the game", Ui.button))
+			if (Ui.Button(new Rect(x, y + u * 6.9f, w, u * 1.8f), "Leave the game"))
 				Application.Quit();
 			GUI.Label(new Rect(r.x + u, r.yMax - u * 2.4f, r.width - 2 * u, u * 2f), "<i>The game is saved at each dusk. Leaving now, this night begins again.</i>", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter });
 		}
@@ -596,10 +598,10 @@ namespace Simples
 			var area = new Rect(r.x + u * 1.6f, r.y + u * 3.4f, r.width - u * 3.2f, r.height - u * 6.6f);
 			float w = area.width - u * 1.2f;
 			float h = Ui.note.CalcHeight(new GUIContent(sb.ToString()), w);
-			scroll = GUI.BeginScrollView(area, scroll, new Rect(0, 0, w, h));
+			scroll = Ui.BeginScroll(area, scroll, h);
 			GUI.Label(new Rect(0, 0, w, h), sb.ToString(), Ui.note);
-			GUI.EndScrollView();
-			if (age > 1.5f && GUI.Button(new Rect(r.center.x - u * 6, r.yMax - u * 2.7f, u * 12, u * 1.8f), "Begin again, knowing what you know", Ui.button))
+			Ui.EndScroll();
+			if (age > 1.5f && Ui.Button(new Rect(r.center.x - u * 6, r.yMax - u * 2.7f, u * 12, u * 1.8f), "Begin again, knowing what you know"))
 			{
 				Game.DeleteSave();
 				Reload("new");

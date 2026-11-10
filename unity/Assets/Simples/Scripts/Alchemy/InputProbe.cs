@@ -10,8 +10,8 @@ namespace Simples.Alchemy
 	/// Input System (as the devices would), playing a short round the way a player
 	/// does: E to harvest and to use things, Space and the mouse in the minigames,
 	/// a token dragged on the Table, the cauldron by its keys, then taps and a finger
-	/// on a touch screen. Only the on-screen
-	/// buttons are pressed by calling what they call. It logs "InputProbe: ok" or
+	/// on a touch screen. The on-screen buttons are clicked and tapped where they were
+	/// drawn (Ui.Drawn), as a player would. It logs "InputProbe: ok" or
 	/// "InputProbe: FAILED" for each check, takes screenshots, and quits.
 	public class InputProbe : MonoBehaviour
 	{
@@ -54,7 +54,8 @@ namespace Simples.Alchemy
 			yield return Press(Key.E);
 			yield return Settle();
 			Check("E uses the furnace", Workplace.Current == calc);
-			calc.Choose("Mandrake", Station.Level.Medium);
+			yield return Click("Medium (1 for 1)");
+			Check("a click on the Medium button begins the firing", calc.Playing);
 			yield return new WaitForSeconds(1.5f);
 			yield return Press(Key.Space);
 			yield return Frames(3);
@@ -90,8 +91,22 @@ namespace Simples.Alchemy
 			}
 			Point(c, false, false);
 			Check("circling the mouse grinds a paste", trit.Finished && trit.Outcome.StartsWith("A smooth"));
-			yield return Press(Key.Escape);
+			yield return Click("Step back");
 			yield return Settle();
+			Check("a click on Step back steps back", Workplace.Current == null);
+
+			// 3b. the pause page: its buttons, and nothing under it
+			Night.Instance.Pause();
+			yield return Frames(3);
+			Check("the night waits (the pause page)", Night.Blocking);
+			bool music = Ambience.musicOn;
+			yield return Click("Music: " + (music ? "on" : "off"));
+			Check("a click turns the music " + (music ? "off" : "on"), Ambience.musicOn != music);
+			yield return Click("Music: " + (music ? "off" : "on"));
+			yield return Shot("2b_pause");
+			yield return Click("Go on");
+			yield return Frames(3);
+			Check("a click on Go on goes on", !Night.Blocking);
 
 			// 4. the aludel: A and L, and the right button doesn't step back
 			var sub = FindAnyObjectByType<Sublimation>();
@@ -152,6 +167,17 @@ namespace Simples.Alchemy
 			yield return Press(Key.Escape);
 			yield return Settle();
 			Check("Esc leaves the Table", !TableView.InUse);
+			yield return Press(Key.E);
+			yield return Settle();
+			yield return Click("Chalk");
+			yield return Frames(3);
+			Check("a click takes up the chalk", Shown("[Chalk]"));
+			yield return Click("[Chalk]");
+			yield return Frames(3);
+			Check("a click puts it down", Shown("Chalk"));
+			yield return Click("Brew");
+			yield return Settle();
+			Check("the Brew button sends one from the Table to the cauldron", !TableView.InUse);
 
 			// 6. the cauldron: the bellows on Space, Enter to add, the arrows to set
 			var pot = FindAnyObjectByType<CauldronGame>();
@@ -160,8 +186,8 @@ namespace Simples.Alchemy
 			yield return Press(Key.E);
 			yield return Settle();
 			Check("E uses the cauldron", Workplace.Current == pot);
-			if (Workplace.Current == pot)
-				pot.Light();
+			yield return Click("Light the fire and begin");
+			Check("a click lights the fire", pot.Phase != "Ready");
 			t0 = Time.time;
 			bool setShot = false;
 			float lastAdd = -9f;
@@ -251,11 +277,15 @@ namespace Simples.Alchemy
 			yield return Tap(mid);
 			yield return Settle();
 			Check("a tap uses the furnace", Workplace.Current == calc);
-			calc.Choose("Mandrake", Station.Level.Medium);
+			yield return Click("Medium (1 for 1)", true);
+			Check("a tap on the Medium button begins the firing", calc.Playing);
 			yield return new WaitForSeconds(1.5f);
 			yield return Tap(new Vector2(Screen.width * 0.6f, Screen.height * 0.4f));
 			yield return Frames(3);
 			Check("a finger pulls the crucible (too early)", calc.Finished && calc.Outcome.StartsWith("Too early"));
+			yield return Click("Step back", true);
+			yield return Settle();
+			Check("a tap on Step back steps back", Workplace.Current == null);
 			Debug.Log("InputProbe: " + (failures == 0 ? "all checks passed" : failures + " checks FAILED"));
 			Application.Quit();
 		}
@@ -275,6 +305,35 @@ namespace Simples.Alchemy
 			var st = new MouseState { position = pos, delta = pos - mousePos }.WithButton(MouseButton.Left, l).WithButton(MouseButton.Right, r);
 			InputSystem.QueueStateEvent(mouse, st);
 			mousePos = pos;
+		}
+
+		/// Is a button with this text on the screen now?
+		static bool Shown(string text) => Ui.Drawn.TryGetValue(text, out var d) && Time.frameCount - d.frame <= 1;
+
+		/// Click (or tap) a button where it is drawn: nothing is called on its behalf.
+		IEnumerator Click(string text, bool byFinger = false)
+		{
+			for (int i = 0; i < 90 && !Shown(text); i++)
+				yield return null;
+			if (!Shown(text))
+			{
+				Check("the button \"" + text + "\" is on the screen", false);
+				yield break;
+			}
+			// GUI space has y down, the Input System's has y up
+			Rect r = Ui.Drawn[text].rect;
+			Vector2 at = new Vector2(r.center.x, Screen.height - r.center.y);
+			if (byFinger)
+			{
+				yield return Tap(at);
+				yield break;
+			}
+			Point(at, false, false);
+			yield return Frames(2);
+			Point(at, true, false);
+			yield return Frames(2);
+			Point(at, false, false);
+			yield return Frames(2);
 		}
 
 		/// A finger down and up again at one place.

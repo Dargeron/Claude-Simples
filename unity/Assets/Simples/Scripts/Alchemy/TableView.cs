@@ -489,7 +489,7 @@ namespace Simples.Alchemy
 			var list = new Rect(pr.x + u * 0.5f, pr.y + u * 5.2f, pr.width - u * 1.0f, pr.height - u * 8f);
 			var sorted = new List<string>(proofs);
 			sorted.Sort(System.StringComparer.Ordinal);
-			drawerScroll = GUI.BeginScrollView(list, drawerScroll, new Rect(0, 0, list.width - u, sorted.Count * u * 1.75f));
+			drawerScroll = Ui.BeginScroll(list, drawerScroll, sorted.Count * u * 1.75f);
 			for (int i = 0; i < sorted.Count; i++)
 			{
 				var bits = sorted[i].Split('|');
@@ -499,8 +499,7 @@ namespace Simples.Alchemy
 				var ing = new Ingredient(plant, path);
 				var laid = table.tokens.Find(t => t.proof && t.ing.plant == plant && t.ing.path == path);
 				bool on = laid != null;
-				bool now = GUI.Toggle(new Rect(0, i * u * 1.75f, list.width - u * 1.2f, u * 1.55f), on, plant.name + ", " + AlchemyData.PathPast[(int)path] + "  " + ing.Stamp, button);
-				if (now != on)
+				if (Ui.Button(new Rect(0, i * u * 1.75f, list.width - u * 0.8f, u * 1.55f), plant.name + ", " + AlchemyData.PathPast[(int)path] + "  " + ing.Stamp, on))
 				{
 					if (on)
 						table.Remove(laid);
@@ -509,8 +508,8 @@ namespace Simples.Alchemy
 					Sfx.Play("clink", 0.35f);
 				}
 			}
-			GUI.EndScrollView();
-			if (GUI.Button(new Rect(pr.x + u * 0.5f, pr.yMax - u * 2.3f, pr.width - u, u * 1.6f), "Take up the proofs", button))
+			Ui.EndScroll();
+			if (Ui.Button(new Rect(pr.x + u * 0.5f, pr.yMax - u * 2.3f, pr.width - u, u * 1.6f), "Take up the proofs"))
 				table.ClearProofs();
 
 			// tools along the bottom
@@ -563,7 +562,7 @@ namespace Simples.Alchemy
 			{
 				var r = new Rect(bx + i * (bw + u * 0.25f), by, bw, bh);
 				guiRects.Add(r);
-				if (GUI.Button(r, tools[i].name, button))
+				if (Ui.Button(r, tools[i].name))
 					tools[i].act();
 			}
 
@@ -595,7 +594,7 @@ namespace Simples.Alchemy
 				guiRects.Add(r);
 				Ui.Panel(r);
 				GUI.Label(new Rect(r.x + u * 0.5f, r.y + u * 0.4f, r.width - u, r.height - u * 2), result, new GUIStyle(big) { wordWrap = true });
-				if (GUI.Button(new Rect(r.center.x - u * 2.5f, r.yMax - u * 1.8f, u * 5, u * 1.4f), "Good", button))
+				if (Ui.Button(new Rect(r.center.x - u * 2.5f, r.yMax - u * 1.8f, u * 5, u * 1.4f), "Good"))
 					result = null;
 			}
 		}
