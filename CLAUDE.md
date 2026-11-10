@@ -67,9 +67,11 @@ game/                       the Godot 2D game (reference)
 
 ```bash
 tools/unity/build.sh                 # rebuild the scene and the Linux test player (about 4 minutes): BUILD OK, or the errors
-tools/unity/run.sh nightdemo         # a bot plays the whole game's shape, pressing the real buttons of a night: about 45 checks, screenshots
-tools/unity/run.sh inputprobe        # keyboard, mouse and touch events through the real input paths, buttons clicked where they are drawn: about 40 checks
-tools/unity/run.sh stationdemo       # harvest, the six stations, the cauldron, by bot
+tools/unity/run.sh nightdemo         # a bot plays the whole game's shape, pressing the real buttons of a night, the garden and the lesson: about 55 checks, screenshots
+tools/unity/run.sh inputprobe        # keyboard, mouse and touch events through the real input paths, buttons clicked where they are drawn, the can and greenfly by held keys: about 45 checks
+tools/unity/run.sh stationdemo       # harvest, the six stations, the cauldron, by bot (screenshots of every station)
+tools/unity/run.sh tabledemo         # the Alchemy Table's tools: compass, silk, the crossing
+python3 tools/garden_sim.py          # the garden's rules over five nights for careless to careful players
 python3 tools/check_callers.py       # the callers' files: format, names, coverage
 python3 tools/story_sim.py           # 20,000 random playthroughs of the story: holes, balance
 python3 tools/alchemy/check_grimoire.py   # what E.W.'s book claims, against the data
