@@ -53,6 +53,8 @@
 - [ ] **F7. Each station's Hard variant as its own game (L).** `MINIGAMES.md` lists three ideas per path. Hard could use the second, so Hard is a different skill, not just narrower margins.
 - [ ] **F8. The Table's instruments, modelled (M).** The compass, the silk and the nails, the incense cones and the trigon, in Blender (`apparatus.py`'s pattern), as with the stations.
 - [x] **F9. The potion bottles, modelled (S).** **Done in 0.6:** `Resources/Models/Bottles.fbx` from `tools/blender/unity/bottles.py`, eight shapes; `Bottle.cs` picks one from the potion's name, and the stoneware jar for an unknown "?".
+- [ ] **F10. Crossing plants (L) (ask Albert first: it adds plants to the alchemy).** The Godot game let you cross plants with a pollen brush. Here a cross could make a seed whose plant's four elements are the mean of its parents', nudged a little: its Ingredients land on new squares of the Table, so growing opens brewing. Rules to settle with Albert: which crosses are allowed, whether a hybrid's elements are shown (no: like any plant, felt in words when cut), and how many hybrids a chapter may hold. Check reach with `tools/alchemy/exact.py`; never move a potion.
+- [ ] **F11. Each station's own small life (S).** 0.6 gave each station a murmur (its fire, the crock working). More could follow the same way: the still's drops ring in the glass, the furnace's coals settle with a crackle now and then, the aludel ticks as it cools. One sound or one small movement per station, never a bar.
 
 ## Track C: the story
 
