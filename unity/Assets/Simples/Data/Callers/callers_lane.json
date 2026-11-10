@@ -7,7 +7,7 @@
       "requires": [],
       "forbids": [],
       "name": "Hob, the shepherd",
-      "look": { "height": 1.05, "girth": 1.0, "stoop": 0.1, "head": "hood", "carries": "staff" },
+      "look": { "height": 1.05, "girth": 1.0, "stoop": 0.1, "head": "hood", "carries": "crook" },
       "says": [
         "I'd not knock for a sheep, simpler, only it's the old one with the crooked horn. She's lambing a month early, up at the fold, in the snow.",
         "The lamb's lying wrong. She's strained since noon and now she's stopped, and my hands are too big and too cold to turn it.",

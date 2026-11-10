@@ -7,7 +7,9 @@ namespace Simples
 {
 	// The people at the door, as written in Data/Callers/callers_*.json (docs/WRITING_CALLERS.md).
 
-	[Serializable] public class Look { public float height = 1f, girth = 1f, stoop; public string head = "hood", carries = "none"; }
+	/// How a caller looks at the hatch. body is optional (cloak, robe, dress, coat, small); without it the figure's
+	/// clothes follow from the head and height (CallerFigure.BodyFor).
+	[Serializable] public class Look { public float height = 1f, girth = 1f, stoop; public string head = "hood", carries = "none", body; }
 
 	[Serializable]
 	public class Ending

@@ -3,7 +3,7 @@
     {
       "id": "pedlar_2", "night": 2, "order": 9, "kind": "pedlar", "requires": [], "forbids": [],
       "name": "The pedlar",
-      "look": { "height": 1.0, "girth": 1.2, "stoop": 0.2, "head": "hat", "carries": "staff" },
+      "look": { "height": 1.0, "girth": 1.2, "stoop": 0.2, "head": "hat", "carries": "staff", "body": "cloak" },
       "says": [
         "Cold work, walking at night. But my customers keep your hours, simpler.",
         "Incense from over the mountains: burn a cone on your brass table and it will show you what lies near. And seed, if you have an empty pot."
@@ -19,7 +19,7 @@
     {
       "id": "pedlar_4", "night": 4, "order": 9, "kind": "pedlar", "requires": [], "forbids": [],
       "name": "The pedlar",
-      "look": { "height": 1.0, "girth": 1.2, "stoop": 0.2, "head": "hat", "carries": "staff" },
+      "look": { "height": 1.0, "girth": 1.2, "stoop": 0.2, "head": "hat", "carries": "staff", "body": "cloak" },
       "says": [
         "You again, and still standing. They talk about this house in the next valley now. I don't say what they say.",
         "More cones, and two seeds I had from a physician's widow.",

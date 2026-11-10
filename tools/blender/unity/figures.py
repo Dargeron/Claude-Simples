@@ -9,6 +9,9 @@ navy (made inside unity_export.outdoors, so the bake writes UV1.x = 1).
 	FIGURES_PREVIEWS=<dir>   also renders preview PNGs into <dir> (assembled callers, the hatch's view, the kit)
 	FIGURES_STATS=<file>     writes the names, triangle counts, bounds and anchors as JSON
 	FIGURES_VERIFY=1         reads the written FBX back and prints what Unity will see (axes, anchors, the reach)
+	FIGURES_ONLY=A,B         builds only those pieces (a quick look while modelling; no previews)
+
+	The contract, sizes and how the game should put a caller together: art/staging/figures/README.md
 
 Pieces (each an empty <Piece> holding <Piece>__Ink, the lantern also <Piece>__Flame,
 and anchors <Piece>__Anchor_<What>):
@@ -24,7 +27,8 @@ a body of height 1.0 (an adult body's Neck, HandR and ElbowL are the same for al
 four adult bodies), so on those they need no offset; on another body, or a scaled
 one, move them by (body's anchor - piece's own anchor). The bodies leave out the
 left forearm: ArmReach is that forearm, at rest when not turned, and lifts about
-its Elbow to take a bottle.
+its Elbow to take a bottle: in Unity, Quaternion.AngleAxis(+deg, Vector3.right)
+about the elbow raises the hand (+18.5 deg brings the forearm level; verify() checks it).
 
 Coordinates. Everything is modelled with Blender +Z up and the figure facing
 Blender -Y (its right hand at -X). Just before export each piece is turned half
@@ -58,7 +62,7 @@ TAU = 2 * math.pi
 BUDGET = dict(body=2500, head=800, cover=800, carry=600, arm=400)
 
 # tones (0 black .. 1 paper): dark wool and felt, iron, wood; pale skin and linen
-SKIN, BROW, EYE, LIP = 0.86, 0.22, 0.1, 0.42
+SKIN, BROW, EYE, LIP, NECKV, NOSE = 0.86, 0.18, 0.08, 0.28, 0.25, 0.7
 CLOAK, ROBE, KIRTLE, SHAWL, COAT, HOSE, SMOCK = 0.22, 0.18, 0.2, 0.3, 0.24, 0.15, 0.3
 BOOT, BELT, ROPE, HAIR = 0.1, 0.12, 0.34, 0.24
 HOOD, COWL, CAP, HAT, VEIL, WIMPLE = 0.2, 0.17, 0.26, 0.15, 0.14, 0.86
@@ -296,10 +300,7 @@ def sweep(pts, radii, seg=8, name="sweep", cap0=True, cap1=True, closed=False, a
 		verts.append(c1)
 		for i in range(seg):
 			faces.append((c, idx[-1][(i + 1) % seg], idx[-1][i]))
-	o = mesh(verts, faces, name)
-	if not closed:
-		mid = sum(pts, Vector()) / n
-	return o
+	return mesh(verts, faces, name)
 
 
 def chamfer_box(size, M, name, chamfer=0.006):
@@ -733,9 +734,9 @@ def body_dress():
 		# the shawl: over the shoulders and upper arms, its ends crossed at the breast, a point down the back
 		def shawl_hem(th):
 			c = math.cos(th)
-			front = math.exp(-(wrap(th) / 0.45) ** 2)
+			front = math.exp(-(wrap(th) / 0.35) ** 2)
 			back = math.exp(-(wrap(th - math.pi) / 0.6) ** 2)
-			return 1.13 - 0.12 * front - 0.13 * back + 0.008 * math.sin(7 * th)
+			return 1.13 - 0.15 * front - 0.13 * back + 0.008 * math.sin(7 * th)
 
 		skeys = [(1.0, (0.2, 0.17, 0.2)), (1.1, (0.268, 0.188, 0.205)), (1.2, (0.275, 0.182, 0.198)), (1.28, (0.255, 0.168, 0.185)),
 			(1.34, (0.21, 0.145, 0.158)), (1.385, (0.142, 0.112, 0.12)), (1.43, (0.09, 0.087, 0.093))]
@@ -763,10 +764,6 @@ def body_dress():
 			sh = grid(rows, "shawl", closed=False)
 			flip_outward(sh, (0, 0.01, 1.2))
 			vlines(sh)
-			# the crossed ends: the right end lies over the left at the breast, and hangs a little lower
-			pts = [sfn(math.radians(-14), 0.55) + Vector((0.0, -0.012, 0)), sfn(math.radians(4), 0.25) + Vector((0, -0.02, 0)), sfn(math.radians(10), 0.0) + Vector((0, -0.024, -0.06))]
-			o = sweep(pts, [0.03, 0.038, 0.034], seg=6, name="shawl_end", aspect=0.45, up=(0, 1, 0))
-			vlines(o)
 		cloth, skin = forearm_r(ELBOW_R, HAND_R, r0=0.043, r1=0.036)
 		for o in cloth:
 			o["cls"], o["val"], o["grain"] = K.CLOTH, KIRTLE, tuple((HAND_R - ELBOW_R).normalized())
@@ -915,7 +912,10 @@ def build_head():
 			hd = grid(rows, "head", closed=True, cap0=head_point(0, -math.pi / 2), cap1=head_point(0, math.pi / 2))
 			vlines(hd)
 			# the neck, down into the collar
-			vlines(sweep([Vector((0, 0.018, 1.335)), Vector((0, 0.012, 1.43)), Vector((0, 0.006, 1.52))], [0.058, 0.055, 0.05], seg=8, name="neck", aspect=1.05))
+			# the neck, down into the collar: a shade darker, as if under the jaw's shadow, so the face reads apart from it
+			nk = sweep([Vector((0, 0.018, 1.335)), Vector((0, 0.012, 1.43)), Vector((0, 0.006, 1.52))], [0.058, 0.055, 0.05], seg=8, name="neck", aspect=1.05)
+			nk["cls"], nk["val"] = K.DEFAULT, NECKV      # (set cls too, or tag() would overwrite val)
+			vlines(nk)
 			# the nose: a wedge from the brow to the tip
 			secs = [(0.612, 0.007, 0.004), (0.592, 0.011, 0.014), (0.57, 0.015, 0.026), (0.553, 0.019, 0.033), (0.544, 0.016, 0.022)]
 			nrows = []
@@ -931,6 +931,7 @@ def build_head():
 			nfaces += [(0, 2, 1), (3 * (len(nrows) - 1), 3 * (len(nrows) - 1) + 1, 3 * (len(nrows) - 1) + 2)]
 			nose = mesh(nverts, nfaces, "nose", smooth=False)
 			flip_outward(nose, HEAD_C + Vector((0, 0.02, 0)))
+			nose["cls"], nose["val"] = K.DEFAULT, NOSE
 			# ears
 			for sx in (-1, 1):
 				c = head_point(sx * math.pi / 2, -0.03) + Vector((sx * -0.002, 0.014, 0))
@@ -1079,7 +1080,6 @@ def cover_cowl():
 				t = TAU * i / 16
 				c = math.cos(t)
 				ring.append(Vector((0.118 * math.sin(t), 0.012 - 0.112 * c, 1.418 + 0.035 * (1 - c) / 2)))
-			radii = [0.026 + 0.022 * (1 - math.cos(TAU * i / 16)) / 2 for i in range(16)]
 			roll = sweep(ring, 0.034, seg=6, name="cowl_roll", closed=True, aspect=1.25, up=(0, 0, 1))
 			# fatten it behind, where the hood is bunched
 			for v in roll.data.vertices:
@@ -1089,7 +1089,7 @@ def cover_cowl():
 			vlines(roll)
 			# the empty hood hanging down the back
 			bag = sweep([Vector((0, 0.13, 1.45)), Vector((0, 0.2, 1.36)), Vector((0, 0.235, 1.24)), Vector((0, 0.24, 1.13))],
-				[0.075, 0.08, 0.06, 0.012], seg=8, name="cowl_bag", aspect=1.5, up=(1, 0, 0))
+				[0.075, 0.08, 0.06, 0.012], seg=6, name="cowl_bag", aspect=1.5, up=(1, 0, 0))
 			vlines(bag)
 		with tag(K.CLOTH, HAIR, grain=(0, 1, 0)):
 			# the tonsure: a ring of cropped hair round a shaven crown
@@ -1314,7 +1314,6 @@ def carry_lantern():
 				p = Vector((x + 0.062 * math.cos(a), y + 0.062 * math.sin(a), 0))
 				sweep([p + Vector((0, 0, z0)), p + Vector((0, 0, zt))], 0.0055, seg=4, name="lantern_bar")
 			# the ring at the top, through the fist
-			ring = [Vector((x, y + 0.026 * math.sin(TAU * i / 10), zt + 0.06 + 0.04 * (1 - math.cos(TAU * i / 10)) * 0.5 + 0.0)) + Vector((0.0, 0, 0)) for i in range(10)]
 			ring = [Vector((x + 0.0, y + 0.024 * math.sin(TAU * i / 10), zt + 0.062 + 0.024 * (1 - math.cos(TAU * i / 10)) + (g.z - zt - 0.11) * (1 - math.cos(TAU * i / 10)) / 2)) for i in range(10)]
 			sweep(ring, 0.004, seg=4, name="lantern_ring", closed=True)
 			# the open door, swung out to the caller's left
@@ -1323,9 +1322,8 @@ def carry_lantern():
 			sweep([hinge + Vector((0, 0, z0 + 0.01)), hinge + Vector((0, 0, zt - 0.01)), hinge + dd * 0.085 + Vector((0, 0, zt - 0.01)), hinge + dd * 0.085 + Vector((0, 0, z0 + 0.01))], 0.004, seg=4, name="lantern_door", closed=True)
 		with tag(K.DEFAULT, HORN, grain=(0, 0, 1)):
 			# horn panes on three sides (the front's door is open), each a shallow arc
-			for k in (1, 2, 3):
-				a0 = -math.pi / 4 + k * math.pi / 2 - math.pi / 2 + math.pi / 2
-				a0 = math.pi / 4 + (k - 1) * math.pi / 2 + 0.06 + (0 if k else 0)
+			for c in (0.0, math.pi / 2, math.pi):
+				a0 = c - math.pi / 4 + 0.06
 				ths = [a0 + (math.pi / 2 - 0.12) * i / 3 for i in range(4)]
 				rows = [[Vector((x + 0.06 * math.cos(t), y + 0.06 * math.sin(t), z)) for t in ths] for z in (z0 + 0.004, zt - 0.004)]
 				o = grid(rows, "pane", closed=False)
@@ -1353,12 +1351,9 @@ def staff_points(top_z, bend_seed=1, foot=Vector((-0.132, -0.335, 0.0))):
 	for k in range(8):
 		z = top_z * k / 7
 		p = foot + d * z
-		w = math.sin(math.pi * z / top_z)
-		p = p + Vector((0.008 * nz(bend_seed, z * 2.0, 0.3) * w, 0.008 * nz(bend_seed + 5, z * 2.0, 0.7) * w, 0))
+		w = math.sin(math.pi * z / top_z) * min(1.0, abs(z - g.z) / 0.35)     # crooked, but true through the fist
+		p = p + Vector((0.01 * nz(bend_seed, z * 2.0, 0.3) * w, 0.01 * nz(bend_seed + 5, z * 2.0, 0.7) * w, 0))
 		pts.append(p)
-	# exactly through the fist
-	k = min(range(8), key=lambda i: abs(pts[i].z - g.z))
-	pts[k] = Vector((g.x, g.y, pts[k].z)) if abs(pts[k].z - g.z) < 1e-3 else pts[k]
 	return pts, d
 
 
@@ -1369,7 +1364,6 @@ def carry_staff():
 		with tag(K.WOOD, WOODV, grain=(0, 0, 1)):
 			sweep(pts, [0.016, 0.0165, 0.017, 0.0175, 0.018, 0.0185, 0.019, 0.02], seg=6, name="staff")
 			blob(0.03, pts[-1] + Vector((0, 0, 0.012)), scale=(1, 1, 1.2), sub=1, name="staff_knob", seed=3, jit=0.25)
-			# the iron ferrule at the foot
 		with tag(K.IRON, IRONV, grain=(0, 0, 1)):
 			sweep([pts[0], pts[0] + d * 0.06], [0.014, 0.017], seg=6, name="ferrule")
 		anchor(P, "Grip", HAND_R)
@@ -1472,8 +1466,7 @@ def arm_reach():
 			chamfer_box((0.075, 0.07, 0.026), Matrix.Translation(pc) @ M, "hand", chamfer=0.009)
 			fz = pc + d * 0.05 + up * 0.012
 			chamfer_box((0.03, 0.066, 0.022), Matrix.Translation(fz) @ M @ Matrix.Rotation(-0.5, 4, "Y"), "fingers", chamfer=0.007)
-			ins = -side if side.x > 0 else side
-			ins = -side
+			ins = -side                                          # toward the body's middle
 			tb = pc - d * 0.012 + ins * 0.036
 			sweep([tb, tb + d * 0.03 + up * 0.016 + ins * 0.006], [0.013, 0.011], seg=6, name="thumb")
 		anchor(P, "Elbow", e)
@@ -1600,7 +1593,8 @@ def assembly(body, height, girth, stoop, reach=0.0):
 	carry = lean @ Matrix.Translation(hand) @ Matrix.Diagonal((cs, cs, cs, 1)) @ Matrix.Translation(-HAND_R)
 	# the arm: a hinge at the elbow turns about X; the forearm is scaled as the body is (or shrunk for a child)
 	As = S if not small else Matrix.Diagonal((ar, ar, ar, 1))
-	arm = lean @ Matrix.Translation(elbow) @ Matrix.Rotation(math.radians(reach), 4, "X") @ As @ Matrix.Translation(-P["ArmReach"]["anchors"]["Elbow"])
+	# (in this Blender frame a turn of -deg about X lifts the hand; in Unity's frame it is +deg about x, see verify())
+	arm = lean @ Matrix.Translation(elbow) @ Matrix.Rotation(math.radians(-reach), 4, "X") @ As @ Matrix.Translation(-P["ArmReach"]["anchors"]["Elbow"])
 	return dict(body=lean @ S, head=head, cover=head, caped=cover_m, carry=carry, arm=arm)
 
 
@@ -1755,7 +1749,7 @@ def render_previews():
 	clear(made)
 	# the reach: the same figure at 0, 30, 60 and 90 degrees, from the side
 	for i, deg in enumerate((0, 30, 60, 90)):
-		assemble(EXTRAS[2] if False else LOOKS[7], Vector(((i - 1.5) * 0.9, 0, 0)), made, reach=deg, face=-math.pi / 2)
+		assemble(LOOKS[7], Vector(((i - 1.5) * 0.9, 0, 0)), made, reach=deg, face=-math.pi / 2)
 	shot(cam, os.path.join(PREVIEWS, "kit_reach.png"), 1400, 520, (0, -9.0, 1.3), (0, 0, 1.0), fov=10)
 	clear(made)
 	for o in gsn.objs:
@@ -1890,31 +1884,19 @@ def render_print():
 
 	made = []
 	paths = []
-	for k, lk in enumerate((LOOKS[0], LOOKS[2], LOOKS[3], LOOKS[6])):
-		assemble(lk, Vector((0, 0, 0)), made, reach=(35 if k == 1 else 0))
+	for k, lk in enumerate(LOOKS + EXTRAS[:4]):
+		assemble(lk, Vector((0, 0, 0)), made, reach=(35 if k == 2 else 0))
 		dress(made)
 		# the hatch's spill: a warm light at the hatch, in front of the caller and a little above
-		light("POINT", (0.05, -1.25, 1.55), 75.0, colour=(1.0, 0.85, 0.7))
+		light("POINT", (0.05, -1.25, 1.55), 45.0, colour=(1.0, 0.85, 0.7))
 		light("SUN", (0, 0, 5), 0.25, target=(1.5, 1.0, 0))      # the moon, behind, from the right
 		lantern_lights(made)
 		p = os.path.join(PREVIEWS, "_ph%d.png" % k)
-		shot(cam, p, 520, 700, (0, -1.6, 1.5), (0, 0, 1.18), fov=58)
+		shot(cam, p, 400, 540, (0, -1.6, 1.5), (0, 0, 1.18), fov=58)
 		paths.append(p)
 		clear(made)
 	over_paper(paths)
-	stack_h(paths, os.path.join(PREVIEWS, "print_hatch.png"))
-	sp = 0.95
-	for i, lk in enumerate(LOOKS):
-		assemble(lk, Vector(((i - 3.5) * sp, 0, 0)), made)
-	dress(made)
-	for i in range(8):
-		light("POINT", ((i - 3.5) * sp, -1.3, 1.55), 75.0, colour=(1.0, 0.85, 0.7))
-	light("SUN", (0, 0, 5), 0.25, target=(1.5, 1.0, 0))
-	lantern_lights(made)
-	p = os.path.join(PREVIEWS, "print_callers.png")
-	shot(cam, p, 1800, 600, (0, -13.0, 1.5), (0, 0, 0.92), fov=11)
-	over_paper([p])
-	clear(made)
+	tile(paths, 6, os.path.join(PREVIEWS, "print_hatch.png"))
 	for o in originals:
 		o.hide_render = False
 	bpy.data.objects.remove(cam, do_unlink=True)

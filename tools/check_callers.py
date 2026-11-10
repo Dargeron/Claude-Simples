@@ -13,7 +13,8 @@ potions = json.load(open(os.path.join(ROOT, "potions.json")))["potions"]
 NAMES = {p["name"] for p in potions}
 BRANCHES = {p["branch"] for p in potions}
 HEADS = {"hood", "cap", "hat", "veil", "cowl", "bare"}
-CARRIES = {"lantern", "staff", "basket", "bundle", "none"}
+CARRIES = {"lantern", "staff", "crook", "basket", "bundle", "none"}
+BODIES = {"cloak", "robe", "dress", "coat", "small"}
 START_FLAGS = set()          # flags the game itself sets (see Night.cs)
 GAME_FLAGS = {"tithe_paid", "tithe_missed"}
 
@@ -51,6 +52,7 @@ for c in callers:
     look = c.get("look", {})
     if look.get("head", "hood") not in HEADS: bad(w, f'unknown head "{look.get("head")}"')
     if look.get("carries", "none") not in CARRIES: bad(w, f'unknown carries "{look.get("carries")}"')
+    if "body" in look and look["body"] not in BODIES: bad(w, f'unknown body "{look.get("body")}"')
     if not 2 <= len(c.get("says", [])) <= 4: bad(w, "says should be two to four lines")
     for s in c.get("says", []): text_ok(w + " says", s, 30)
     text_ok(w + " asks", c.get("asks", ""), 16)

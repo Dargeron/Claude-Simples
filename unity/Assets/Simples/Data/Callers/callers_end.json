@@ -175,7 +175,7 @@
       "requires": [],
       "forbids": [],
       "name": "The priest",
-      "look": { "height": 1.0, "girth": 0.95, "stoop": 0.2, "head": "bare", "carries": "lantern" },
+      "look": { "height": 1.0, "girth": 0.95, "stoop": 0.2, "head": "bare", "carries": "lantern", "body": "robe" },
       "says": [
         "Forgive the hour, simpler. It's the sweating sickness. It is in the low farms: forty souls, and I have buried none of them yet.",
         "The prior says burn the farms with the sick inside, before it comes up the lane. He may be right. The baron gives the order at dawn.",

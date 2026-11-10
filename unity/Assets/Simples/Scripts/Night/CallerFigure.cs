@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using Simples.Alchemy;
 
@@ -11,6 +12,9 @@ namespace Simples
 		public static GameObject Build(Look look, Vector3 at, Material ink, Material flame)
 		{
 			look = look ?? new Look();
+			ApparatusKit.Use(ink, null, null, flame);
+			if (ApparatusKit.Has("BodyCloak", "Figures"))
+				return Modelled(look, at);
 			var root = new GameObject("Caller");
 			root.transform.position = at;
 			var body = new GameObject("Body").transform;
@@ -118,6 +122,132 @@ namespace Simples
 			}
 			thing.Make("Carried", body, ink);
 			return root;
+		}
+
+		// ---------------------------------------------------------------- the modelled figure kit
+
+		/// The figure from Resources/Models/Figures (tools/blender/unity/figures.py; its README is the recipe):
+		/// a body for the clothes, a head, a head-covering, what is carried, and a left forearm on a hinge at
+		/// the elbow (the "Elbow" transform; it can reach for a bottle). All printed in the outdoor navy.
+		static GameObject Modelled(Look look, Vector3 at)
+		{
+			var root = new GameObject("Caller");
+			root.transform.position = at;
+			float k = Mathf.Clamp(look.height, 0.6f, 1.2f), g = Mathf.Clamp(look.girth, 0.7f, 1.5f);
+			string bodyName = BodyFor(look);
+			bool small = bodyName == "BodySmall";
+			Vector3 S = small ? Vector3.one : new Vector3(g, k, g);
+			var lean = new GameObject("Lean").transform;      // stoop: the whole figure leans forward about its feet
+			lean.SetParent(root.transform, false);
+			lean.localRotation = Quaternion.Euler(-Mathf.Clamp01(look.stoop * 2f) * 9f, 0f, 0f);
+
+			var a = new Dictionary<string, Vector3>();
+			Place(bodyName, lean, Vector3.zero, S, a);
+			Vector3 neck = Vector3.Scale(Get(a, "Neck", new Vector3(0f, 1.4f, 0f)), S);
+			Vector3 hand = Vector3.Scale(Get(a, "HandR", new Vector3(-0.17f, 0.975f, -0.28f)), S);
+			Vector3 elbow = Vector3.Scale(Get(a, "ElbowL", new Vector3(0.205f, 1.06f, 0.005f)), S);
+
+			float hw = small ? 0.88f : Mathf.Lerp(1f, g, 0.5f), hk = small ? 0.88f : Mathf.Lerp(1f, k, 0.5f);
+			var H = new Vector3(hw, hk, hw);
+			Place("Head", lean, neck - Vector3.Scale(new Vector3(0f, 1.4f, 0f), H), H, null);
+			// covers lying on the shoulders widen with the body, so it never pokes through their capes
+			bool caped = look.head == "hood" || look.head == "cowl" || look.head == "veil";
+			float cw = small ? 0.88f : (caped ? Mathf.Max(hw, g) : hw);
+			var C = new Vector3(cw, hk, cw);
+			Place(CoverFor(look.head), lean, neck - Vector3.Scale(new Vector3(0f, 1.4f, 0f), C), C, null);
+
+			string carry = CarryFor(look.carries);
+			if (carry != null)
+			{
+				float c = small ? 0.8f : 1f;
+				var ca = new Dictionary<string, Vector3>();
+				var held = Place(carry, lean, Vector3.zero, Vector3.one * c, ca);
+				if (held != null)
+				{
+					held.localPosition = hand - Get(ca, "Grip", hand) * c;
+					if (carry == "CarryLantern")
+					{
+						// the lantern's own light, at its flame
+						var lightGo = new GameObject("Lantern light");
+						lightGo.transform.SetParent(lean, false);
+						lightGo.transform.localPosition = held.localPosition + Get(ca, "Flame", hand) * c + new Vector3(0f, 0.05f, -0.1f);
+						var l = lightGo.AddComponent<Light>();
+						l.type = LightType.Point;
+						l.color = new Color(1f, 0.72f, 0.42f);
+						l.intensity = 1.5f;
+						l.range = 3.2f;
+						l.shadows = LightShadows.None;
+						lightGo.AddComponent<Flicker>().amount = 0.12f;
+					}
+				}
+			}
+
+			// the left forearm on its hinge, scaled inside the hinge so it does not shear as it turns
+			var hinge = new GameObject("Elbow").transform;
+			hinge.SetParent(lean, false);
+			hinge.localPosition = elbow;
+			Vector3 A = small ? Vector3.one * 0.78f : S;
+			Place("ArmReach", hinge, -Vector3.Scale(new Vector3(0.205f, 1.06f, 0.005f), A), A, null);
+			return root;
+		}
+
+		static Transform Place(string piece, Transform parent, Vector3 at, Vector3 scale, Dictionary<string, Vector3> anchors)
+		{
+			var t = ApparatusKit.Attach(piece, parent, anchors, true, "Figures");
+			if (t == null)
+				return null;
+			t.localPosition = at;
+			t.localScale = scale;
+			return t;
+		}
+
+		static Vector3 Get(Dictionary<string, Vector3> a, string key, Vector3 fallback) => a != null && a.TryGetValue(key, out var v) ? v : fallback;
+
+		/// Which clothes: the look's own body if it names one, else from the head and the height.
+		public static string BodyFor(Look look)
+		{
+			switch (look.body)
+			{
+				case "cloak": return "BodyCloak";
+				case "robe": return "BodyRobe";
+				case "dress": return "BodyDress";
+				case "coat": return "BodyCoat";
+				case "small": return "BodySmall";
+			}
+			if (look.height < 0.8f) return "BodySmall";
+			switch (look.head)
+			{
+				case "cowl": return "BodyRobe";
+				case "veil": return "BodyDress";
+				case "hood": return "BodyCloak";
+				default: return "BodyCoat";
+			}
+		}
+
+		static string CoverFor(string head)
+		{
+			switch (head)
+			{
+				case "cowl": return "CoverCowl";
+				case "cap": return "CoverCap";
+				case "hat": return "CoverHat";
+				case "veil": return "CoverVeil";
+				case "bare": return "CoverBare";
+				default: return "CoverHood";
+			}
+		}
+
+		static string CarryFor(string carries)
+		{
+			switch (carries)
+			{
+				case "lantern": return "CarryLantern";
+				case "staff": return "CarryStaff";
+				case "crook": return "CarryCrook";
+				case "basket": return "CarryBasket";
+				case "bundle": return "CarryBundle";
+				default: return null;
+			}
 		}
 	}
 }
