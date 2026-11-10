@@ -501,7 +501,7 @@ namespace Simples
 			Ui.Sheet(Mathf.Lerp(1f, 0.5f, Mathf.Clamp01(age / 1.5f)));
 			int n = Game.S.night;
 			bool first = n == 1;
-			var r = Page(u, first ? 26 : 20, first ? 24 : 9);
+			var r = Page(u, first ? 27 : 20, first ? 27.5f : 9);
 			GUI.Label(new Rect(r.x, r.y + u * 0.9f, r.width, u * 2), "The " + Ordinal[Mathf.Clamp(n, 1, 7)] + " night", Ui.big);
 			GUI.Label(new Rect(r.x + u * 1.5f, r.y + u * 3.1f, r.width - u * 3, u * 2.2f), "<i>" + Dusk[Mathf.Clamp(n, 1, Dusk.Length - 1)] + "</i>", Ui.centre);
 			if (first)

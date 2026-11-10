@@ -10,6 +10,9 @@ namespace Simples.Alchemy
 		Transform flask, spoutTip;
 		readonly List<(Transform t, float born, int kind)> drops = new List<(Transform, float, int)>();
 		float headEnd, heartEnd, tailEnd, nextDrop;
+		readonly Mesh[] dropMesh = new Mesh[3];
+		readonly System.Collections.Generic.Stack<GameObject> dropPool = new System.Collections.Generic.Stack<GameObject>();
+		float steamAt;
 		bool flaskIn;
 		int presses, headIn, heartIn, tailIn, heartAll;
 		static readonly Color[] DropColour = { new Color(0.86f, 0.86f, 0.82f), new Color(0.6f, 0.86f, 0.98f), new Color(0.88f, 0.68f, 0.2f) };
@@ -57,7 +60,7 @@ namespace Simples.Alchemy
 			flaskIn = false;
 			presses = headIn = heartIn = tailIn = heartAll = 0;
 			flask.localPosition = flaskOut_;
-			foreach (var d in drops) Destroy(d.t.gameObject);
+			foreach (var d in drops) { d.t.gameObject.SetActive(false); dropPool.Push(d.t.gameObject); }
 			drops.Clear();
 		}
 
@@ -70,14 +73,40 @@ namespace Simples.Alchemy
 				flaskIn = presses == 1;
 				flask.localPosition = flaskIn ? flaskIn_ : flaskOut_;
 			}
+			// the cucurbit breathes a little steam while it works
+			if (Time.time - steamAt > 0.9f)
+			{
+				steamAt = Time.time;
+				Fx.Steam(transform.TransformPoint(new Vector3(0f, 0.36f, 0f)), 1, 0.03f);
+			}
 			// a drop every quarter second
 			if (t >= nextDrop && t < tailEnd)
 			{
 				nextDrop += 0.25f;
 				int kind = t < headEnd ? 0 : t < heartEnd ? 1 : 2;
-				var k = new MeshKit(Matrix4x4.identity).Paint(kind == 1 ? Glow(DropColour[1]) : Tint(DropColour[kind]), MeshKit.Uv.None);
-				k.Sphere(Vector3.zero, 0.009f, 5, 8, new Vector3(1f, 1.4f, 1f));
-				var go = k.Make("Drop", transform, living, false);
+				// drops are pooled: three meshes (head, heart, tail) made once
+				if (dropMesh[kind] == null)
+				{
+					var k = new MeshKit(Matrix4x4.identity).Paint(kind == 1 ? Glow(DropColour[1]) : Tint(DropColour[kind]), MeshKit.Uv.None);
+					k.Sphere(Vector3.zero, 0.009f, 5, 8, new Vector3(1f, 1.4f, 1f));
+					dropMesh[kind] = k.Build("Drop " + kind);
+				}
+				GameObject go;
+				if (dropPool.Count > 0)
+				{
+					go = dropPool.Pop();
+					go.SetActive(true);
+				}
+				else
+				{
+					go = new GameObject("Drop");
+					go.transform.SetParent(transform, false);
+					go.AddComponent<MeshFilter>();
+					var mr = go.AddComponent<MeshRenderer>();
+					mr.sharedMaterial = living;
+					mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+				}
+				go.GetComponent<MeshFilter>().sharedMesh = dropMesh[kind];
 				go.transform.localPosition = dropFrom;
 				drops.Add((go.transform, t, kind));
 				if (kind == 1) heartAll++;
@@ -90,7 +119,10 @@ namespace Simples.Alchemy
 				if (tr.localPosition.y < 0.06f)
 				{
 					if (flaskIn) { if (kind == 0) headIn++; else if (kind == 1) heartIn++; else tailIn++; }
-					Destroy(tr.gameObject);
+					// a drop into the glass rings; into the dish, it only taps
+					Sfx.Play(flaskIn ? "drip" : "drip_2", flaskIn ? 0.3f : 0.18f, Random.Range(0.9f, 1.15f));
+					tr.gameObject.SetActive(false);
+					dropPool.Push(tr.gameObject);
 					drops.RemoveAt(i);
 				}
 			}

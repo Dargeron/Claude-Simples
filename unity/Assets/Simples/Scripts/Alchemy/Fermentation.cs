@@ -62,6 +62,16 @@ namespace Simples.Alchemy
 			if (input.press && t >= 0)
 			{
 				liftedAt = Time.time;
+				Vector3 rim = transform.TransformPoint(new Vector3(0, 0.27f, 0));
+				if (peak)
+				{
+					// the breath let out at its peak: a puff of steam and a little foam
+					Fx.Steam(rim, 3, 0.05f);
+					Fx.Splash(rim, new Color(0.95f, 0.9f, 0.62f), 5, 0.35f, 0.01f);
+					Sfx.Play("pop", 0.45f, Random.Range(0.9f, 1.1f));
+				}
+				else
+					Sfx.Play("clunk", 0.4f);
 				if (peak) hits++; else misses++;
 				return WaveDone(peak ? null : "too early");
 			}
@@ -69,6 +79,11 @@ namespace Simples.Alchemy
 			{
 				liftedAt = Time.time;
 				misses++;
+				// left too long, it blows the lid
+				Vector3 rim2 = transform.TransformPoint(new Vector3(0, 0.27f, 0));
+				Fx.Splash(rim2, new Color(0.9f, 0.85f, 0.6f), 12, 0.8f, 0.014f);
+				Fx.Steam(rim2, 4, 0.07f);
+				Sfx.Play("pop", 0.8f, 0.8f);
 				if (level == Level.Hard)
 					return (false, "The lid blew off.");
 				return WaveDone("the lid blew");

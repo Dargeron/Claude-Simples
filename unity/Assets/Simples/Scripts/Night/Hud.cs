@@ -16,6 +16,20 @@ namespace Simples
 			Ui.Begin();
 			float u = Ui.U;
 			var night = Night.Instance;
+			// the text is gathered a few times a second, not on every one of IMGUI's calls
+			if (Time.unscaledTime - builtAt > 0.2f || body == null)
+			{
+				builtAt = Time.unscaledTime;
+				body = Gather(night);
+			}
+			Draw(u, night);
+		}
+
+		string body;
+		float builtAt = -9f;
+
+		string Gather(Night night)
+		{
 			var sb = new System.Text.StringBuilder();
 			foreach (var kv in Pouch.parts)
 				if (kv.Value > 0)
@@ -45,7 +59,11 @@ namespace Simples
 			if (door.Length > 0)
 				sb.Append(sb.Length == 0 ? "" : "\n").Append(door);
 			bool fresh = Time.time - Pouch.newsTime < 7f && !string.IsNullOrEmpty(Pouch.news);
-			string body = (fresh ? Pouch.news + (sb.Length > 0 ? "\n" : "") : "") + sb;
+			return (fresh ? Pouch.news + (sb.Length > 0 ? "\n" : "") : "") + sb;
+		}
+
+		void Draw(float u, Night night)
+		{
 
 			// the top strip: night, candle, purse
 			float w = Screen.width * 0.5f;

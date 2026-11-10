@@ -267,9 +267,9 @@ namespace Simples.EditorTools
 			Box("cauldron", new Vector3(0, 0.6f, 0.6f), new Vector3(1.3f, 1.3f, 1.2f));
 			foreach (var p in new[] { new Vector2(-1.3f, -0.7f), new Vector2(1.3f, -0.7f), new Vector2(-1.3f, 1.9f), new Vector2(1.3f, 1.9f) })
 				Box("hood post", new Vector3(p.x, p.y, 1.3f), new Vector3(0.22f, 0.22f, 2.6f));
-			Box("furnace", new Vector3(-1.75f, 0.5f, 0.35f), new Vector3(0.6f, 0.6f, 0.7f));
-			Box("brazier", new Vector3(1.75f, 0.5f, 0.3f), new Vector3(0.55f, 0.55f, 0.6f));
-			Box("crock stand", new Vector3(-1.6f, -1.25f, 0.25f), new Vector3(0.5f, 0.5f, 0.5f));
+			Box("furnace", new Vector3(-1.75f, 0.5f, 0.35f), new Vector3(0.95f, 0.85f, 0.7f));     // the modelled furnace and its hand bellows
+			Box("brazier", new Vector3(1.75f, 0.5f, 0.3f), new Vector3(0.8f, 0.8f, 0.6f));      // the brazier and the crane post
+			Box("crock stand", new Vector3(-1.6f, -1.25f, 0.25f), new Vector3(0.95f, 0.75f, 0.5f));   // the stand and the cask beside it
 			Box("woodpile", new Vector3(-0.35f, 2.35f, 0.25f), new Vector3(1.0f, 0.7f, 0.5f));
 			// furniture along the walls
 			Box("worktable", new Vector3(-4.35f, 0.2f, 0.45f), new Vector3(1.0f, 3.2f, 0.9f));
