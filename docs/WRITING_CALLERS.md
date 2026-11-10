@@ -125,4 +125,17 @@ One JSON file per writer in `unity/Assets/Simples/Data/Callers/`, named `callers
 - From Bet, the cowherd's widow (night 4, comes only if `widow_made`): `bet_provided` (her children are fed or housed), `bet_gone` (she left the valley), `bet_knows` (she knows what the miller's boy carried).
 - From the charcoal-burner (night 4, comes only if not `widow_made`): `burner_brother_lived`, `burner_brother_dead`.
 
-Add your own to this list when you write.
+- From Hob (night 1, `callers_lane.json`): `hob_ewe_saved`, `hob_ewe_dead`.
+- From Agnes (night 2): `jory_dead`, `agnes_fled`, `agnes_dead`, `agnes_stays` (exactly one of these four is always set after night 2), `jory_poisoned`, `jory_forgot`, `jory_stone`.
+- From Old Wat (night 2): `wat_dead_easy`, `wat_dead_hard`, `wat_healed`, `wat_stone`, `wat_young`.
+- From Jory with his hatchet (night 4, comes only if `agnes_fled`): `agnes_found`, `door_broken`, `jory_gone`, `jory_maimed`, and Agnes's `jory_*` flags.
+- From Agnes, widowed (night 4, comes only if `jory_dead`): `agnes_cleared`, `agnes_gone`, `agnes_hanged`, `agnes_named_you`, `agnes_wed_col`, `col_dead`, `col_forgot`, `col_gone`, `col_maimed`, `jory_walks`.
+- From Alys, the weaver's eldest (night 4, id `agnes_child`, comes only if `agnes_dead`): `alys_grown`, `alys_taken_in`, `jory_child`, `jory_hanged`, `jory_sober`.
+- From Agnes again (night 4, comes only if `agnes_stays`): `agnes_gone`, `agnes_stone`, `alys_dead`.
+- The game itself sets `tithe_paid` or `tithe_missed` at the dawn after night 3.
+
+Add your own flags to this list when you write.
+
+## Truth at the hatch
+
+A bottle of Truth on the shelf can be poured for a caller before answering them. They then say what they were keeping back: one or two lines, in `callers_truths.json`, by caller id. Write one for every caller. It should change how the player reads the request (who else pays, what they really want, what they are afraid of) without naming the best bottle.

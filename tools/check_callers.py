@@ -3,8 +3,8 @@
 
 Reads every unity/Assets/Simples/Data/Callers/callers_*.json and reports: bad JSON, unknown potion or branch
 names in "when", callers without an "any" or a "none" ending, endings that can never be reached, over-long
-lines, forbidden characters, clashing ids, two callers that can knock in the same slot, and flags that are
-required somewhere but never set. Exit code 1 if anything is wrong.
+lines, forbidden characters, clashing ids, two callers that can knock in the same slot, callers with no
+line for Truth at the hatch, and flags that are required somewhere but never set. Exit code 1 if anything is wrong.
 """
 import glob, json, os, re, sys
 
@@ -17,7 +17,7 @@ CARRIES = {"lantern", "staff", "basket", "bundle", "none"}
 START_FLAGS = set()          # flags the game itself sets (see Night.cs)
 GAME_FLAGS = {"tithe_paid", "tithe_missed"}
 
-problems, callers, news, epilogue = [], [], [], []
+problems, callers, news, epilogue, truths = [], [], [], [], []
 def bad(where, what): problems.append(f"{where}: {what}")
 
 for path in sorted(glob.glob(os.path.join(ROOT, "Callers", "callers_*.json"))):
@@ -30,6 +30,7 @@ for path in sorted(glob.glob(os.path.join(ROOT, "Callers", "callers_*.json"))):
     for c in d.get("callers", []):
         c["_file"] = name
         callers.append(c)
+    truths += [dict(t, _file=name) for t in d.get("truths", [])]
     news += [dict(n, _file=name) for n in d.get("news", [])]
     epilogue += [dict(n, _file=name) for n in d.get("epilogue", [])]
 
@@ -82,6 +83,16 @@ for c in callers:
 for n in news + epilogue:
     needs.update(n.get("requires", []) + n.get("forbids", []))
     text_ok(f'{n["_file"]} news/epilogue', n.get("text", ""), 70)
+
+# what callers say under Truth (callers_truths.json)
+ids = {c.get("id") for c in callers}
+told = set()
+for t in truths:
+    if t.get("id") not in ids: bad(t["_file"], f'a truth for "{t.get("id")}", who is no caller')
+    told.add(t.get("id"))
+    for line in t.get("says", []): text_ok(f'{t["_file"]} truth of {t.get("id")}', line, 36)
+for c in callers:
+    if c.get("kind") != "pedlar" and c.get("id") not in told: bad(f'{c["_file"]} {c.get("id")}', "has no line for Truth at the hatch (callers_truths.json)")
 
 # two callers in one slot whose conditions don't exclude each other
 for i, a in enumerate(callers):

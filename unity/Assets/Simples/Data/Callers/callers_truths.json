@@ -1,0 +1,26 @@
+{
+  "callers": [],
+  "truths": [
+    { "id": "tobin", "says": ["I don't know what the bailiff does to his cowherd if a cow walks out on his watch. I've been trying not to think about it."] },
+    { "id": "hob", "says": ["The lamb's nothing. It's her I can't lose. My wife died in March, and the old ewe is who I talk to."] },
+    { "id": "agnes", "says": ["I don't know that I want him dead. I want it to stop. If he only slept, I think I'd take the children and go, and that frightens me more than the other."] },
+    { "id": "wat", "says": ["It isn't the pain. It's Sib hearing it. And I don't want to be alone when it comes, and I can't ask her that."] },
+    { "id": "anselm", "says": ["The prior told me which wood, and which woman. I've never seen her do harm. I've never seen her at all.", "The alewife says she kept a house on this lane once, and was called Ellen Wray."] },
+    { "id": "wenna", "says": ["My lady doesn't love him. She loves not being Lord Ebbe's. And if she goes to Lord Ebbe's house I go with her, and my mother stays here alone."] },
+    { "id": "nessa", "says": ["I think Tib's asking where Mam is. I don't want to be the one who has to tell her."] },
+    { "id": "jory_hatchet", "says": ["I don't want her back to hurt her. I think I do. I don't know what I want her back for. The house is so quiet I can hear the loom tick."] },
+    { "id": "agnes_widow", "says": ["Col doesn't care how Jory died. He wants the house and the cloth money. But he's right about it, and I can't say he isn't."] },
+    { "id": "agnes_child", "says": ["I know what he did to Mam. I saw. I've not told the little ones. If they hang him, it's me that has to feed them."] },
+    { "id": "agnes_again", "says": ["Some nights I think about the stairs, and it isn't him I think of going down them. Then Alys comes and stands there, and I can't."] },
+    { "id": "maud_ghost", "says": ["I loved Maud. I love her now. Whatever I said at that gate, it was not I who said it."] },
+    { "id": "isolde_bride", "says": ["I never wanted him. I wanted to win. I've known it since the morning he rode in, and I would give the twelve silver not to know it."] },
+    { "id": "isolde_ebbe", "says": ["If you give me nothing I shall go through with it, and he will not see Christmas. I have thought how. I would rather the sin were yours."] },
+    { "id": "manor_steward", "says": ["A third of the tithe never reaches the manor. A trial has clerks, and clerks can count. It is my own name I am saving, simpler, not the house's."] },
+    { "id": "bet_widow", "says": ["I know what the boy carried, and whose it was. I didn't come to beg. I came to see if you could look at me."] },
+    { "id": "charcoal", "says": ["I was asleep. On the stool, on my watch. He went up to mend the crust himself so I could sleep on. If he dies I never have to hear him say so."] },
+    { "id": "bailiff", "says": ["I've taken bread out of this lane for nineteen years and slept sound. I'm not sleeping now. If she dies I think I'll know why, and I don't think it's the fever."] },
+    { "id": "ellen", "says": ["I'm afraid of the pass. I'm more afraid of you alone in this house when they come back, and I can't say so sober.", "I didn't come for a bottle."] },
+    { "id": "anselm_returns", "says": ["There are eleven names. The prior gave me nine of them. Every one has a cottage on land he wants.", "I dream of the psalm every night, and I am still more afraid of him than of that."] },
+    { "id": "priest", "says": ["I don't believe the fire would stop it. I think the prior wants the low farms' charter. I've been afraid of him for twenty years, and I'm tired."] }
+  ]
+}
