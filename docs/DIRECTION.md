@@ -77,3 +77,5 @@ Why these:
 7. **The pedlar** sells four more plants as seed (Henbane, Mugwort, Rue, Hellebore) and, on night 4, a trigon that finds a brew's point in one move.
 8. **The darkest endings** (a child given Poison, the pot-boy, the forty) are written plainly and briefly. You said the game may go fully dark; say if any should go.
 9. **The story's spine:** Ellen Wray is Mother Hulda.
+10. **The question at the hatch ("give Tobin this bottle?") waits half a second** before it can be answered, because it comes up under the pointer and a bottle can't be taken back.
+11. **Chapter two's spine** is proposed in `CHAPTER_TWO.md`: the bishop's Official holds a court in the valley over Lent, and its witnesses come to your hatch. Five questions for you are at its end.
