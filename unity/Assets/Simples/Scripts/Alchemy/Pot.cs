@@ -19,6 +19,8 @@ namespace Simples.Alchemy
 		Transform plantRoot, body, seedTr;
 		MeshFilter soil, leaves;
 		readonly List<GameObject> parts = new List<GameObject>();
+		readonly List<GameObject> aphids = new List<GameObject>();
+		float picking;
 		string builtPlant;
 		int builtLook = -1;
 		float shownWet = -1f;
@@ -103,6 +105,7 @@ namespace Simples.Alchemy
 				Rebuild(p, look);
 			for (int i = 0; i < parts.Count; i++)
 				parts[i].SetActive(p.stage == Garden.Bearing && i < p.parts);
+			ShowAphids(p);
 			seedTr.gameObject.SetActive(p.seed);
 			shownWet = -1f;
 			shownMood = (Garden.Mood)(-1);
@@ -187,6 +190,20 @@ namespace Simples.Alchemy
 			if (!looking || WateringCan.InHand)
 				return;
 			lookingAtSeed = P.seed && Look.Hit != null && Look.Hit.transform == seedTr;
+			// greenfly must be picked off before anything is cut: hold E (or a finger) on the plant
+			if (P.aphids > 0 && !lookingAtSeed)
+			{
+				bool hold = HoldingOn();
+				picking = hold ? picking + Time.deltaTime : 0f;
+				if (hold && Random.value < Time.deltaTime * 5f)
+					Sfx.Play("crunch", 0.18f, Random.Range(1.6f, 2.0f));
+				if (picking >= Rules.AphidPick)
+				{
+					picking = 0f;
+					PickAphids();
+				}
+				return;
+			}
 			if (!Look.Used(this, reach))
 				return;
 			if (lookingAtSeed)
@@ -197,6 +214,53 @@ namespace Simples.Alchemy
 				Sow(Game.S.seedsHeld[Game.S.seedsHeld.Count - 1]);
 			else if (P.seed)
 				TakeSeed();
+		}
+
+		bool HoldingOn()
+		{
+			var kb = UnityEngine.InputSystem.Keyboard.current;
+			var m = UnityEngine.InputSystem.Mouse.current;
+			if ((kb != null && kb.eKey.isPressed) || (m != null && m.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked))
+				return true;
+			foreach (var f in UnityEngine.InputSystem.EnhancedTouch.Touch.activeTouches)
+				if (Physics.Raycast(Workplace.Cam.ScreenPointToRay(f.screenPosition), out var h, reach) && h.collider.GetComponentInParent<Pot>() == this)
+					return true;
+			return false;
+		}
+
+		/// Pick one colony of greenfly off the plant.
+		public bool PickAphids()
+		{
+			var p = P;
+			if (p.aphids <= 0)
+				return false;
+			p.aphids--;
+			Sfx.Play("leaf_rustle", 1f, 1.2f);
+			Fx.Splash(transform.TransformPoint(new Vector3(0f, 0.25f, 0f)), new Color(0.55f, 0.72f, 0.3f), 4, 0.3f, 0.006f);
+			Pouch.News(p.aphids > 0 ? "You pick a colony of greenfly off the " + p.plant + "; there are more." : "The " + p.plant + " is clean of greenfly.");
+			ShowAphids(p);
+			Game.Touch();
+			return true;
+		}
+
+		/// Greenfly: small pale-green specks crowding the stems, more for each colony.
+		void ShowAphids(PotSave p)
+		{
+			if (plantRoot == null)
+				return;
+			int want = p.stage == Garden.Bearing ? p.aphids * 9 : 0;
+			while (aphids.Count < want)
+			{
+				var k = new MeshKit(Matrix4x4.identity).Paint(new Color(0.62f, 0.78f, 0.34f, 0.5f), MeshKit.Uv.None);
+				k.Sphere(Vector3.zero, 0.0035f, 3, 5, new Vector3(1f, 0.7f, 1.4f));
+				var g = k.Make("Greenfly", plantRoot, living, false);
+				int i = aphids.Count;
+				float a = i * 2.39996f, h = 0.06f + (i * 0.37f % 1f) * 0.22f, r = 0.012f + (i * 0.53f % 1f) * 0.05f;
+				g.transform.localPosition = new Vector3(Mathf.Cos(a) * r, h, Mathf.Sin(a) * r);
+				aphids.Add(g);
+			}
+			for (int i = 0; i < aphids.Count; i++)
+				aphids[i].SetActive(i < want);
 		}
 
 		/// Cut one part: it goes into the pouch.
@@ -307,6 +371,8 @@ namespace Simples.Alchemy
 				text = p.plant + ", sown: keep its soil damp.";
 			else if (p.stage == Garden.Sprout)
 				text = p.plant + ", a sprout. It bears from the next dawn. " + Garden.MoodWords(p);
+			else if (p.aphids > 0)
+				text = "Greenfly crowd the " + p.plant + "'s stems. " + (Application.isMobilePlatform ? "Hold a finger on it" : "Hold E") + " to pick them off" + (p.aphids > 1 ? " (" + p.aphids + " colonies)" : "") + "; nothing can be cut till it is clean.";
 			else
 			{
 				var data = System.Array.Find(AlchemyData.Plants, x => x.name == p.plant);

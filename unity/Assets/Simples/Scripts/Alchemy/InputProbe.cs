@@ -96,6 +96,20 @@ namespace Simples.Alchemy
 			yield return Press(Key.Q);
 			Check("Q sets the can down", !WateringCan.InHand);
 
+			// 1c. greenfly on the Belladonna: holding E picks them off, and cuts nothing
+			Garden.Pot(2).aphids = 1;
+			pot2.Refresh();
+			walker.Face(Floor(walker.transform.position), pp + Vector3.up * 0.12f);
+			yield return Frames(3);
+			int partsB = Garden.Pot(2).parts;
+			Keys(Key.E);
+			float a0 = Time.time;
+			while (Time.time - a0 < Rules.AphidPick + 0.6f)
+				yield return null;
+			Keys();
+			yield return Frames(2);
+			Check("holding E picks the greenfly off (and cuts nothing)", Garden.Pot(2).aphids == 0 && Garden.Pot(2).parts == partsB);
+
 			// 2. the furnace: E to use it, Space too early, Esc to leave
 			var calc = FindAnyObjectByType<Calcination>();
 			TestKeys.GoTo(walker, 1);

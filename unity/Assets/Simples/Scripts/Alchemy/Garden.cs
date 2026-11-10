@@ -82,13 +82,31 @@ namespace Simples.Alchemy
 
 		public static bool Empty(PotSave p) => string.IsNullOrEmpty(p.plant);
 
+		/// A die for pot i: the dawn's dice spread over the pots so they don't all fall alike.
+		static float Roll(float dice, int i) => Mathf.Repeat(dice + i * 0.6180339f, 1f) * (dice <= 0f ? 0f : 1f);
+
 		/// The day between two nights. Returns what a gardener would notice, for the dawn page.
-		public static string Grow()
+		public static string Grow() => Grow(TestDice ?? Random.value);
+
+		/// For the bots: the dawn's dice (0: whatever can happen, does).
+		public static float? TestDice;
+
+		/// The same, with the dice given (the bots pass 0 so that what can happen does).
+		public static string Grow(float dice)
 		{
 			Ensure();
 			var news = new List<string>();
-			foreach (var p in Game.S.pots)
+			var pots = Game.S.pots;
+			// greenfly first: they cross to neighbours from last night's colonies
+			var spread = new bool[pots.Count];
+			for (int i = 0; i < pots.Count; i++)
+				if (pots[i].aphids > 0)
+					foreach (int j in new[] { i - 1, i + 1 })
+						if (j >= 0 && j < pots.Count && !Empty(pots[j]) && pots[j].stage == Bearing && pots[j].aphids == 0 && Roll(dice, i * 7 + j) < Rules.AphidSpread)
+							spread[j] = true;
+			for (int i = 0; i < pots.Count; i++)
 			{
+				var p = pots[i];
 				if (Empty(p))
 					continue;
 				if (p.stage < Bearing)
@@ -112,6 +130,18 @@ namespace Simples.Alchemy
 					var mood = MoodOf(p);
 					bool stripped = p.parts <= 0;
 					int delta = (mood == Mood.Content ? 1 + (p.fed ? Rules.FedBonus : 0) : mood == Mood.Parched || mood == Mood.Sodden ? -1 : 0) + (stripped ? -1 : 0);
+					// greenfly: any stop it growing; two colonies or more weaken it; they multiply
+					if (p.aphids > 0)
+					{
+						delta = Mathf.Min(delta, 0) - (p.aphids >= 2 ? 1 : 0);
+						news.Add("greenfly feed on the " + p.plant);
+						p.aphids = Mathf.Min(Rules.AphidMax, p.aphids + 1);
+					}
+					else if (spread[i] || ((mood == Mood.Parched || mood == Mood.Sodden || stripped) && Roll(dice, i) < Rules.AphidCatch))
+					{
+						p.aphids = 1;
+						news.Add("greenfly have found the " + p.plant + (spread[i] ? ", from its neighbour" : ", weak as it was"));
+					}
 					int was = p.vigour;
 					p.vigour = Mathf.Clamp(p.vigour + delta, 1, Rules.VigourMax);
 					if (p.vigour > was)

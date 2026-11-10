@@ -163,6 +163,7 @@ namespace Simples
 			while (PotAt(4).Cut()) { }                                       // Wolfsbane cut bare but watered well: as it was
 			Garden.Pot(4).wet = Garden.Liking("Wolfsbane");
 			Garden.Pot(9).wet = Garden.Liking("Fern");
+			Garden.TestDice = 0f;      // at dawn, whatever can happen does: the parched and the stripped catch greenfly
 			// ash from the furnace, stirred into the can, feeds the Yarrow
 			Game.S.ash = 1;
 			Game.S.can = 0f;
@@ -196,6 +197,7 @@ namespace Simples
 			Debug.Log("NightDemo: dawn: " + night.NotesText());
 			if (first == "tobin")
 				Check("Tobin paid, and the cowherd hanged", Game.S.silver == silver + 2 && Game.Has("cowherd_hanged"));
+			Check("greenfly found the parched Belladonna, or crossed to it", Garden.Pot(2).aphids > 0);
 			Check("the fed Yarrow throve: two stronger", Garden.Pot(8).vigour == Rules.VigourStart + 1 + Rules.FedBonus && !Garden.Pot(8).fed);
 			Check("at dawn the plants grew by how they were kept", Garden.Pot(0).vigour == Rules.VigourStart + 1 && Garden.Pot(2).vigour == Rules.VigourStart - 1 && Garden.Pot(4).vigour == Rules.VigourStart
 				&& Garden.Pot(9).seed && Garden.Pot(1).stage == Garden.Sprout && Garden.Pot(0).parts == Garden.Pot(0).vigour);
