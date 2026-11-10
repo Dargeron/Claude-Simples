@@ -6,6 +6,7 @@
 
 - **Albert's word comes first.** He has not played 0.5 yet. Whatever he says after playing it goes to the top, above everything here.
 - **Take tasks from the top of a track.** Each task says what to change, where, and how to check it. Sizes: **S** is under an hour, **M** is a session, **L** is several.
+- **On a new machine:** `tools/unity/setup.sh` first (see "Setup" in `CLAUDE.md`). It needs Albert once, for Unity's licence.
 - **Before starting any task:** `tools/unity/build.sh`, then `tools/unity/run.sh nightdemo` and `tools/unity/run.sh inputprobe`. Both must end "all checks passed". Run them again before committing.
 - **After finishing a task:** tick it here, add a line to `STATUS.md`, commit and push.
 - **Don't decide what's Albert's.** Tasks marked **(ask Albert)** need his answer first. Put the question in `STATUS.md` under "Waiting on Albert" and take another task.

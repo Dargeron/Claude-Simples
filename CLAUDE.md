@@ -39,7 +39,7 @@ unity/                      the Unity project (6000.3.27f1, URP, Input System)
   Assets/Scenes/Lab.unity   the one scene; never edit it by hand: LabSceneBuilder writes it
   Builds/                   build output and test output (ignored by git)
 tools/
-  unity/                    build.sh, run.sh, release.sh
+  unity/                    setup.sh (a new machine), build.sh, run.sh, release.sh
   alchemy/                  the Table's arithmetic and checks (exact.py, check_grimoire.py, potions.py, ...)
   blender/                  the room's model; concept renders
   check_callers.py          checks the callers' files
@@ -52,10 +52,13 @@ game/                       the Godot 2D game (reference)
 
 ## Setup
 
-- **Unity 6000.3.27f1** at `~/Unity/Hub/Editor/6000.3.27f1/Editor/Unity`, with Linux, Windows and Android build support. Licence: `unity auth login` (Albert taps the link), then `unity license activate --personal`.
+**On a new machine, run `tools/unity/setup.sh` first.** It installs what is missing (Unity's command-line tool, the editor, Windows and Android build support, the Gradle settings) and lists what a person must still do. The cloud container that built 0.1 to 0.5.3 does not last: expect to start from an empty one. The script was written from what was done by hand there and has not been run from nothing, so read what it prints.
+
+- **Unity 6000.3.27f1** at `~/Unity/Hub/Editor/6000.3.27f1/Editor/Unity`, with Linux, Windows and Android build support, installed by Unity's command-line tool (`unity install`, `unity install-modules`). Licence: `unity auth login` (Albert taps the link), then `unity license activate --personal`.
+- **`unity/Library` is not in git** (7.7 GB). On a fresh clone the first editor run imports the whole project: 10 to 20 minutes, once.
 - **`xvfb-run`** for running the editor and the Linux player with no display.
-- **Blender** (headless) for the room model; **Python 3** with numpy and pillow for tools.
-- **Android:** the build is signed with Unity's debug key (`~/.android/debug.keystore`). A new APK only installs over the old one if that keystore is the same, so keep it. The Gradle proxy settings are in `unity/README.md`.
+- **Blender 4.5** (headless) for the room model; **Python 3** with numpy and pillow for tools.
+- **Android:** the build is signed with Unity's debug key (`~/.android/debug.keystore`), which is never committed. A new APK only installs over the old one if that key is the same. On a new machine the key is new: tell Albert to uninstall "Simples 3D" from the tablet before installing (its saved game goes with it). The Gradle proxy settings are written by `setup.sh` and explained in `unity/README.md`.
 - **Vertex AI** (`tools/gen.py`): `gcloud auth login --no-launch-browser` with its stdin from a FIFO, give Albert the link, feed it the code he pastes back. Unset `CLOUDSDK_AUTH_ACCESS_TOKEN` first.
 
 ## Build and test
@@ -123,7 +126,7 @@ tools/unity/release.sh 0.6           # tests, then Windows zip and Android APK i
 - **`JsonUtility`** leaves missing arrays null: check before looping. It can't read a bare list or a dictionary.
 - **Software GL is slow** here (1 to 10 frames a second). Bots must wait on game time, and a perfect-timing bot needs a wide window.
 - **Under xvfb the Input System switches devices off** at start: `TestKeys.ListenWithoutFocus` switches them on. Fake X input doesn't reach the game; `InputProbe` feeds the Input System directly.
-- **Disk is tight** (about 2.5 GB free). `unity/Library` is 7.7 GB and must stay. Delete `unity/Builds/*/*DoNotShip*` and old zips first.
+- **Disk is tight** (about 2 GB free on the machine that built 0.5). `unity/Library` is 7.7 GB and must stay. Delete `unity/Builds/*/*DoNotShip*` and old zips first.
 - **The container can restart.** Commit and push after every finished step. Background agents and builds die with it; files don't.
 - **`git checkout unity/ProjectSettings/ProjectSettings.asset`** after a Linux build if it shows as changed (the build flips `runInBackground`); `build.sh` does this.
 

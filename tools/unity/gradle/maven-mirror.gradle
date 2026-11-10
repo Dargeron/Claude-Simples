@@ -1,0 +1,11 @@
+// This container shares its outbound address, and Maven Central answers bursts
+// of requests from it with 429. Ask Google's repository and Google's official
+// mirror of Maven Central first; the project's own repositories follow.
+beforeSettings { settings ->
+    def first = { repos ->
+        repos.google()
+        repos.maven { url = 'https://maven-central.storage-download.googleapis.com/maven2' }
+    }
+    first(settings.pluginManagement.repositories)
+    first(settings.dependencyResolutionManagement.repositories)
+}
