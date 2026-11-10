@@ -44,6 +44,19 @@ namespace Simples
 				down = Flat(new Color(Ink.r, Ink.g, Ink.b, 0.97f));
 				dark = Flat(new Color(0.08f, 0.06f, 0.05f, 1f));
 			}
+			// scroll bars: a paper groove and an ink thumb, in place of Unity's grey
+			var bar = GUI.skin.verticalScrollbar;
+			bar.normal.background = face;
+			bar.fixedWidth = Mathf.Max(8f, Screen.height / 90f);
+			bar.border = new RectOffset(0, 0, 0, 0);
+			var thumb = GUI.skin.verticalScrollbarThumb;
+			thumb.normal.background = down;
+			thumb.hover.background = down;
+			thumb.active.background = down;
+			thumb.fixedWidth = bar.fixedWidth;
+			thumb.border = new RectOffset(0, 0, 0, 0);
+			GUI.skin.verticalScrollbarUpButton.fixedHeight = 0;
+			GUI.skin.verticalScrollbarDownButton.fixedHeight = 0;
 			int fs = Mathf.Max(14, Screen.height / 44);
 			box = new GUIStyle(GUI.skin.box) { normal = { background = paper }, border = new RectOffset(0, 0, 0, 0) };
 			label = new GUIStyle(GUI.skin.label) { font = roman, fontSize = fs, wordWrap = true, richText = true, normal = { textColor = Ink } };

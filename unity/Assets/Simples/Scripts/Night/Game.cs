@@ -43,6 +43,7 @@ namespace Simples
 		public List<string> found = new List<string>();       // squares brewed, like "O19": enamelled on the Table
 		public List<string> hints = new List<string>();       // squares where lore or incense says a potion lies
 		public List<string> misses = new List<string>();      // squares where incense found nothing in its nine
+		public List<string> chalk = new List<string>();       // the player's own marks, "Q9:1" (1 tick, 2 query, 3 cross)
 		public List<string> proofs = new List<string>();      // Ingredients made at least once, "Wolfsbane|Calcination"
 		public List<TokenSave> tokens = new List<TokenSave>();
 		public List<PouchSave> pouch = new List<PouchSave>();

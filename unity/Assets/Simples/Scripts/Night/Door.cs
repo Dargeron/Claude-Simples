@@ -122,9 +122,16 @@ namespace Simples
 				shown = first;
 				figure = first != null ? CallerFigure.Build(first.caller.look, callerSpot, ink, flame) : null;
 				if (figure != null)
+				{
 					figure.transform.rotation = Quaternion.LookRotation(transform.position - callerSpot.WithY(transform.position.y), Vector3.up) * Quaternion.Euler(0, 180f, 0);
+					if (!first.arrived)
+					{
+						first.arrived = true;
+						arriving = StartCoroutine(WalkUp(figure));
+					}
+				}
 			}
-			if (figure != null && leaving == null)
+			if (figure != null && leaving == null && arriving == null)
 			{
 				// they breathe, and shift their weight
 				var b = figure.transform.GetChild(0);
@@ -132,7 +139,24 @@ namespace Simples
 			}
 		}
 
-		Coroutine leaving;
+		Coroutine leaving, arriving;
+
+		/// Up the lane out of the dark, to the door.
+		IEnumerator WalkUp(GameObject fig)
+		{
+			Vector3 away = transform.forward, to = fig.transform.position;
+			for (float t = 0; t < 1f; t += Time.deltaTime / 3.2f)
+			{
+				if (fig == null)
+					break;
+				float back = (1f - t) * (1f - t);
+				fig.transform.position = to + away * (back * 7f) + Vector3.up * (Mathf.Abs(Mathf.Sin(t * 20f)) * 0.03f * (1f - t) - back * 0.35f);
+				yield return null;
+			}
+			if (fig != null)
+				fig.transform.position = to;
+			arriving = null;
+		}
 		IEnumerator WalkAway(GameObject fig)
 		{
 			// down the lane, into the dark
@@ -152,6 +176,11 @@ namespace Simples
 		{
 			if (figure != null)
 			{
+				if (arriving != null)
+				{
+					StopCoroutine(arriving);
+					arriving = null;
+				}
 				leaving = StartCoroutine(WalkAway(figure));
 				figure = null;
 			}

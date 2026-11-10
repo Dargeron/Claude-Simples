@@ -33,6 +33,7 @@ namespace Simples
 			public State state;
 			public bool heard;          // the player has opened the hatch to them
 			public bool toldTruth;      // they have drunk a cup of Truth at the hatch
+			public bool arrived;        // they have walked up the lane to the door
 			public string given;        // a potion's name, or "none"
 			public int knockAt;         // notches burnt when they knock
 			public float lastKnock;
@@ -98,6 +99,7 @@ namespace Simples
 			{
 				Game.NewGame();
 				Pouch.parts.Clear();
+				Bottles.Clear();        // the shelf's list is static: it outlives the scene
 				if (!TestMode)
 					BeginNight();
 				else
@@ -391,6 +393,12 @@ namespace Simples
 				foreach (var k in s.misses)
 					if (Game.TrySq(k, out var sq))
 						table.MarkMiss(sq);
+				foreach (var k in s.chalk)
+				{
+					var bits = k.Split(':');
+					if (bits.Length == 2 && Game.TrySq(bits[0], out var sq) && int.TryParse(bits[1], out int kind))
+						table.SetChalk(sq, kind, false);
+				}
 			}
 			Pouch.parts.Clear();
 			foreach (var p in s.pouch)
@@ -622,8 +630,13 @@ namespace Simples
 				else SetPhase(dawnLeadsTo);
 			}
 		}
-		/// What the torches page's first button does.
+		/// What the torches page's buttons do.
 		public void WakeAtLastDusk() => Reload("continue");
+		public void BeginAgain()
+		{
+			Game.DeleteSave();
+			Reload("new");
+		}
 
 		public void StartForTest()
 		{

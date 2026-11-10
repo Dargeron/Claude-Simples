@@ -27,7 +27,7 @@ namespace Simples.Alchemy
 		public bool Active { get; private set; }
 		public static bool InUse { get; private set; }
 		public static void Forget() { InUse = false; }
-		enum Tool { None, Compass, Thread, Incense }
+		enum Tool { None, Compass, Thread, Incense, Chalk }
 		Tool tool;
 		AlchemyTable.Token picked;          // first token chosen for the compass or a thread
 		AlchemyTable.Token dragging;
@@ -288,6 +288,18 @@ namespace Simples.Alchemy
 				BurnIncense(screen);
 				return;
 			}
+			if (tool == Tool.Chalk)
+			{
+				// the player's own marks: the tool stays in hand until another is chosen
+				if (MapUnder(screen, out var cm) && AlchemyData.OnGrid(AlchemyData.SquareOf(cm)))
+				{
+					var csq = AlchemyData.SquareOf(cm);
+					string now = table.CycleChalk(csq);
+					Sfx.Play("rustle2", 0.3f);
+					Say(now == "" ? "Rubbed out at " + AlchemyData.SquareName(csq) + "." : "Chalked " + now + " at " + AlchemyData.SquareName(csq) + ". Chalk again to change it.");
+				}
+				return;
+			}
 			var part = PartUnder(screen, out var hit);
 			if (part == null)
 				return;
@@ -511,6 +523,11 @@ namespace Simples.Alchemy
 			{
 				if (Game.S.incense <= 0) Say("No incense. The pedlar sells cones.");
 				else { tool = Tool.Incense; picked = null; Say("Incense: choose the square to burn it on. The smoke searches that square and the eight around it."); }
+			}));
+			tools.Add((tool == Tool.Chalk ? "[Chalk]" : "Chalk", () =>
+			{
+				if (tool == Tool.Chalk) { tool = Tool.None; Say("Chalk put down."); }
+				else { tool = Tool.Chalk; picked = null; Say("Chalk: mark any square for yourself. A tick, a query, a cross; the game reads none of them."); }
 			}));
 			tools.Add(("Take up", () => { table.ClearConstruction(); tool = Tool.None; picked = null; Say("Nails and threads taken up."); }));
 			tools.Add(("Brew", () =>

@@ -31,6 +31,11 @@ namespace Simples
 				yield return AfterWaking();
 				yield break;
 			}
+			if (pass == 2)
+			{
+				yield return AfterBeginningAgain();
+				yield break;
+			}
 			var night = Night.Instance;
 			var table = AlchemyTable.Instance;
 			var door = FindAnyObjectByType<Door>();
@@ -262,6 +267,30 @@ namespace Simples
 			Check("the chapter ends on its last page (the thaw, or the torches)", night.phase == Night.Phase.Epilogue || night.phase == Night.Phase.Over);
 			Debug.Log("NightDemo: ended at " + night.phase + " after night " + Game.S.night + ", goodwill " + Game.S.goodwill + ", silver " + Game.S.silver + ", flags " + string.Join(",", Game.S.flags));
 			yield return Shot("lastpage");
+			// "begin again": a new life in the same house
+			Bottles.Add("Sleep", false, false);
+			pass = 2;
+			firstFailures = failures;
+			night.BeginAgain();
+		}
+
+		/// The third part: a new game after the last page keeps nothing of the old one.
+		IEnumerator AfterBeginningAgain()
+		{
+			failures = firstFailures;
+			yield return new WaitForSeconds(1.5f);
+			var night = Night.Instance;
+			var table = AlchemyTable.Instance;
+			Check("beginning again starts the first night", night.phase == Night.Phase.Dusk && Game.S.night == 1 && Game.S.silver == Rules.StartSilver && Game.S.goodwill == Rules.StartGoodwill);
+			Check("nothing is kept: no bottles, tokens, proofs, marks or flags",
+				Bottles.List.Count == 0 && table.tokens.Count == 0 && Game.S.proofs.Count == 0 && table.found.Count == 0 && Game.S.flags.Count == 0 && Pouch.parts.Count == 0);
+			night.TurnPage();
+			yield return new WaitForSeconds(0.5f);
+			// chalk: the player's own marks, kept by a save
+			string mark = table.CycleChalk(new Vector2Int(16, 8));
+			table.CycleChalk(new Vector2Int(3, 3));
+			table.CycleChalk(new Vector2Int(3, 3));
+			Check("chalk marks a square, and cycles", mark == "a tick" && Game.S.chalk.Contains("Q9:1") && Game.S.chalk.Contains("D4:2"));
 			Debug.Log("NightDemo: " + (failures == 0 ? "all checks passed" : failures + " checks FAILED"));
 			Debug.Log("NightDemo: finished");
 			Application.Quit();

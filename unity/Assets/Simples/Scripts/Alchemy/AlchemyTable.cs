@@ -479,6 +479,59 @@ namespace Simples.Alchemy
 			k.Make("Ash " + AlchemyData.SquareName(sq), built, living, false);
 		}
 
+		readonly Dictionary<Vector2Int, GameObject> chalked = new Dictionary<Vector2Int, GameObject>();
+		static readonly string[] ChalkName = { "", "a tick", "a query", "a cross" };
+
+		/// The player's own chalk on a square: 0 none, 1 a tick, 2 a ring (a query), 3 a cross.
+		/// The game never reads these marks; they are the player's notes to themselves.
+		public void SetChalk(Vector2Int sq, int kind, bool record = true)
+		{
+			if (chalked.TryGetValue(sq, out var old))
+			{
+				Destroy(old);
+				chalked.Remove(sq);
+			}
+			string key = Game.Sq(sq);
+			if (record)
+				Game.S.chalk.RemoveAll(k => k.StartsWith(key + ":"));
+			if (kind <= 0 || kind > 3)
+				return;
+			if (record)
+				Game.S.chalk.Add(key + ":" + kind);
+			var k2 = new MeshKit(Matrix4x4.identity).Paint(new Color(0.96f, 0.95f, 0.9f, 0.5f), MeshKit.Uv.None);
+			Vector3 p = MapToLocal(AlchemyData.SquareCentre(sq)) + Vector3.up * 0.0016f;
+			float a = Cell * 0.3f, w = Cell * 0.1f, h = 0.0012f;
+			if (kind == 1)
+			{
+				k2.Box(p + new Vector3(-a * 0.45f, 0, -a * 0.15f), new Vector3(a * 0.9f, h, w), Quaternion.Euler(0, 45f, 0));
+				k2.Box(p + new Vector3(a * 0.3f, 0, a * 0.2f), new Vector3(a * 1.7f, h, w), Quaternion.Euler(0, -50f, 0));
+			}
+			else if (kind == 2)
+			{
+				for (int i = 0; i < 8; i++)
+				{
+					float t = i * Mathf.PI / 4f;
+					k2.Box(p + new Vector3(Mathf.Cos(t), 0, Mathf.Sin(t)) * a * 0.8f, new Vector3(a * 0.7f, h, w), Quaternion.Euler(0, -t * Mathf.Rad2Deg + 90f, 0));
+				}
+			}
+			else
+			{
+				k2.Box(p, new Vector3(a * 2.2f, h, w), Quaternion.Euler(0, 45f, 0));
+				k2.Box(p, new Vector3(a * 2.2f, h, w), Quaternion.Euler(0, -45f, 0));
+			}
+			chalked[sq] = k2.Make("Chalk " + AlchemyData.SquareName(sq), built, living, false);
+		}
+
+		/// Chalk the next mark on a square: none, tick, query, cross, none. Returns what is there now.
+		public string CycleChalk(Vector2Int sq)
+		{
+			string key = Game.Sq(sq) + ":";
+			string have = Game.S.chalk.Find(k => k.StartsWith(key));
+			int kind = have != null && int.TryParse(have.Substring(key.Length), out int n) ? (n + 1) % 4 : 1;
+			SetChalk(sq, kind);
+			return ChalkName[kind];
+		}
+
 		/// Burn a cone of incense on a square: the smoke gathers over a potion lying in that
 		/// square or the eight around it. Returns the potion's square, or null.
 		public Vector2Int? Incense(Vector2Int sq)
