@@ -44,7 +44,7 @@
 
 - [ ] **C1. Read chapter one aloud (S).** Read every caller's lines and endings (`Data/Callers/*.json`) for slips: a name spelled two ways, a fact that contradicts another file (who holds the manor: the files treat it as Lady Isolde's house, with the baron in his own hall), an ending over 60 words. Fix only slips; don't rewrite.
 - [ ] **C2. Reputation matters (M).** `Game.S.reputation` is counted and never used. Let callers require it: add `"reputation": 2` to the caller format (`Callers.For`), `tools/check_callers.py` and `tools/story_sim.py`.
-- [ ] **C3. Chapter two, nights 6 to 10 (L) (ask Albert for the spine first).** What chapter one leaves open, by flag:
+- [ ] **C3. Chapter two, nights 6 to 10 (L) (ask Albert for the spine first).** A spine is proposed in `CHAPTER_TWO.md` ("The Lenten Court": the bishop's Official holds a court in the valley, and the witnesses come to your hatch at night), with the files to write, what must be built and five questions for Albert. Don't start before he answers them. What chapter one leaves open, by flag:
   - `prior_rules` / `prior_exposed`: the priory and Harrow Wood's timber;
   - `simpler_named`, `agnes_named_you`: the bishop's court sits at Candlemas, and the player's name is before it;
   - `farms_*`, `valley_plague`: who is left in the valley, and who they blame;

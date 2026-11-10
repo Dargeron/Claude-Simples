@@ -45,7 +45,7 @@ tools/
   check_callers.py          checks the callers' files
   story_sim.py              plays the story with dice to find holes
   gen.py                    image generation (Vertex AI); sfx*.py, music.py: sound synthesis
-docs/                       DIRECTION, ROADMAP, STATUS, WRITING_CALLERS, ALCHEMY, REGIONS, MINIGAMES, ...
+docs/                       DIRECTION, ROADMAP, STATUS, WRITING_CALLERS, CHAPTER_TWO (a proposal), ALCHEMY, REGIONS, MINIGAMES, ...
 art/                        art sources and screenshots (not used at runtime)
 game/                       the Godot 2D game (reference)
 ```
