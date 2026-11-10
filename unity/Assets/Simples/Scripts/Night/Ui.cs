@@ -209,30 +209,31 @@ namespace Simples
 
 		/// A button. True when the pointer (mouse or finger) went down on it and comes up on it, as
 		/// buttons do. `on` draws it as chosen, for a toggle. It respects GUI.enabled.
-		public static bool Button(Rect r, string text, bool on = false)
+		public static bool Button(Rect r, string text, bool on = false, string id = null)
 		{
 			Begin();
 			if (Event.current.type != EventType.Repaint)
 				return false;
 			var screen = GUIUtility.GUIToScreenRect(r);
-			Drawn[text] = (screen, Time.frameCount);
+			Drawn[id ?? text] = (screen, Time.frameCount);
 			bool live = GUI.enabled && (Page || !Night.Blocking);
 			bool over = live && screen.Contains(pointer) && (!clipping || clip.Contains(pointer));
 			var old = GUI.color;
 			if (!GUI.enabled)
 				GUI.color = new Color(old.r, old.g, old.b, old.a * 0.45f);
 			// a finger leaves no pointer hovering where it last was
-			button.Draw(r, new GUIContent(text), over && (!finger || held), over && held && armed == text, on, false);
+			button.Draw(r, new GUIContent(text), over && (!finger || held), over && held && armed == (id ?? text), on, false);
 			GUI.color = old;
 			if (!over)
 				return false;
+			string key = id ?? text;
 			if (pressed)
 			{
-				armed = text;
+				armed = key;
 				armedFrame = pressFrame;
 			}
 			// inside a scrolling list, a drag scrolls: only a still tap presses
-			if (released && armed == text && armedFrame == pressFrame && consumed != Time.frameCount && !(clipping && moved))
+			if (released && armed == key && armedFrame == pressFrame && consumed != Time.frameCount && !(clipping && moved))
 			{
 				consumed = Time.frameCount;
 				armed = null;

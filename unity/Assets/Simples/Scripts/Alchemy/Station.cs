@@ -45,6 +45,7 @@ namespace Simples.Alchemy
 
 		protected virtual void Start()
 		{
+			if (Fx.ink == null) { Fx.ink = ink; Fx.living = living; Fx.metal = metal; }
 			Build();
 			var c = gameObject.GetComponent<BoxCollider>();
 			if (c == null)
@@ -106,6 +107,16 @@ namespace Simples.Alchemy
 			Begin();
 		}
 
+		/// Where the struck token jumps from, and where smoke rises when a try is spoiled (station space).
+		protected virtual Vector3 Mouth => new Vector3(0f, 0.2f, 0f);
+
+		System.Collections.IEnumerator SecondToken(Vector3 at)
+		{
+			yield return new WaitForSeconds(0.35f);
+			Sfx.Play("stamp", 0.5f, 1.1f);
+			Fx.Token(at + Vector3.right * 0.05f);
+		}
+
 		/// Room on the Table's tray for what this level makes.
 		static bool TrayHas(Level lvl) => AlchemyTable.Instance == null || AlchemyTable.Instance.TrayFree >= (lvl == Level.Hard ? 2 : 1);
 
@@ -123,7 +134,20 @@ namespace Simples.Alchemy
 				return;
 			phase = Phase.Done;
 			var (won, why) = end.Value;
-			Sfx.Play(won ? "chime" : "fizz", won ? 0.45f : 0.6f);
+			Vector3 mouth = transform.TransformPoint(Mouth);
+			if (won)
+			{
+				Sfx.Play("success_chime_soft", 0.7f);
+				Sfx.Play("stamp", 0.55f);
+				Fx.Token(mouth);
+				if (level == Level.Hard)
+					StartCoroutine(SecondToken(mouth));
+			}
+			else
+			{
+				Sfx.Play("fail_thud_soft", 0.8f);
+				Fx.Steam(mouth, 6, 0.07f, true);
+			}
 			if (won)
 			{
 				var plant = System.Array.Find(AlchemyData.Plants, p => p.name == chosen);
@@ -194,7 +218,7 @@ namespace Simples.Alchemy
 					{
 						int need = lv == Level.Easy ? 2 : 1;
 						GUI.enabled = n >= need && TrayHas(lv) && Game.candle >= Rules.StationCost;
-						if (Ui.Button(new Rect(k * (bw + u * 0.2f), i * rowH + u * 1.65f, bw, u * 1.6f), lv.ToString()))
+						if (Ui.Button(new Rect(k * (bw + u * 0.2f), i * rowH + u * 1.65f, bw, u * 1.6f), lv.ToString(), false, p.name + ":" + lv))
 							Play(p.name, lv);
 						GUI.enabled = true;
 						k++;

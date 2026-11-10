@@ -9,8 +9,17 @@ namespace Simples
 	public static class Rules
 	{
 		public const int LastNight = 5;            // the chapter's last night; the epilogue follows its dawn
-		public const int PartsPerNight = 2;        // what each plant bears, regrown at every dusk
-		public const int PartsFirstNight = 3;      // ...and on the first night, so one slip doesn't lock a beginner out
+		// the garden (Alchemy/Garden.cs): a plant bears as many cuttings a night as its vigour
+		public const int VigourStart = 3;          // E.W.'s six plants, on the first night
+		public const int VigourNew = 2;            // a plant grown from seed, when it first bears
+		public const int VigourMax = 5;            // ...and at most; at full vigour, kept well, it sets seed
+		public const float LikesDry = 0.3f, LikesMoist = 0.55f, LikesWet = 0.8f;   // how wet each plant wants its soil (0 dust, 1 standing water)
+		public const float WetTolerance = 0.15f;   // this near its liking, a plant is content: +1 vigour at dawn
+		public const float WetFar = 0.32f;         // this far off, it suffers: -1 vigour
+		public const float DryPerDay = 0.35f;      // the soil dries this much between nights
+		public const float SproutWet = 0.12f;      // a sown seed comes up at dawn only if its soil is at least this wet
+		public const float PourPerSecond = 0.3f;   // the can wets a pot this fast...
+		public const float CanPerSecond = 0.2f;    // ...and empties this fast (a full can is five seconds of pouring)
 		public const int CandleNotches = 14;       // the night's length: the candle burns one notch per...
 		public const int StationCost = 1;          // ...attempt at a path's station,
 		public const int BrewCost = 1;             // ...and brew at the cauldron
@@ -29,6 +38,8 @@ namespace Simples
 	[Serializable] public class TokenSave { public string plant, path; public bool doubled, onPlate; }
 	[Serializable] public class PouchSave { public string plant; public int count; }
 	[Serializable] public class AnswerSave { public string caller, given; }     // given: a potion's name, or "none"
+	/// A pot on the bench (Alchemy/Garden.cs). plant "" is an empty pot; stage 0 sown, 1 sprout, 2 bearing.
+	[Serializable] public class PotSave { public string plant = ""; public int stage, vigour, parts; public float wet; public bool seed; }
 
 	/// Everything a saved game holds. It is written at every dusk (and after the title), so
 	/// "wake at the last dusk" and Continue both start a night afresh.
@@ -50,7 +61,10 @@ namespace Simples
 		public List<PouchSave> pouch = new List<PouchSave>();
 		public List<BottleSave> bottles = new List<BottleSave>();
 		public List<AnswerSave> answers = new List<AnswerSave>();   // every caller so far and what they were given
-		public List<string> seeds = new List<string>();       // plants bought from the pedlar, beyond the first six
+		public List<string> seeds = new List<string>();       // seed bought from the pedlar (each kind once)
+		public List<string> seedsHeld = new List<string>();   // seed in the pouch, not yet sown
+		public List<PotSave> pots = new List<PotSave>();      // the bench's ten pots
+		public float can = 1f;                                // water in the watering can, 0 to 1
 		public int deaths;                                    // how many times the torches came (kept across "begin again")
 	}
 
@@ -85,7 +99,6 @@ namespace Simples
 		}
 
 		/// Cuttings each plant bears tonight.
-		public static int PartsTonight => S.night <= 1 ? Rules.PartsFirstNight : Rules.PartsPerNight;
 
 		public static void Touch() => Changed?.Invoke();
 

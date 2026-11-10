@@ -1,0 +1,336 @@
+{
+ "Mandrake": {
+  "1": {
+   "parts": [],
+   "root": 42,
+   "leaves": 128,
+   "total": 170,
+   "height": 0.031,
+   "depth": -0.008,
+   "radius": 0.046
+  },
+  "2": {
+   "parts": [],
+   "root": 144,
+   "leaves": 576,
+   "total": 720,
+   "height": 0.061,
+   "depth": -0.011,
+   "radius": 0.093
+  },
+  "3": {
+   "parts": [
+    117,
+    142,
+    117,
+    142,
+    103
+   ],
+   "root": 144,
+   "leaves": 864,
+   "flowers": 480,
+   "total": 2109,
+   "height": 0.117,
+   "depth": -0.02,
+   "radius": 0.159
+  }
+ },
+ "Belladonna": {
+  "1": {
+   "parts": [],
+   "leaves": 131,
+   "total": 131,
+   "height": 0.049,
+   "depth": -0.004,
+   "radius": 0.024
+  },
+  "2": {
+   "parts": [],
+   "leaves": 736,
+   "total": 736,
+   "height": 0.202,
+   "depth": -0.004,
+   "radius": 0.091
+  },
+  "3": {
+   "parts": [
+    154,
+    154,
+    154,
+    154,
+    154
+   ],
+   "leaves": 1103,
+   "flowers": 480,
+   "total": 2353,
+   "height": 0.387,
+   "depth": -0.005,
+   "radius": 0.152
+  }
+ },
+ "Wolfsbane": {
+  "1": {
+   "parts": [],
+   "leaves": 223,
+   "total": 223,
+   "height": 0.046,
+   "depth": -0.004,
+   "radius": 0.023
+  },
+  "2": {
+   "parts": [],
+   "leaves": 674,
+   "total": 674,
+   "height": 0.142,
+   "depth": -0.004,
+   "radius": 0.099
+  },
+  "3": {
+   "parts": [
+    84,
+    84,
+    84,
+    84,
+    84
+   ],
+   "leaves": 949,
+   "flowers": 784,
+   "total": 2153,
+   "height": 0.463,
+   "depth": -0.011,
+   "radius": 0.116
+  }
+ },
+ "Vervain": {
+  "1": {
+   "parts": [],
+   "leaves": 163,
+   "total": 163,
+   "height": 0.042,
+   "depth": -0.004,
+   "radius": 0.021
+  },
+  "2": {
+   "parts": [],
+   "leaves": 728,
+   "total": 728,
+   "height": 0.105,
+   "depth": -0.005,
+   "radius": 0.054
+  },
+  "3": {
+   "parts": [
+    160,
+    160,
+    160,
+    160,
+    160
+   ],
+   "leaves": 1284,
+   "total": 2084,
+   "height": 0.389,
+   "depth": -0.005,
+   "radius": 0.104
+  }
+ },
+ "Yarrow": {
+  "1": {
+   "parts": [],
+   "leaves": 288,
+   "total": 288,
+   "height": 0.027,
+   "depth": -0.002,
+   "radius": 0.05
+  },
+  "2": {
+   "parts": [],
+   "leaves": 990,
+   "total": 990,
+   "height": 0.196,
+   "depth": -0.005,
+   "radius": 0.1
+  },
+  "3": {
+   "parts": [
+    120,
+    120,
+    120,
+    120,
+    120
+   ],
+   "leaves": 1674,
+   "total": 2274,
+   "height": 0.395,
+   "depth": -0.005,
+   "radius": 0.136
+  }
+ },
+ "Fern": {
+  "1": {
+   "parts": [],
+   "root": 24,
+   "leaves": 334,
+   "total": 358,
+   "height": 0.042,
+   "depth": -0.004,
+   "radius": 0.045
+  },
+  "2": {
+   "parts": [],
+   "root": 28,
+   "leaves": 995,
+   "total": 1023,
+   "height": 0.098,
+   "depth": -0.005,
+   "radius": 0.109
+  },
+  "3": {
+   "parts": [
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "root": 28,
+   "leaves": 1555,
+   "total": 2083,
+   "height": 0.18,
+   "depth": -0.009,
+   "radius": 0.196
+  }
+ },
+ "Henbane": {
+  "1": {
+   "parts": [],
+   "leaves": 163,
+   "total": 163,
+   "height": 0.035,
+   "depth": -0.004,
+   "radius": 0.025
+  },
+  "2": {
+   "parts": [],
+   "leaves": 432,
+   "total": 432,
+   "height": 0.042,
+   "depth": 0,
+   "radius": 0.086
+  },
+  "3": {
+   "parts": [
+    120,
+    120,
+    120,
+    120,
+    120
+   ],
+   "leaves": 742,
+   "flowers": 600,
+   "total": 1942,
+   "height": 0.382,
+   "depth": -0.004,
+   "radius": 0.109
+  }
+ },
+ "Mugwort": {
+  "1": {
+   "parts": [],
+   "leaves": 131,
+   "total": 131,
+   "height": 0.042,
+   "depth": -0.004,
+   "radius": 0.025
+  },
+  "2": {
+   "parts": [],
+   "leaves": 927,
+   "total": 927,
+   "height": 0.206,
+   "depth": -0.005,
+   "radius": 0.109
+  },
+  "3": {
+   "parts": [
+    187,
+    187,
+    187,
+    187,
+    187
+   ],
+   "leaves": 1395,
+   "total": 2330,
+   "height": 0.413,
+   "depth": -0.005,
+   "radius": 0.137
+  }
+ },
+ "Rue": {
+  "1": {
+   "parts": [],
+   "leaves": 137,
+   "total": 137,
+   "height": 0.051,
+   "depth": -0.004,
+   "radius": 0.021
+  },
+  "2": {
+   "parts": [],
+   "leaves": 945,
+   "total": 945,
+   "height": 0.131,
+   "depth": -0.005,
+   "radius": 0.066
+  },
+  "3": {
+   "parts": [
+    136,
+    136,
+    136,
+    136,
+    136
+   ],
+   "leaves": 1320,
+   "flowers": 210,
+   "total": 2210,
+   "height": 0.266,
+   "depth": -0.006,
+   "radius": 0.114
+  }
+ },
+ "Hellebore": {
+  "1": {
+   "parts": [],
+   "leaves": 307,
+   "total": 307,
+   "height": 0.033,
+   "depth": -0.004,
+   "radius": 0.036
+  },
+  "2": {
+   "parts": [],
+   "root": 28,
+   "leaves": 948,
+   "total": 976,
+   "height": 0.074,
+   "depth": -0.004,
+   "radius": 0.126
+  },
+  "3": {
+   "parts": [
+    66,
+    66,
+    66,
+    66,
+    66
+   ],
+   "root": 28,
+   "leaves": 1392,
+   "flowers": 552,
+   "total": 2302,
+   "height": 0.242,
+   "depth": -0.015,
+   "radius": 0.175
+  }
+ }
+}

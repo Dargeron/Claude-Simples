@@ -47,6 +47,48 @@ namespace Simples.Alchemy
 			yield return Press(Key.E);
 			Check("E harvests the Mandrake", Pouch.Count("Mandrake") == 1);
 
+			// 1b. the watering can: E takes it, E at the butt fills it, holding E on a pot waters it, Q sets it down
+			var can = FindAnyObjectByType<WateringCan>();
+			Vector3 cp = can.transform.position;
+			walker.Face(Floor(cp + new Vector3(0f, 0f, 1.0f)), cp + Vector3.up * 0.1f);
+			yield return Frames(3);
+			var canCol = can.GetComponent<Collider>();
+			var eye = Workplace.Cam.transform;
+			bool direct = Physics.Raycast(eye.position, eye.forward, out var dh, 5f);
+			Debug.Log("InputProbe: at the can, the eye rests on " + (Look.Hit != null ? Look.Hit.name + " at " + Look.Distance.ToString("0.00") : "nothing") + "; the can is at " + cp
+				+ "; its collider " + (canCol == null ? "missing" : canCol.enabled + " " + canCol.bounds) + "; eye " + eye.position + " looking " + eye.forward + "; a fresh ray hits " + (direct ? dh.collider.name + " at " + dh.distance.ToString("0.00") : "nothing"));
+			yield return Press(Key.E);
+			Check("E takes the watering can", WateringCan.InHand);
+			Game.S.can = 0.1f;
+			Vector3 bp = can.butt.position;
+			walker.Face(Floor(bp + new Vector3(0.3f, 0f, 0.95f)), bp + Vector3.up * 0.4f);
+			yield return Frames(3);
+			yield return Press(Key.E);
+			Check("E at the water butt fills it", Game.S.can > 0.99f);
+			var pot2 = System.Array.Find(FindObjectsByType<Pot>(FindObjectsSortMode.None), p => p.index == 2);
+			Vector3 pp = pot2.transform.position;
+			walker.Face(Floor(pp + new Vector3(0f, 0f, 0.95f)), pp + Vector3.up * 0.12f);
+			yield return Frames(3);
+			float wetBefore = Garden.Pot(2).wet;
+			int partsBefore = Garden.Pot(2).parts;
+			Keys(Key.E);
+			float h0 = Time.time;
+			bool pourShot = false;
+			while (Time.time - h0 < 1.6f)
+			{
+				if (!pourShot && Time.time - h0 > 0.8f)
+				{
+					pourShot = true;
+					yield return Shot("1b_watering");
+				}
+				yield return null;
+			}
+			Keys();
+			yield return Frames(2);
+			Check("holding E waters the pot (and cuts nothing)", Garden.Pot(2).wet > wetBefore + 0.15f && Garden.Pot(2).parts == partsBefore && Game.S.can < 0.99f);
+			yield return Press(Key.Q);
+			Check("Q sets the can down", !WateringCan.InHand);
+
 			// 2. the furnace: E to use it, Space too early, Esc to leave
 			var calc = FindAnyObjectByType<Calcination>();
 			TestKeys.GoTo(walker, 1);
@@ -54,7 +96,7 @@ namespace Simples.Alchemy
 			yield return Press(Key.E);
 			yield return Settle();
 			Check("E uses the furnace", Workplace.Current == calc);
-			yield return Click("Medium");
+			yield return Click("Mandrake:Medium");
 			Check("a click on the Medium button begins the firing", calc.Playing);
 			yield return new WaitForSeconds(1.5f);
 			yield return Press(Key.Space);
@@ -271,13 +313,13 @@ namespace Simples.Alchemy
 			TestKeys.GoTo(walker, 0);
 			yield return Frames(3);
 			yield return Tap(mid);
-			Check("a tap harvests the Mandrake", Pouch.Count("Mandrake") == 1);
+			Check("a tap harvests the Mandrake (" + Pouch.Count("Mandrake") + " in the pouch, " + Garden.Pot(0).parts + " left on it)", Pouch.Count("Mandrake") == 1);
 			TestKeys.GoTo(walker, 1);
 			yield return Frames(3);
 			yield return Tap(mid);
 			yield return Settle();
 			Check("a tap uses the furnace", Workplace.Current == calc);
-			yield return Click("Medium", true);
+			yield return Click("Mandrake:Medium", true);
 			Check("a tap on the Medium button begins the firing", calc.Playing);
 			yield return new WaitForSeconds(1.5f);
 			yield return Tap(new Vector2(Screen.width * 0.6f, Screen.height * 0.4f));
@@ -298,14 +340,14 @@ namespace Simples.Alchemy
 			yield return Frames(3);
 			float u = Ui.U;
 			Vector2 inList = new Vector2(u * 8f, u * 7f);   // near the foot of the list (the Input System's y is up)
-			float y0 = ButtonY("Medium");
+			float y0 = ButtonY("Mandrake:Medium");
 			Point(inList, false, false);
 			yield return Frames(2);
 			InputSystem.QueueStateEvent(mouse, new MouseState { position = inList, scroll = new Vector2(0f, -120f) });
 			yield return Frames(2);
 			InputSystem.QueueStateEvent(mouse, new MouseState { position = inList });
 			yield return Frames(2);
-			float y1 = ButtonY("Medium");
+			float y1 = ButtonY("Mandrake:Medium");
 			Check("the wheel scrolls a long list", y1 < y0 - 1f);
 			yield return Shot("8_list");
 			touchId++;
@@ -320,7 +362,7 @@ namespace Simples.Alchemy
 			}
 			InputSystem.QueueStateEvent(touch, new TouchState { touchId = touchId, phase = UnityEngine.InputSystem.TouchPhase.Ended, position = to2 });
 			yield return Frames(3);
-			float y2 = ButtonY("Medium");
+			float y2 = ButtonY("Mandrake:Medium");
 			Check("a dragged finger scrolls it", y2 < y1 - 1f);
 			Check("and the drag presses nothing", !calc.Playing && Pouch.Count("Mandrake") == mandrakes);
 			Debug.Log("InputProbe: " + (failures == 0 ? "all checks passed" : failures + " checks FAILED"));

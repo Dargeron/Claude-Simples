@@ -385,30 +385,42 @@ namespace Simples.EditorTools
 			Station<Decoction>("Decoction", new Vector2(0.35f, -1f), new Vector3(0, 0.1f, 0), 0.8f, 0.62f);
 			Station<Sublimation>("Sublimation", new Vector2(-1f, 0f), new Vector3(0, 0.2f, 0), 0.9f, 0.4f);
 
-			string[] plants = { "Mandrake", "Belladonna", "Wolfsbane", "Vervain", "Yarrow", "Fern" };
-			for (int i = 0; i < plants.Length; i++)
+			// the garden: ten pots on the bench under the west window (Garden.Start says what grows in each).
+			// E.W.'s six stand at the markers; four empty ones between them, a hand nearer the room.
+			for (int i = 0; i < 10; i++)
 			{
-				var go = new GameObject("Plant " + plants[i]);
-				go.transform.position = marks["Plant_" + i].position;
+				var go = new GameObject("Pot " + i);
+				bool between = i % 2 == 1 && i < 8;
+				int m = between ? (i - 1) / 2 : i < 8 ? i / 2 : i - 4;
+				go.transform.position = between ? (marks["Plant_" + m].position + marks["Plant_" + (m + 1)].position) * 0.5f + B(0f, -0.17f, 0f) : marks["Plant_" + m].position;
 				go.transform.rotation = Quaternion.Euler(0, i * 47f, 0);
-				var pl = go.AddComponent<Plant>();
-				pl.plantName = plants[i];
-				pl.ink = mats["Ink"];
-				pl.living = mats["Living"];
+				var pot = go.AddComponent<Pot>();
+				pot.index = i;
+				pot.ink = mats["Ink"];
+				pot.living = mats["Living"];
 			}
-			// four more pots, empty until the pedlar sells their seed: between the others, a hand nearer the room
-			string[] seeds = { "Henbane", "Mugwort", "Rue", "Hellebore" };
-			for (int i = 0; i < seeds.Length; i++)
-			{
-				var go = new GameObject("Plant " + seeds[i]);
-				go.transform.position = (marks["Plant_" + i].position + marks["Plant_" + (i + 1)].position) * 0.5f + B(0f, -0.17f, 0f);
-				go.transform.rotation = Quaternion.Euler(0, 20f + i * 61f, 0);
-				var pl = go.AddComponent<Plant>();
-				pl.plantName = seeds[i];
-				pl.fromSeed = true;
-				pl.ink = mats["Ink"];
-				pl.living = mats["Living"];
-			}
+			// the water butt by the bench's east end, and the watering can on the floor beside it
+			var butt = new GameObject("Water butt");
+			butt.transform.position = B(-0.62f, 3.52f, 0f);
+			var bk = new MeshKit(butt.transform.localToWorldMatrix).Paint(MeshKit.Ink(0.4f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.up);
+			bk.Cylinder(Vector3.zero, 0.24f, 0.62f, 22, 0.27f);
+			bk.Paint(MeshKit.Ink(0.15f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.right);
+			bk.Cylinder(new Vector3(0, 0.1f, 0), 0.245f, 0.03f, 22);
+			bk.Cylinder(new Vector3(0, 0.5f, 0), 0.262f, 0.03f, 22);
+			bk.Make("Butt", butt.transform, mats["Ink"]);
+			var wk = new MeshKit(Matrix4x4.identity).Paint(new Color(0.3f, 0.42f, 0.55f, 0.5f), MeshKit.Uv.None);
+			wk.Cylinder(new Vector3(0, 0.55f, 0), 0.25f, 0.01f, 22);
+			wk.Make("Water", butt.transform, mats["Living"]);
+			var bc = butt.AddComponent<BoxCollider>();
+			bc.center = new Vector3(0, 0.33f, 0);
+			bc.size = new Vector3(0.56f, 0.66f, 0.56f);
+			var canGo = new GameObject("Watering can");
+			canGo.transform.position = B(-0.95f, 3.05f, 0f);
+			canGo.transform.rotation = Quaternion.Euler(0, 200f, 0);
+			var can = canGo.AddComponent<WateringCan>();
+			can.ink = mats["Ink"];
+			can.living = mats["Living"];
+			can.butt = butt.transform;
 		}
 
 		/// The game round the room: the nights and their callers, the door with its hatch, the night
@@ -418,6 +430,7 @@ namespace Simples.EditorTools
 			var player = cam.GetComponentInParent<FirstPersonWalker>();
 			var go = new GameObject("Night");
 			var night = go.AddComponent<Night>();
+			go.AddComponent<Lesson>().ink = mats["Ink"];
 			night.walker = player;
 			var files = new List<TextAsset>();
 			foreach (var guid in AssetDatabase.FindAssets("callers_ t:TextAsset", new[] { DataDir + "/Callers" }))

@@ -53,6 +53,8 @@ namespace Simples.Alchemy
 			if (input.press)
 			{
 				crucibleTr.localPosition = new Vector3(0.05f, 0.16f, -0.05f);
+				Fx.Sparks(crucibleTr.position + Vector3.up * 0.02f, stage >= 3 ? 16 : 6, stage >= 3 ? 1.1f : 0.6f);
+				Sfx.Play("sizzle", 1.1f);
 				if (t < whiteAt)
 					return (false, "Too early: it was only " + HeatName[stage] + ", and isn't done.");
 				return (true, "Pulled out white-hot: well calcined.");

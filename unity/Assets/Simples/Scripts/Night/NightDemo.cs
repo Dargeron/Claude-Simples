@@ -68,6 +68,10 @@ namespace Simples
 			yield return Shot("letter");
 			yield return Click("Light the candle");
 			Check("a click on Light the candle begins the night", night.phase == Night.Phase.Night);
+			var lesson = Lesson.Instance;
+			lesson.Begin();
+			yield return new WaitForSeconds(0.5f);
+			Check("E.W.'s lesson begins: hear the knock", lesson.Running && lesson.StepIndex == 0);
 
 			// the first knock
 			yield return new WaitForSeconds(4.5f);
@@ -126,6 +130,7 @@ namespace Simples
 			yield return Click("Hand it over");
 			yield return new WaitForSeconds(1.0f);
 			yield return Shot("given");
+			Check("the lesson follows the night: heard, cut, fermented, laid, brewed, given (now: " + lesson.StepTitle + ")", lesson.Running && lesson.StepIndex == 6);
 			Check("the bottle is gone from the dresser", Bottles.List.Count == 0);
 			yield return new WaitForSeconds(2.2f);
 			int callers = night.tonight.FindAll(v => !v.caller.IsPedlar).Count;
@@ -149,6 +154,28 @@ namespace Simples
 			door.Exit();
 			yield return new WaitForSeconds(0.9f);
 
+			// the garden: three plants kept three ways, a seed sown, the can poured
+			var pots = FindObjectsByType<Pot>(FindObjectsSortMode.None);
+			Pot PotAt(int i) => System.Array.Find(pots, p => p.index == i);
+			Check("ten pots on the bench, E.W.'s six bearing three cuttings each", pots.Length == 10 && Garden.Pot(0).plant == "Mandrake" && Garden.Pot(0).parts == Rules.VigourStart && Garden.Empty(Garden.Pot(1)));
+			Garden.Pot(0).wet = Garden.Liking("Mandrake");                 // kept to its liking, not cut: stronger
+			Garden.Pot(2).wet = 0f;                                         // Belladonna parched: weaker
+			while (PotAt(4).Cut()) { }                                       // Wolfsbane cut bare but watered well: as it was
+			Garden.Pot(4).wet = Garden.Liking("Wolfsbane");
+			Garden.Pot(9).wet = Garden.Liking("Fern");
+			Garden.Pot(9).vigour = Rules.VigourMax;                          // a Fern at full vigour, kept well: it sets seed
+			Game.S.seedsHeld.Add("Henbane");
+			Check("a seed is sown in an empty pot", PotAt(1).Sow("Henbane") && Garden.Pot(1).stage == Garden.Sown && Game.S.seedsHeld.Count == 0);
+			float wet1 = Garden.Pot(1).wet;
+			Game.S.can = 1f;
+			WateringCan.Instance.Pour(PotAt(1), 1f);
+			Check("a second of the can wets a pot by " + Rules.PourPerSecond, Mathf.Abs(Garden.Pot(1).wet - wet1 - Rules.PourPerSecond) < 0.01f && Mathf.Abs(Game.S.can - (1f - Rules.CanPerSecond)) < 0.01f);
+			WateringCan.Instance.Pour(PotAt(3), 0.3f);
+			yield return new WaitForSeconds(0.3f);
+			Check("two pots watered: the lesson's last step is the candle", lesson.StepIndex == 7);
+			yield return new WaitForSeconds(0.3f);
+			yield return Shot("garden");
+
 			// the candle, and dawn
 			candle.Enter();
 			yield return new WaitForSeconds(1.0f);
@@ -161,6 +188,11 @@ namespace Simples
 			Debug.Log("NightDemo: dawn: " + night.NotesText());
 			if (first == "tobin")
 				Check("Tobin paid, and the cowherd hanged", Game.S.silver == silver + 2 && Game.Has("cowherd_hanged"));
+			Check("at dawn the plants grew by how they were kept", Garden.Pot(0).vigour == Rules.VigourStart + 1 && Garden.Pot(2).vigour == Rules.VigourStart - 1 && Garden.Pot(4).vigour == Rules.VigourStart
+				&& Garden.Pot(9).seed && Garden.Pot(1).stage == Garden.Sprout && Garden.Pot(0).parts == Garden.Pot(0).vigour);
+			Check("and the dawn page says so", night.NotesText().Contains("On the bench"));
+			Check("the candle snuffed, the lesson is done", !lesson.Running && lesson.StepIndex == lesson.StepCount);
+			Check("the soil dried overnight", Garden.Pot(0).wet < Garden.Liking("Mandrake"));
 			yield return Shot("dawn");
 			yield return Click("Sleep through the day");
 			yield return new WaitForSeconds(0.5f);

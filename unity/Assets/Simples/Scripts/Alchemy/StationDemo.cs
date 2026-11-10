@@ -34,8 +34,8 @@ namespace Simples.Alchemy
 			cam.transform.rotation = Quaternion.LookRotation(B(-2.5f, 3.5f, 0.9f) - cam.transform.position);
 			yield return new WaitForSeconds(0.6f);
 			yield return Shot(prefix + "_0_plants.png");
-			foreach (var p in FindObjectsByType<Plant>(FindObjectsSortMode.None))
-				p.Harvest();
+			foreach (var p in FindObjectsByType<Pot>(FindObjectsSortMode.None))
+				p.Cut();
 			cam.transform.localPosition = new Vector3(0, 0.7f, 0);
 			cam.transform.localRotation = Quaternion.identity;
 			walker.enabled = true;

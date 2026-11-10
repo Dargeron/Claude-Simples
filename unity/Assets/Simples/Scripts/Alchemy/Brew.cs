@@ -12,8 +12,12 @@ namespace Simples.Alchemy
 		public float radius = 0.43f;
 		public Color colour = new Color(0.38f, 0.82f, 0.44f);
 		[Range(0, 1)] public float heat = 0.35f;
+		/// How brightly it shines: the cauldron's sign that the heat is right (0 dull, 1 shining).
+		[Range(0, 1)] public float shine;
 
 		Mesh surface;
+		MeshFilter surfaceFilter;
+		readonly List<MeshFilter> bubbleFilters = new List<MeshFilter>();
 		Color shown;
 		readonly List<Transform> bubbles = new List<Transform>();
 		readonly List<float> life = new List<float>();
@@ -24,6 +28,7 @@ namespace Simples.Alchemy
 			k.Cylinder(new Vector3(0, -0.01f, 0), radius, 0.01f, 40);
 			var go = k.Make("Surface", transform, living, false);
 			surface = go.GetComponent<MeshFilter>().sharedMesh;
+			surfaceFilter = go.GetComponent<MeshFilter>();
 			shown = colour;
 			for (int i = 0; i < 9; i++)
 			{
@@ -31,6 +36,7 @@ namespace Simples.Alchemy
 				b.Cylinder(new Vector3(0, -0.012f, 0), 0.02f, 0.024f, 10, 0.006f);
 				var bg = b.Make("Bubble", transform, living, false);
 				bubbles.Add(bg.transform);
+				bubbleFilters.Add(bg.GetComponent<MeshFilter>());
 				life.Add(Random.value);
 			}
 		}
@@ -45,21 +51,16 @@ namespace Simples.Alchemy
 			boil.volume = Mathf.Clamp01(heat * heat) * Mathf.Clamp01(radius / 0.43f + 0.3f) * 0.55f * Sfx.volume;
 			boil.pitch = 0.85f + 0.3f * heat;
 
-			if (shown != colour)
+			// dull when the heat is wrong, shining when it is right (in steps, so the mesh isn't repainted every frame)
+			float glow = Mathf.Lerp(0.7f, 1.22f, Mathf.Round(shine * 8f) / 8f);
+			var eff = new Color(Mathf.Clamp01(colour.r * glow), Mathf.Clamp01(colour.g * glow), Mathf.Clamp01(colour.b * glow), 1f);
+			if (shown != eff)
 			{
-				var cols = new Color[surface.vertexCount];
-				for (int i = 0; i < cols.Length; i++)
-					cols[i] = new Color(colour.r, colour.g, colour.b, 1f);
-				surface.colors = cols;
-				foreach (var b in bubbles)
-				{
-					var m = b.GetComponent<MeshFilter>().sharedMesh;
-					var bc = new Color[m.vertexCount];
-					for (int i = 0; i < bc.Length; i++)
-						bc[i] = new Color(colour.r * 1.15f, colour.g * 1.15f, colour.b * 1.15f, 1f);
-					m.colors = bc;
-				}
-				shown = colour;
+				shown = eff;
+				PlantShapes.Paint(surfaceFilter, eff);
+				var light = new Color(Mathf.Clamp01(eff.r * 1.15f), Mathf.Clamp01(eff.g * 1.15f), Mathf.Clamp01(eff.b * 1.15f), 1f);
+				foreach (var b in bubbleFilters)
+					PlantShapes.Paint(b, light);
 			}
 			// bubbles swell and burst; more and faster the hotter it is
 			float rate = Mathf.Lerp(0.15f, 2.2f, heat);

@@ -11,7 +11,10 @@ namespace Simples.Alchemy
 		float lift = 0.5f, heat, work, over;
 		float grabY, grabLift;
 
-		protected override string HowTo => "Drag up to lift the pot, down to lower it (or W and S). Keep the bubbles at fish-eyes: not still, not rolling.";
+		protected override string HowTo => "Drag up to lift the pot, down to lower it (or W and S). Keep the bubbles at fish-eyes: small and steady, a thread of steam; not still, not rolling and spitting. The brew darkens as it draws.";
+		protected override Vector3 Mouth => new Vector3(0f, 0.25f, 0f);
+		float steamAt;
+		static readonly Color Pale = new Color(0.62f, 0.68f, 0.6f), Strong = new Color(0.5f, 0.32f, 0.12f);
 
 		float BandLo => Mathf.Lerp(0.36f, 0.48f, Hardness);
 		float BandHi => Mathf.Lerp(0.72f, 0.62f, Hardness);
@@ -59,6 +62,7 @@ namespace Simples.Alchemy
 			lift = 0.5f;
 			heat = 0.4f;
 			work = over = 0f;
+			water.colour = Pale;
 			grabY = -1f;
 			Place();
 		}
@@ -83,6 +87,17 @@ namespace Simples.Alchemy
 			water.heat = Mathf.Clamp01(heat);
 			bool inBand = heat >= BandLo && heat <= BandHi;
 			if (inBand) work += Time.deltaTime / 7f;
+			water.colour = Color.Lerp(Pale, Strong, Mathf.Round(Mathf.Clamp01(work) * 10f) / 10f);
+			// steam: a thread at a simmer, clouds and spitting at a roll, none when still
+			float every = heat > 0.85f ? 0.12f : heat > BandLo ? 0.45f : 99f;
+			if (Time.time - steamAt > every)
+			{
+				steamAt = Time.time;
+				Vector3 top = pot.position + Vector3.up * 0.0f;
+				Fx.Steam(top, heat > 0.85f ? 3 : 1, heat > 0.85f ? 0.06f : 0.035f);
+				if (heat > 0.85f)
+					Fx.Splash(top, water.colour, 3, 0.7f, 0.01f);
+			}
 			if (heat > 0.85f)
 			{
 				over += Time.deltaTime;
@@ -97,13 +112,6 @@ namespace Simples.Alchemy
 			if (playTime > 15f)
 				return (false, "It never settled to a simmer.");
 			return null;
-		}
-
-		protected override void PlayGUI()
-		{
-			float u = Screen.height / 30f;
-			Progress(new Rect(Screen.width * 0.5f - u * 6, u * 3, u * 12, u * 0.9f), work, "the simmer");
-			Gauge(new Rect(Screen.width - u * 3.2f, u * 4f, u * 1.3f, Screen.height * 0.5f), heat, BandLo, BandHi, heat > 0.85f ? "rolling!" : heat < BandLo ? "still" : "fish-eyes", new Color(0.21f, 0.15f, 0.11f));
 		}
 
 		protected override MiniInput BotInput()

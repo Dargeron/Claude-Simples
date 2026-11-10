@@ -23,6 +23,10 @@ namespace Simples
 					var p = System.Array.Find(AlchemyData.Plants, x => x.name == kv.Key);
 					sb.Append(sb.Length == 0 ? "Pouch: " : ",  ").Append(kv.Key).Append(p != null ? " " + p.part : "").Append(" ×").Append(kv.Value);
 				}
+			if (Game.S.seedsHeld.Count > 0)
+				sb.Append(sb.Length == 0 ? "Pouch: " : ",  ").Append(Game.S.seedsHeld.Count == 1 ? "a " + Game.S.seedsHeld[0] + " seed" : Game.S.seedsHeld.Count + " seeds");
+			if (WateringCan.InHand)
+				sb.Append(sb.Length == 0 ? "" : "\n").Append("In hand: the watering can (").Append(Game.S.can <= 0.01f ? "empty" : Game.S.can < 0.35f ? "nearly empty" : Game.S.can < 0.7f ? "half full" : "full").Append(")");
 			int tray = AlchemyTable.Instance != null ? AlchemyTable.Instance.tokens.FindAll(t => !t.proof).Count : 0;
 			if (tray > 0)
 				sb.Append(sb.Length == 0 ? "" : "     ").Append("Ingredients on the Table: ").Append(tray);

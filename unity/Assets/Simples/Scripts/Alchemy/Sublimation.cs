@@ -8,10 +8,13 @@ namespace Simples.Alchemy
 	{
 		MeshFilter foot, lid;
 		Transform cloth, bellows;
+		readonly System.Collections.Generic.List<Transform> flowers = new System.Collections.Generic.List<Transform>();
+		bool pumping;
 		float hot = 0.4f, cold = 0.5f, work;
 		protected override bool WantsRightButton => phase == Phase.Playing;
 
-		protected override string HowTo => "Two hands: hold the left button (A, or the left half of the screen) to pump the bellows, the right (L, or the right half) to cool the lid.";
+		protected override string HowTo => "Two hands: hold the left button (A, or the left half of the screen) to pump the bellows, the right (L, or the right half) to lay the wet cloth on the lid. Keep the foot glowing orange and the lid white with cold: white flowers grow on the lid.";
+		protected override Vector3 Mouth => new Vector3(0f, 0.42f, 0f);
 
 		// for the input probe, which plays by reading the gauges as a player would
 		public float Hot => hot;
@@ -47,6 +50,18 @@ namespace Simples.Alchemy
 			b.Box(Vector3.zero, new Vector3(0.12f, 0.05f, 0.24f));
 			bellows = b.Make("Bellows", transform, ink).transform;
 			bellows.localPosition = new Vector3(-0.22f, 0.05f, 0);
+			// the white flowers that bloom on the cold lid, one by one as the work goes on
+			for (int i = 0; i < 14; i++)
+			{
+				var fk = new MeshKit(Matrix4x4.identity).Paint(new Color(0.97f, 0.97f, 0.94f, 1f), MeshKit.Uv.None);
+				float a = i * 2.4f, d = 0.025f + (i % 3) * 0.018f;
+				Vector3 at = new Vector3(Mathf.Cos(a) * d, 0.385f, Mathf.Sin(a) * d);
+				for (int p = 0; p < 4; p++)
+					fk.Box(at + Quaternion.Euler(0, p * 45f, 0) * new Vector3(0.006f, 0.004f, 0f), new Vector3(0.014f, 0.004f, 0.004f), Quaternion.Euler(0, p * 45f, 25f));
+				var ft = fk.Make("Flower", transform, living, false).transform;
+				ft.gameObject.SetActive(false);
+				flowers.Add(ft);
+			}
 		}
 
 		protected override void Begin()
@@ -54,6 +69,8 @@ namespace Simples.Alchemy
 			hot = 0.35f;
 			cold = 0.5f;
 			work = 0f;
+			foreach (var f in flowers)
+				f.gameObject.SetActive(false);
 		}
 
 		protected override (bool, string)? Tick(MiniInput input)
@@ -69,19 +86,21 @@ namespace Simples.Alchemy
 			Recolour(lid, cold < ColdHi ? Glow(Color.Lerp(new Color(0.95f, 0.97f, 1f), new Color(0.7f, 0.75f, 0.8f), cold / ColdHi)) : Tint(new Color(0.6f, 0.6f, 0.62f)));
 			bool both = hot >= HotLo && hot <= HotHi && cold >= ColdLo && cold <= ColdHi;
 			if (both) work += Time.deltaTime / 7f;
+			int bloom = Mathf.FloorToInt(Mathf.Clamp01(work) * flowers.Count);
+			for (int i = 0; i < flowers.Count; i++)
+				flowers[i].gameObject.SetActive(i < bloom);
+			if (input.left != pumping)
+			{
+				pumping = input.left;
+				Sfx.At(pumping ? "bellows_out" : "bellows_in", bellows.position, 0.6f);
+			}
+			if (hot > HotHi && Random.value < Time.deltaTime * 6f)
+				Fx.Sparks(transform.TransformPoint(new Vector3(0, 0.07f, 0)), 2, 0.5f);
 			if (work >= 1f)
 				return (true, "White flowers bloom on the cold lid: well sublimed.");
 			if (playTime > 15f)
 				return (false, hot < HotLo ? "Too cold below: nothing rose." : cold > ColdHi ? "The lid ran warm: the flowers fell back." : "Never both at once.");
 			return null;
-		}
-
-		protected override void PlayGUI()
-		{
-			float u = Screen.height / 30f;
-			Progress(new Rect(Screen.width * 0.5f - u * 6, u * 3, u * 12, u * 0.9f), work, "the flowers");
-			Gauge(new Rect(u * 1.5f, u * 4f, u * 1.3f, Screen.height * 0.5f), hot, HotLo, HotHi, "heat below", new Color(0.7f, 0.25f, 0.1f));
-			Gauge(new Rect(Screen.width - u * 3.2f, u * 4f, u * 1.3f, Screen.height * 0.5f), 1f - cold, 1f - ColdHi, 1f - ColdLo, "cold above", new Color(0.25f, 0.4f, 0.7f));
 		}
 
 		protected override MiniInput BotInput()

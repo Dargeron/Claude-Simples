@@ -102,7 +102,11 @@ namespace Simples
 				Pouch.parts.Clear();
 				Bottles.Clear();        // the shelf's list is static: it outlives the scene
 				if (!TestMode)
+				{
 					BeginNight();
+					if (Lesson.Instance != null)
+						Lesson.Instance.NewGame();
+				}
 				else
 					nightBegan = Time.time;
 			}
@@ -128,8 +132,9 @@ namespace Simples
 		public void BeginNight()
 		{
 			Game.candle = Rules.CandleNotches;
-			foreach (var p in FindObjectsByType<Plant>(FindObjectsSortMode.None))
-				p.Regrow();
+			Garden.Ensure();
+			foreach (var p in FindObjectsByType<Pot>(FindObjectsSortMode.None))
+				p.Refresh();
 			tonight.Clear();
 			int i = 0;
 			foreach (var c in Callers.For(Game.S.night))
@@ -234,8 +239,8 @@ namespace Simples
 				string plant = w.item.Substring(5);
 				if (Game.S.seeds.Contains(plant)) return false;
 				Game.S.seeds.Add(plant);
-				foreach (var p in FindObjectsByType<Plant>(FindObjectsSortMode.None))
-					p.SeedBought(plant);
+				Game.S.seedsHeld.Add(plant);
+				Pouch.News(plant + " seed into the pouch. Sow it in an empty pot on the bench.");
 			}
 			else
 				return false;
@@ -285,6 +290,10 @@ namespace Simples
 			foreach (var n in Callers.AllNews)
 				if (n.night == s.night && Game.Meets(n.requires, n.forbids))
 					notes.Add(new Note { head = "In the lane", text = n.text });
+			// the day between: the plants grow by how they were kept
+			string bench = Garden.Grow();
+			if (bench.Length > 0)
+				notes.Add(new Note { head = "On the bench", text = bench });
 			if (System.Array.IndexOf(Rules.TitheDawns, s.night) >= 0)
 			{
 				if (s.silver >= Rules.Tithe)
@@ -407,7 +416,8 @@ namespace Simples
 			Bottles.Clear();
 			foreach (var b in s.bottles)
 				Bottles.Add(b.potion, b.unknown, false);
-			foreach (var p in FindObjectsByType<Plant>(FindObjectsSortMode.None))
+			Garden.Ensure();
+			foreach (var p in FindObjectsByType<Pot>(FindObjectsSortMode.None))
 				p.Refresh();
 		}
 
@@ -571,7 +581,7 @@ namespace Simples
 		void PausedPage(float u)
 		{
 			Ui.Sheet(0.5f);
-			var r = Page(u, 20, 19f);
+			var r = Page(u, 20, 21.4f);
 			GUI.Label(new Rect(r.x, r.y + u * 0.9f, r.width, u * 2), "The night waits", Ui.big);
 			float y = r.y + u * 3.6f, x = r.center.x - u * 6.5f, w = u * 13f;
 			var kb = UnityEngine.InputSystem.Keyboard.current;
@@ -583,11 +593,17 @@ namespace Simples
 				Reload(null);
 			if (Ui.Button(new Rect(x, y + u * 6.9f, w, u * 1.8f), "Leave the game"))
 				Application.Quit();
+			var lesson = Lesson.Instance;
+			if (lesson != null && Ui.Button(new Rect(x, y + u * 9.2f, w, u * 1.8f), lesson.Running ? "Put E.W.'s lesson away" : "Begin E.W.'s lesson again"))
+			{
+				if (lesson.Running) lesson.PutAway();
+				else lesson.Begin();
+			}
 			var mid = Ui.smallCentre;
 			string how = Application.isMobilePlatform
 				? "A finger on the left half of the screen walks; on the right half it looks. Tap a thing to use it."
 				: "W, A, S, D or the arrows walk; the mouse looks; Shift hurries. E or a click uses what you look at. Esc steps back from it, and brings this page.";
-			GUI.Label(new Rect(r.x + u, y + u * 9.1f, r.width - 2 * u, u * 3.2f), how, mid);
+			GUI.Label(new Rect(r.x + u, y + u * 11.4f, r.width - 2 * u, u * 3.2f), how, mid);
 			GUI.Label(new Rect(r.x + u, r.yMax - u * 2.6f, r.width - 2 * u, u * 2f), "<i>The game is saved at each dusk. Leaving now, this night begins again.</i>", mid);
 		}
 
