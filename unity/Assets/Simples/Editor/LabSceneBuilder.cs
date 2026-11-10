@@ -312,6 +312,8 @@ namespace Simples.EditorTools
 			table.metal = mats["Metal"];
 			table.plateMetal = mats["MetalPlate"];
 			table.diskMetal = mats["MetalDisk"];
+			table.glass = mats["Glass"];
+			table.flame = mats["Flame"];
 			table.living = mats["Living"];
 			table.plantsJson = AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "/plants.json");
 			table.potionsJson = AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "/potions.json");

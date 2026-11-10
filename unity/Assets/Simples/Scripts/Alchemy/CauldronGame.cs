@@ -138,10 +138,13 @@ namespace Simples.Alchemy
 		void BuildTray(Matrix4x4 w)
 		{
 			// a brass tray hooked on the rim, where the three tokens wait
-			var tray = new MeshKit(w).Paint(Brass, MeshKit.Uv.None);
-			tray.Cylinder(new Vector3(-0.36f, 0.05f, 0.42f), 0.1f, 0.012f, 20, 0.11f);
-			tray.Rod(new Vector3(-0.3f, 0.06f, 0.36f), new Vector3(-0.27f, 0.09f, 0.31f), 0.006f);
-			tray.Make("Token tray", transform, metal);
+			if (ApparatusKit.Attach("CauldronTray", transform) == null)
+			{
+				var tray = new MeshKit(w).Paint(Brass, MeshKit.Uv.None);
+				tray.Cylinder(new Vector3(-0.36f, 0.05f, 0.42f), 0.1f, 0.012f, 20, 0.11f);
+				tray.Rod(new Vector3(-0.3f, 0.06f, 0.36f), new Vector3(-0.27f, 0.09f, 0.31f), 0.006f);
+				tray.Make("Token tray", transform, metal);
+			}
 			for (int i = 0; i < 3; i++)
 			{
 				var tk = new MeshKit(Matrix4x4.identity).Paint(Brass, MeshKit.Uv.None);
@@ -155,25 +158,41 @@ namespace Simples.Alchemy
 
 			// the water jug (Water), the whisk (Air) and the salt box (Earth), set by the pot
 			var jug = Tool("water", new Vector3(0.62f, -0.02f, 0.18f), new Vector3(0.16f, 0.22f, 0.16f));
-			var jk = new MeshKit(jug.localToWorldMatrix).Paint(MeshKit.Ink(0.6f, 3), MeshKit.Uv.Lines, Vector3.up);
-			jk.Cylinder(new Vector3(0, -0.1f, 0), 0.06f, 0.16f, 16, 0.045f);
-			jk.Cylinder(new Vector3(0, 0.06f, 0), 0.045f, 0.03f, 16, 0.05f);
-			jk.Make("Water jug", jug, ink);
-			var wh = Tool("whisk", new Vector3(-0.62f, 0.0f, -0.05f), new Vector3(0.12f, 0.3f, 0.12f));
-			var wk = new MeshKit(wh.localToWorldMatrix).Paint(MeshKit.Ink(0.5f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.up);
-			wk.Rod(new Vector3(0, 0.15f, 0), new Vector3(0, 0.0f, 0), 0.012f);
-			for (int i = 0; i < 7; i++)
+			// the modelled jug, whisk and salt box stand in the pot's frame; the colliders above stay
+			bool tools = ApparatusKit.Attach("CauldronJug", transform) != null;
+			if (tools)
 			{
-				float a = i * 0.9f;
-				wk.Rod(new Vector3(0, 0.0f, 0), new Vector3(Mathf.Cos(a) * 0.035f, -0.13f, Mathf.Sin(a) * 0.035f), 0.004f, 4);
+				ApparatusKit.Attach("CauldronWhisk", transform);
+				ApparatusKit.Attach("CauldronSalt", transform);
 			}
-			wk.Make("Whisk", wh, ink);
+			else
+			{
+				var jk = new MeshKit(jug.localToWorldMatrix).Paint(MeshKit.Ink(0.6f, 3), MeshKit.Uv.Lines, Vector3.up);
+				jk.Cylinder(new Vector3(0, -0.1f, 0), 0.06f, 0.16f, 16, 0.045f);
+				jk.Cylinder(new Vector3(0, 0.06f, 0), 0.045f, 0.03f, 16, 0.05f);
+				jk.Make("Water jug", jug, ink);
+			}
+			var wh = Tool("whisk", new Vector3(-0.62f, 0.0f, -0.05f), new Vector3(0.12f, 0.3f, 0.12f));
+			if (!tools)
+			{
+				var wk = new MeshKit(wh.localToWorldMatrix).Paint(MeshKit.Ink(0.5f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.up);
+				wk.Rod(new Vector3(0, 0.15f, 0), new Vector3(0, 0.0f, 0), 0.012f);
+				for (int i = 0; i < 7; i++)
+				{
+					float a = i * 0.9f;
+					wk.Rod(new Vector3(0, 0.0f, 0), new Vector3(Mathf.Cos(a) * 0.035f, -0.13f, Mathf.Sin(a) * 0.035f), 0.004f, 4);
+				}
+				wk.Make("Whisk", wh, ink);
+			}
 			var salt = Tool("salt", new Vector3(-0.58f, -0.05f, 0.24f), new Vector3(0.14f, 0.14f, 0.14f));
-			var sk = new MeshKit(salt.localToWorldMatrix).Paint(MeshKit.Ink(0.55f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.right);
-			sk.Box(new Vector3(0, -0.03f, 0), new Vector3(0.12f, 0.08f, 0.1f));
-			sk.Paint(MeshKit.Ink(0.95f, 2), MeshKit.Uv.None);
-			sk.Sphere(new Vector3(0, 0.01f, 0), 0.04f, 4, 8, new Vector3(1.2f, 0.4f, 1f));
-			sk.Make("Salt box", salt, ink);
+			if (!tools)
+			{
+				var sk = new MeshKit(salt.localToWorldMatrix).Paint(MeshKit.Ink(0.55f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.right);
+				sk.Box(new Vector3(0, -0.03f, 0), new Vector3(0.12f, 0.08f, 0.1f));
+				sk.Paint(MeshKit.Ink(0.95f, 2), MeshKit.Uv.None);
+				sk.Sphere(new Vector3(0, 0.01f, 0), 0.04f, 4, 8, new Vector3(1.2f, 0.4f, 1f));
+				sk.Make("Salt box", salt, ink);
+			}
 
 			// the brass mirror on an arm from the chain, turned to the brewer: its face shows the
 			// five squares round the brew's square, and the brew's point on them
@@ -204,6 +223,15 @@ namespace Simples.Alchemy
 			var sg = new GameObject("Sand-glass").transform;
 			sg.SetParent(transform, false);
 			sg.localPosition = new Vector3(0.42f, -0.06f, 0.42f);
+			var glassAnchors = new Dictionary<string, Vector3>();
+			if (ApparatusKit.Attach("CauldronGlass", transform, glassAnchors) != null)
+			{
+				// the modelled frame and bulbs; the sand stays in code, set on the glass's base
+				if (glassAnchors.TryGetValue("Base", out var gb))
+					sg.localPosition = gb;
+				BuildSand(sg);
+				return;
+			}
 			var gk = new MeshKit(sg.localToWorldMatrix).Paint(MeshKit.Ink(0.3f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.up);
 			gk.Cylinder(new Vector3(0, 0f, 0), 0.05f, 0.012f, 12);
 			gk.Cylinder(new Vector3(0, 0.2f, 0), 0.05f, 0.012f, 12);
@@ -213,6 +241,11 @@ namespace Simples.Alchemy
 			glass.Cylinder(new Vector3(0, 0.012f, 0), 0.032f, 0.088f, 12, 0.004f, false);
 			glass.Cylinder(new Vector3(0, 0.1f, 0), 0.004f, 0.088f, 12, 0.032f, false);
 			glass.Make("Glass", sg, living, false);
+			BuildSand(sg);
+		}
+
+		void BuildSand(Transform sg)
+		{
 			var sand = new MeshKit(Matrix4x4.identity).Paint(new Color(0.82f, 0.68f, 0.42f, 0.5f), MeshKit.Uv.None);
 			sand.Cylinder(Vector3.zero, 0.028f, 1f, 12, 0.002f);
 			sandTop = sand.Make("Sand", sg, living, false).transform;

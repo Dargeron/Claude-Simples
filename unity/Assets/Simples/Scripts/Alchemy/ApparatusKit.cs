@@ -55,7 +55,7 @@ namespace Simples.Alchemy
 			{
 				case "Glass": return glass != null ? glass : living;
 				case "Flame": return flame != null ? flame : living;
-				case "Living": case "Contents": return living;
+				case "Living": case "Contents": case "Silk": return living;
 				default: return ink;
 			}
 		}

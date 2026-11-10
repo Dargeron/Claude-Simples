@@ -1060,9 +1060,202 @@ def garden():
 		views=[("3q", (0, 0, 0.1), 1.0, 0.6, 40), ("view", (0.08, -0.06, 0.07), 0.55, 0.35, 40)],
 		bench=0.0)
 
+# ------------------------------------------------------------------ 9. the cauldron's setting tools
+# The Brew object's frame, as for the bellows (Unity world axes, +z toward the player). Positions below are
+# written in Unity's Brew-local (x, y, z) and turned into this file's frame by UP(). The tools stand where
+# CauldronGame's colliders are; nothing in the room is under them (the hearth bed is 0.75 to 0.9 m lower),
+# so each hangs from the cauldron's rim on a small iron bracket, as the token tray does. The rim was measured
+# in LabRoom.fbx after the room's crookify: inner radius 0.415..0.447, outer 0.483..0.513, top y 0.099..0.108.
+RIM_IN, RIM_OUT, RIM_TOP = 0.413, 0.518, 0.13
+BRASS_TINT = "d1a352"           # CauldronGame.Brass (0.82, 0.64, 0.32)
+
+
+def UP(x, y, z):
+	"""Unity's Brew-local (x, y, z) -> this file's frame (x, z, y)."""
+	return Vector((x, z, y))
+
+
+def rim_hook(ang, y_end=0.07):
+	"""Points of a hook over the cauldron's rim at angle ang (radians, from Unity +x toward +z): its leg
+	inside the pot, over the crown, down to the rim's outside face at height y_end."""
+	c, s = math.cos(ang), math.sin(ang)
+	prof = [(RIM_IN, 0.086), (RIM_IN + 0.006, 0.118), (0.45, RIM_TOP), (0.495, RIM_TOP - 0.002), (RIM_OUT, 0.112), (RIM_OUT + 0.002, y_end)]
+	return [UP(r * c, y, r * s) for r, y in prof]
+
+
+def rim_shelf(cx, cz, yb, board, facing=None):
+	"""A little oak shelf hung on the rim, its top at height yb under (cx, cz): an iron strap hooked over
+	the rim carries it, a strut presses against the pot's belly. board = ('round', r) or ('rect', w, d)
+	turned to face `facing` (a Unity xz direction)."""
+	rt = math.hypot(cx, cz)
+	ang = math.atan2(cz, cx)
+	c, s = math.cos(ang), math.sin(ang)
+	u = Vector((c, s))
+	th = 0.014
+	with grab() as g:
+		_rim_shelf(cx, cz, yb, board, facing, rt, ang, c, s, u, th)
+	true(g.objs)        # kept as made: they meet the measured rim, and the wobble would only add triangles
+
+
+def _rim_shelf(cx, cz, yb, board, facing, rt, ang, c, s, u, th):
+	with tag(K.WOOD, 0.4, grain=(c, s, 0)):
+		if board[0] == "round":
+			r = board[1]
+			lathe([(0, yb - th), (r - 0.004, yb - th), (r, yb - th + 0.004), (r, yb - 0.003), (r - 0.004, yb), (0, yb)], UP(cx, 0, cz), seg=12, name="shelf")
+			half = r
+		else:
+			w, d = board[1], board[2]
+			f = Vector(facing).normalized()
+			q = Vector((-f.y, f.x))
+			C = Vector((cx, cz))
+			pts = [C + f * (sf * d / 2) + q * (sq * w / 2) for sf, sq in ((-1, -1), (-1, 1), (1, 1), (1, -1))]
+			cen = sum(pts, Vector((0, 0))) / 4
+			pts.sort(key=lambda P: math.atan2(P.y - cen.y, P.x - cen.x))
+			prism([(P.x, P.y) for P in pts], yb - th, yb, name="shelf", chamfer=0.003)
+			half = abs(f.dot(u)) * d / 2 + abs(q.dot(u)) * w / 2
+	yu = yb - th - 0.005
+	r_in = rt - half + 0.012
+	with tag(K.IRON, 0.1):
+		tube(rim_hook(ang) + [UP(r_in * c, yu + 0.004, r_in * s), UP((rt + half - 0.014) * c, yu, (rt + half - 0.014) * s)], 0.005, seg=4, name="strap")
+		r0 = rt + 0.3 * half
+		tube([UP(r0 * c, yu, r0 * s), UP(0.513 * c, -0.27, 0.513 * s)], 0.0045, seg=4, name="strut")
+
+
+def cauldron_tools():
+	G = "Cauldron"
+	# 1. the water jug (Water): earthenware, its lip toward the pot, its handle away
+	cx, cz, yb = 0.62, 0.18, -0.10
+	rt = math.hypot(cx, cz)
+	u = Vector((cx / rt, cz / rt))
+	with piece("CauldronJug", G):
+		with grab() as g:
+			prof = [(0, -0.1), (0.042, -0.1), (0.047, -0.095), (0.046, -0.088), (0.056, -0.065), (0.063, -0.035), (0.062, -0.01), (0.054, 0.012),
+				(0.042, 0.028), (0.035, 0.038), (0.034, 0.048), (0.039, 0.057), (0.042, 0.06), (0.038, 0.062), (0.031, 0.052), (0.0, 0.048)]
+			with tag(K.STONE, 0.62, grain=(0, 0, 1)):
+				o = lathe(prof, UP(cx, 0, cz), seg=14, name="jug_pot")
+				inward = Vector((-u.x, -u.y))
+				for v in o.data.vertices:
+					if v.co.z > 0.036:
+						d = Vector((v.co.x, v.co.y))
+						if d.length > 1e-6:
+							k = max(0.0, d.normalized().dot(inward)) ** 3 * min(1.0, (v.co.z - 0.036) / 0.024)
+							v.co.x += inward.x * 0.016 * k
+							v.co.y += inward.y * 0.016 * k
+							v.co.z += 0.004 * k
+			with tag(K.STONE, 0.26, grain=(0, 0, 1)):
+				ring(prof_r(prof, -0.03) - 0.002, -0.03, 0.01, 0.003, loc=UP(cx, 0, cz), seg=14, name="band_cyl")
+				tube([UP(cx + u.x * a, y, cz + u.y * a) for a, y in ((0.034, 0.044), (0.062, 0.05), (0.08, 0.03), (0.079, -0.008), (0.058, -0.04))],
+					0.007, seg=6, name="handle")
+		true(g.objs)
+		rim_shelf(cx, cz, yb, ("round", 0.072))
+	# 2. the whisk (Air): birch twigs bound to a short handle, hung in an iron ring off the rim
+	wx, wz = -0.62, -0.05
+	with piece("CauldronWhisk", G):
+		with grab() as g:
+			with tag(K.WOOD, 0.42, grain=(0, 0, 1)):
+				lathe([(0, 0.15), (0.009, 0.149), (0.012, 0.144), (0.009, 0.138), (0.011, 0.1), (0.012, 0.04), (0.0, 0.03)], UP(wx, 0, wz), seg=8, name="haft_lathe")
+			with tag(K.CLOTH, 0.32, grain=(0, 0, 1)):
+				lathe([(0, -0.014), (0.017, -0.012), (0.019, 0.0), (0.019, 0.016), (0.023, 0.024), (0.016, 0.034), (0, 0.035)], UP(wx, 0, wz), seg=10, name="binding_cyl")
+			rr = random.Random(97)
+			with tag(K.WOOD, 0.22):
+				for i in range(16):
+					a = i * 2 * math.pi / 16 + rr.uniform(-0.2, 0.2)
+					r0 = rr.uniform(0.004, 0.013)
+					r1 = rr.uniform(0.03, 0.05)
+					y1 = -rr.uniform(0.128, 0.152)
+					bend = rr.uniform(-0.25, 0.25)
+					pts = [UP(wx + r0 * math.cos(a), -0.008, wz + r0 * math.sin(a)),
+						UP(wx + (r0 + r1) * 0.5 * math.cos(a + bend * 0.4), (y1 - 0.008) * 0.55, wz + (r0 + r1) * 0.5 * math.sin(a + bend * 0.4)),
+						UP(wx + r1 * math.cos(a + bend), y1, wz + r1 * math.sin(a + bend))]
+					tube(pts, 0.0024, 0.0012, seg=3, name="twig")
+		with tag(K.IRON, 0.1):
+			ang = math.radians(186)
+			h = rim_hook(ang)
+			Hp = h[-1]
+			d = Vector((Hp.x - wx, Hp.y - wz))
+			d.normalize()
+			near = UP(wx + d.x * 0.024, 0.012, wz + d.y * 0.024)
+			tube(h + [UP((Hp.x + near.x) / 2, 0.045, (Hp.y + near.y) / 2), near], 0.005, seg=4, name="strap")
+			tube([UP(wx + 0.024 * math.cos(t), 0.012, wz + 0.024 * math.sin(t)) for t in [2 * math.pi * k / 12 for k in range(13)]], 0.004, seg=4, name="holder")
+	# 3. the salt box (Earth): a wooden box with a sloped lid propped open, its salt heaped up
+	sx, sz, sb = -0.58, 0.24, -0.115
+	eye = Vector((-0.1, 1.05))
+	fac = (eye - Vector((sx, sz))).normalized()          # its front to the brewer's eye
+	with piece("CauldronSalt", G):
+		w, dd, hf, hb, t = 0.12, 0.1, 0.055, 0.085, 0.01
+		with grab() as gb:
+			with tag(K.WOOD, 0.5, grain=(1, 0, 0)):
+				stone((w, dd, t), (0, 0, t / 2), seed=1, chamfer=0.002, jit=0.0006, name="board")
+				stone((w, t, hf), (0, -dd / 2 + t / 2, hf / 2), seed=2, chamfer=0.002, jit=0.0006, name="board")
+				stone((w, t, hb), (0, dd / 2 - t / 2, hb / 2), seed=3, chamfer=0.002, jit=0.0006, name="board")
+			with tag(K.WOOD, 0.46, grain=(0, 1, 0)):
+				for sxx in (-1, 1):
+					o = prism([(-dd / 2, 0), (dd / 2, 0), (dd / 2, hb), (-dd / 2, hf)], -t / 2, t / 2, name="side", chamfer=0.002)
+					o.matrix_basis = Matrix(((0, 0, 1, sxx * (w / 2 - t / 2)), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+			with tag(K.PLASTER, 0.95, grain=(1, 0, 0)):
+				o = L.sphere(1.0, (0, 0.004, hf - 0.012), None, scale=(w * 0.42, dd * 0.4, 0.026), sub=2, name="salt")
+				rs = random.Random(98)
+				for v in o.data.vertices:
+					v.co *= rs.uniform(0.9, 1.08)
+			with grab() as gl:
+				with tag(K.WOOD, 0.44, grain=(1, 0, 0)):
+					stone((w + 0.006, dd + 0.008, t), (0, -(dd + 0.008) / 2, t / 2), seed=4, chamfer=0.002, jit=0.0006, name="board")
+				with tag(K.CLOTH, 0.25):
+					for sxx in (-1, 1):
+						L.box((0.018, 0.016, 0.004), (sxx * 0.035, 0.002, 0.004), None, name="hinge")
+			ph = math.atan2(hb - hf, dd) - math.radians(108)
+			for o in gl.objs:
+				o.matrix_basis = Matrix.Translation((0, dd / 2, hb)) @ Matrix.Rotation(ph, 4, "X") @ o.matrix_basis
+		facM = Vector((fac.x, fac.y, 0))
+		place(gb.objs, frame(UP(sx, sb, sz), Vector((-facM.y, facM.x, 0))))
+		rim_shelf(sx, sz, sb, ("rect", w + 0.03, dd + 0.03), facing=(fac.x, fac.y))
+	# 4. the token tray: a brass dish hooked over the rim. Its centre is moved out from the code's (-0.36, 0.42)
+	# along the same bearing until the dish clears the rim (outer radius 0.50 here); the tokens' places are anchors.
+	ut = Vector((-0.36, 0.42)).normalized()
+	tc = ut * 0.6
+	with piece("CauldronTray", G):
+		with grab() as g:
+			with tag(K.LIVING, 0.6, colour=BRASS_TINT):
+				lathe([(0, 0.054), (0.07, 0.054), (0.088, 0.058), (0.097, 0.068), (0.101, 0.073), (0.098, 0.076), (0.093, 0.071), (0.086, 0.063), (0.0, 0.062)],
+					UP(tc.x, 0, tc.y), seg=24, name="tray_bowl")
+				ang = math.atan2(ut.y, ut.x)
+				c, s_ = math.cos(ang), math.sin(ang)
+				hook = [UP(0.535 * c, 0.051, 0.535 * s_), UP(0.507 * c, 0.068, 0.507 * s_), UP(0.505 * c, 0.077, 0.505 * s_)] + list(reversed(rim_hook(ang, y_end=0.09)))
+				tube(hook, 0.0042, seg=5, name="hook")
+				for rr_ in (0.522, 0.545):
+					stud(0.004, UP(rr_ * c, 0.052, rr_ * s_), name="rivet")
+		true(g.objs)
+	anchor("CauldronTray", "Centre", UP(tc.x, 0.062, tc.y))
+	for i in range(3):
+		anchor("CauldronTray", "Token%d" % i, UP(tc.x + (i - 1) * 0.055, 0.062, tc.y + (-0.03 if i == 1 else 0.015)))
+	# 5. the sand-glass: two bulbs in a turned frame on its own little shelf; the sand is the game's
+	gx, gy, gz = 0.42, -0.06, 0.42
+	with piece("CauldronGlass", G):
+		with grab() as g:
+			with tag(K.GLASS, 0.9, glass=True):
+				lathe([(0, 0.014), (0.032, 0.014), (0.038, 0.024), (0.041, 0.04), (0.041, 0.062), (0.034, 0.081), (0.022, 0.091), (0.006, 0.099), (0.014, 0.103),
+					(0.028, 0.108), (0.037, 0.116), (0.041, 0.132), (0.041, 0.152), (0.035, 0.17), (0.026, 0.181), (0.018, 0.186), (0, 0.186)],
+					UP(gx, gy, gz), seg=10, name="flask_glass")
+			with tag(K.WOOD, 0.3, grain=(1, 0, 0)):
+				lathe([(0, 0), (0.054, 0), (0.058, 0.004), (0.056, 0.01), (0.05, 0.014), (0, 0.014)], UP(gx, gy, gz), seg=10, name="plate")
+				lathe([(0, 0.186), (0.05, 0.186), (0.056, 0.19), (0.058, 0.196), (0.054, 0.2), (0, 0.2)], UP(gx, gy, gz), seg=10, name="plate")
+			with tag(K.WOOD, 0.26, grain=(0, 0, 1)):
+				for k in range(3):
+					a = math.radians(90 + 120 * k)
+					lathe([(0, 0.012), (0.0052, 0.014), (0.0036, 0.03), (0.006, 0.1), (0.0036, 0.17), (0.0052, 0.186), (0, 0.188)],
+						UP(gx + 0.05 * math.cos(a), gy, gz + 0.05 * math.sin(a)), seg=5, name="pillar_lathe")
+		true(g.objs)
+		rim_shelf(gx, gz, gy, ("round", 0.066))
+	anchor("CauldronGlass", "Base", UP(gx, gy, gz))
+	return dict(wob=(0.003, (0, 0, 0)),
+		views=[("view", tuple(UP(-0.1, -0.14, 0)), 1.05, 0.99, 56, (0.0, 1.0)),
+			("room", tuple(UP(0, -0.1, 0)), 2.2, 0.6, 50, (0.0, 1.0)),
+			("side", tuple(UP(-0.45, -0.02, 0.15)), 0.95, 0.35, 45, (-0.75, 0.6))],
+		cauldron=True)
+
 
 BUILDERS = dict(Calcination=calcination, Fermentation=fermentation, Distillation=distillation, Trituration=trituration,
-	Decoction=decoction, Sublimation=sublimation, Bellows=cauldron_bellows, Garden=garden)
+	Decoction=decoction, Sublimation=sublimation, Bellows=cauldron_bellows, Garden=garden, Cauldron=cauldron_tools)
 GARDEN_SPREAD = dict(Pot=(0.0, 0.0), PotSaucer=(0.0, 0.0), PotSoil=(0.0, 0.0), Can=(0.45, 0.05), Bucket=(-0.45, 0.1), BucketLadle=(-0.45, 0.1), SeedTwist=(0.22, -0.2))
 
 
@@ -1073,8 +1266,12 @@ def wobble(objs, amp, anchor_pt, seed, sub=0.07):
 	plus a little hand wobble. Glass, flames, living things and `true` objects stay."""
 	s = Vector((seed * 1.37, seed * 0.71, seed * 2.13))
 	a = Vector(anchor_pt)
+	def nv(q):
+		# noise.noise_vector is seeded afresh on every Blender run (4.5); noise.noise is not, so build the
+		# vector from three of those and the wobble comes out the same every time
+		return Vector((noise.noise(q), noise.noise(q + Vector((31.7, 7.3, 13.1))), noise.noise(q + Vector((5.9, 41.3, 23.7)))))
 	def f(p):
-		return noise.noise_vector(p * 2.4 + s) * amp + noise.noise_vector(p * 8.0 + s * 1.9 + Vector((3.1, 1.7, 7.3))) * (amp * 0.5)
+		return nv(p * 2.4 + s) * amp + nv(p * 8.0 + s * 1.9 + Vector((3.1, 1.7, 7.3))) * (amp * 0.5)
 	d0 = f(a)
 	for o in objs:
 		if o.get("true") or o.get("flame") or o.get("glass") or o.get("colour"):
@@ -1131,6 +1328,18 @@ def ghosts(group, info):
 			L.cyl(0.08, 0.08, (0, 0, 0.06), None, seg=16, r2=0.07, name="g")
 			L.cyl(0.07, 0.025, (0, 0, 0.36), None, seg=16, name="g")
 			L.box((0.14, 0.1, 0.02), (0.18, -0.12, 0.02), None, name="g")
+		elif group == "Cauldron":
+			# the brew, the tokens, the sand and the brass mirror: the game's
+			L.cyl(0.43, 0.004, (0, 0, -0.004), None, seg=32, name="g")
+			for pn, P in PIECES.items():
+				for what, p in P["anchors"].items():
+					if what.startswith("Token"):
+						L.cyl(0.026, 0.008, p, None, seg=16, name="g")
+			b = PIECES["CauldronGlass"]["anchors"]["Base"]
+			L.cyl(0.028, 0.045, b + Vector((0, 0, 0.112)), None, seg=12, r2=0.008, name="g")
+			L.cyl(0.03, 0.02, b + Vector((0, 0, 0.013)), None, seg=12, r2=0.026, name="g")
+			m = L.cyl(0.165, 0.014, UP(-0.46, 0.3, -0.16), None, seg=32, name="g")
+			m.rotation_euler = (math.radians(-62), 0, math.radians(-16))
 		elif group == "Garden":
 			for k in range(5):
 				a = k * 1.26
@@ -1145,7 +1354,7 @@ def ghosts(group, info):
 		if "bench" in info:
 			z = info["bench"]
 			L.box((1.8, 1.0, 0.06), (0.0, 0.05, z - 0.03), None, name="ctx")
-		if group == "Bellows":
+		if group in ("Bellows", "Cauldron"):
 			# the cauldron, its feet and the hearth's kerb, from lab_room
 			s = 1.35
 			prof = [(0, 0), (0.18, 0.01), (0.3, 0.08), (0.37, 0.2), (0.38, 0.31), (0.35, 0.42), (0.33, 0.46), (0.37, 0.48), (0.37, 0.51), (0.32, 0.51), (0.3, 0.46), (0.28, 0.4), (0, 0.4)]

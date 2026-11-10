@@ -15,7 +15,7 @@ namespace Simples.Alchemy
 	/// of the map), +X toward Air. Map units are squares, x and y from -12.5 to 12.5.
 	public class AlchemyTable : MonoBehaviour
 	{
-		public Material ink, metal, plateMetal, diskMetal, living;
+		public Material ink, metal, plateMetal, diskMetal, living, glass, flame;
 		public TextAsset plantsJson, potionsJson, regionsJson;
 
 		public const float OakTop = 0.87f, DiskTop = 0.886f, PlateTop = 0.9f;
@@ -64,6 +64,14 @@ namespace Simples.Alchemy
 			built.SetParent(transform, false);
 			var w = transform.localToWorldMatrix;
 
+			ApparatusKit.Use(ink, glass, living, flame);
+			bool modelled = ApparatusKit.Attach("TableOak", built, null, true, "Table") != null;
+			if (modelled)
+			{
+				ApparatusKit.Attach("TableDressing", built, null, true, "Table");
+				BuildPlate(w);
+				return;
+			}
 			// the oak stand: a thick top, an apron, four legs; the grain runs across the top
 			var oak = new MeshKit(w).Paint(MeshKit.Ink(0.48f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.right);
 			oak.Box(new Vector3(0, OakTop - 0.03f, 0), new Vector3(OakSize, 0.06f, OakSize));
@@ -86,7 +94,13 @@ namespace Simples.Alchemy
 			oak.Box(new Vector3(0, OakTop + 0.016f, -0.78f), new Vector3(0.9f, 0.02f, 0.012f));
 			oak.Box(new Vector3(0, OakTop + 0.016f, -0.66f), new Vector3(0.9f, 0.02f, 0.012f));
 			oak.Make("Oak stand", built, ink);
+			BuildPlate(w);
+		}
 
+		/// The brass field, the plate, the tray, the instruments and the lamp: modelled ones if the Table
+		/// model has them (tools/blender/unity/table.py), else simple shapes.
+		void BuildPlate(Matrix4x4 w)
+		{
 			// the round brass field and the square plate on it
 			var disk = new MeshKit(w).Paint(Brass * 0.93f, MeshKit.Uv.None).Planar(Vector3.zero, new Vector2(DiskRadius * 2, DiskRadius * 2));
 			disk.Cylinder(new Vector3(0, OakTop, 0), DiskRadius, DiskTop - OakTop, 96);
@@ -103,6 +117,31 @@ namespace Simples.Alchemy
 			// a spool of red silk, a dish of nails
 			compassResting = new GameObject("Compass (resting)");
 			compassResting.transform.SetParent(transform, false);
+			if (Part("CompassResting", compassResting.transform, TablePart.Kind.Compass) == null)
+				OldCompass();
+			if (Part("Spool", built, TablePart.Kind.Thread) == null)
+				OldSpool(w);
+			if (Part("NailDish", built, TablePart.Kind.Clear) == null)
+				OldNails(w);
+			BuildLamp(w);
+		}
+
+		/// A modelled instrument: each of its meshes takes clicks as the given part of the Table.
+		Transform Part(string piece, Transform parent, TablePart.Kind kind)
+		{
+			var root = ApparatusKit.Attach(piece, parent, null, true, "Table");
+			if (root == null)
+				return null;
+			foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
+			{
+				mf.gameObject.AddComponent<BoxCollider>();
+				mf.gameObject.AddComponent<TablePart>().kind = kind;
+			}
+			return root;
+		}
+
+		void OldCompass()
+		{
 			var cr = new MeshKit(transform.localToWorldMatrix).Paint(Silver, MeshKit.Uv.None);
 			Vector3 hinge = new Vector3(0.6f, OakTop + 0.012f, 0.2f);
 			cr.Rod(hinge, hinge + new Vector3(0.012f, 0, -0.17f), 0.008f);
@@ -111,7 +150,10 @@ namespace Simples.Alchemy
 			var crgo = cr.Make("Compass", compassResting.transform, metal);
 			crgo.AddComponent<BoxCollider>();
 			crgo.AddComponent<TablePart>().kind = TablePart.Kind.Compass;
+		}
 
+		void OldSpool(Matrix4x4 w)
+		{
 			var spool = new MeshKit(w).Paint(Brass * 0.8f, MeshKit.Uv.None);
 			Vector3 sp = new Vector3(0.62f, OakTop, -0.12f);
 			spool.Cylinder(sp, 0.026f, 0.006f, 24);
@@ -123,7 +165,10 @@ namespace Simples.Alchemy
 			var sgo = silk.Make("Silk", spgo.transform, living);
 			spgo.AddComponent<BoxCollider>();
 			spgo.AddComponent<TablePart>().kind = TablePart.Kind.Thread;
+		}
 
+		void OldNails(Matrix4x4 w)
+		{
 			var dish = new MeshKit(w).Paint(Silver * 0.9f, MeshKit.Uv.None);
 			Vector3 dp = new Vector3(0.6f, OakTop, -0.4f);
 			dish.Cylinder(dp, 0.05f, 0.012f, 28, 0.06f, true);
@@ -136,7 +181,10 @@ namespace Simples.Alchemy
 			var dgo = dish.Make("Nails", built, metal);
 			dgo.AddComponent<BoxCollider>();
 			dgo.AddComponent<TablePart>().kind = TablePart.Kind.Clear;
+		}
 
+		void BuildLamp(Matrix4x4 w)
+		{
 			// a lamp hangs low over the plate, so the engraving can be read
 			var lamp = new GameObject("Lamp over the Table");
 			lamp.transform.SetParent(transform, false);
@@ -151,10 +199,19 @@ namespace Simples.Alchemy
 			li.intensity = 3.4f;
 			li.range = 4.2f;
 			li.shadows = LightShadows.Soft;
-			var lampBody = new MeshKit(w).Paint(MeshKit.Ink(0.3f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.up);
-			lampBody.Cylinder(lamp.transform.localPosition + Vector3.up * 0.06f, 0.07f, 0.12f, 16, 0.03f);
-			lampBody.Rod(lamp.transform.localPosition + Vector3.up * 0.18f, lamp.transform.localPosition + Vector3.up * 1.6f, 0.006f);
-			lampBody.Make("Lamp", built, ink, false);
+			var lampAnchors = new Dictionary<string, Vector3>();
+			if (ApparatusKit.Attach("TableLamp", built, lampAnchors, false, "Table") != null)
+			{
+				if (lampAnchors.TryGetValue("Light", out var lp))
+					lamp.transform.localPosition = lp;
+			}
+			else
+			{
+				var lampBody = new MeshKit(w).Paint(MeshKit.Ink(0.3f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.up);
+				lampBody.Cylinder(lamp.transform.localPosition + Vector3.up * 0.06f, 0.07f, 0.12f, 16, 0.03f);
+				lampBody.Rod(lamp.transform.localPosition + Vector3.up * 0.18f, lamp.transform.localPosition + Vector3.up * 1.6f, 0.006f);
+				lampBody.Make("Lamp", built, ink, false);
+			}
 
 			var col = gameObject.AddComponent<BoxCollider>();
 			col.center = new Vector3(0, OakTop * 0.5f, 0);
