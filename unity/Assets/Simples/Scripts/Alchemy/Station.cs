@@ -48,6 +48,10 @@ namespace Simples.Alchemy
 			if (Fx.ink == null) { Fx.ink = ink; Fx.living = living; Fx.metal = metal; }
 			ApparatusKit.Use(ink, glass, living, flame);
 			Build();
+			// a station is never quite silent: its fire, or the crock working (heard only close by)
+			string murmur = path == AlchemyData.Path.Fermentation ? "simmer_loop" : path == AlchemyData.Path.Trituration ? null : "fire_loop";
+			if (murmur != null)
+				Sfx.Loop(murmur, transform, path == AlchemyData.Path.Fermentation ? 0.08f : 0.12f, 1f, 3f);
 			var c = gameObject.GetComponent<BoxCollider>();
 			if (c == null)
 			{

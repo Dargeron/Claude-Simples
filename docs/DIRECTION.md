@@ -110,4 +110,5 @@ On a new game's first night (once per machine: `PlayerPrefs "lesson_seen"`), E.W
 14. **The cauldron's heat is shown by the brew shining** when it is right, steaming and spitting when too hot, lying dull when too cool. It replaces the heat bar.
 15. **The first lesson runs once per machine**, on a new game's first night, and can be begun again from the pause page.
 16. **A water bucket by the bench's east end** fills the can. The baked watering can under the bench, the room's crude furnace stones, brazier, crock stand and cloth bellows were removed from the room model; the modelled apparatus replaces them.
+17. **Care pays about double** (0.6): `tools/garden_sim.py` (five nights, many runs) finds a careful gardener takes about twice the cuttings of a careless one, and that cutting every plant bare every night (90) loses to leaving one part on each (117). I kept that, rather than a smaller reward, because the garden is the mechanic you asked to focus on; the candle still caps what a night can use. One forgotten night only makes a plant thirsty (`WetFar` 0.45); two in a row parch it. A careful player needs 6 to 13 seconds of pouring a night.
 

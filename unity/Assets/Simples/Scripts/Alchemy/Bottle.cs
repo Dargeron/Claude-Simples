@@ -15,6 +15,8 @@ namespace Simples.Alchemy
 		void Start()
 		{
 			useGUILayout = false;
+			if (Modelled())
+				return;
 			var g = new MeshKit(Matrix4x4.identity).Paint(new Color(tint.r, tint.g, tint.b, 0.5f), MeshKit.Uv.None);
 			g.Sphere(new Vector3(0, 0.055f, 0), 0.045f, 8, 14, new Vector3(1f, 1.15f, 1f));
 			g.Cylinder(new Vector3(0, 0.1f, 0), 0.016f, 0.045f, 12);
@@ -29,6 +31,39 @@ namespace Simples.Alchemy
 			var c = gameObject.AddComponent<BoxCollider>();
 			c.center = new Vector3(0, 0.08f, 0);
 			c.size = new Vector3(0.1f, 0.17f, 0.1f);
+		}
+
+		/// One of the eight modelled bottles (tools/blender/unity/bottles.py): each potion always in the same
+		/// shape, chosen from its name; an unknown one in the stoneware jar, which hides its colour.
+		bool Modelled()
+		{
+			int shape = 6;
+			if (label != "?")
+			{
+				int h = 0;
+				foreach (char ch in label)
+					h = (h * 31 + ch) & 0x7fffffff;
+				int[] glass = { 0, 1, 2, 3, 4, 5, 7 };
+				shape = glass[h % glass.Length];
+			}
+			var root = ApparatusKit.Attach("Bottle" + shape, transform, null, true, "Bottles");
+			if (root == null)
+				return false;
+			foreach (var mf in root.GetComponentsInChildren<MeshFilter>())
+				if (mf.name.EndsWith("__Contents"))
+					PlantShapes.Paint(mf, new Color(tint.r, tint.g, tint.b, 0.78f));
+			// the collider fits the bottle, whatever its shape
+			var b = new Bounds(Vector3.zero, Vector3.zero);
+			foreach (var r in root.GetComponentsInChildren<Renderer>())
+			{
+				var wb = r.bounds;
+				b.Encapsulate(transform.InverseTransformPoint(wb.min));
+				b.Encapsulate(transform.InverseTransformPoint(wb.max));
+			}
+			var c = gameObject.AddComponent<BoxCollider>();
+			c.center = b.center;
+			c.size = b.size + Vector3.one * 0.01f;
+			return true;
 		}
 
 		void Update()

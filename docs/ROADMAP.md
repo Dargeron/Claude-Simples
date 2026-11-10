@@ -52,7 +52,7 @@
 - [ ] **F6. Twins and identification (L).** From the Godot game (`game/scripts/genome.gd`): some seeds grow a lookalike twin that is harmful. Tell them by a test at a station (taste, burn, the water glass). Needs plant variants in `plants.py` (a twin with a small visible difference: leaf shape, berry colour).
 - [ ] **F7. Each station's Hard variant as its own game (L).** `MINIGAMES.md` lists three ideas per path. Hard could use the second, so Hard is a different skill, not just narrower margins.
 - [ ] **F8. The Table's instruments, modelled (M).** The compass, the silk and the nails, the incense cones and the trigon, in Blender (`apparatus.py`'s pattern), as with the stations.
-- [ ] **F9. The potion bottles, modelled (S).** Eight bottle shapes were being modelled by a helper at the end of the night (`tools/blender/unity/bottles.py`, `art/staging/bottles/`); if `Bottle.cs` doesn't use them yet, wire them in: the contents recoloured to the potion, the shape chosen by the potion's branch.
+- [x] **F9. The potion bottles, modelled (S).** **Done in 0.6:** `Resources/Models/Bottles.fbx` from `tools/blender/unity/bottles.py`, eight shapes; `Bottle.cs` picks one from the potion's name, and the stoneware jar for an unknown "?".
 
 ## Track C: the story
 

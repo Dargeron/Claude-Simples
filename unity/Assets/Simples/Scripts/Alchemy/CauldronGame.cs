@@ -22,7 +22,7 @@ namespace Simples.Alchemy
 	public class CauldronGame : Workplace
 	{
 		public Brew brew;
-		public Material ink, metal, living;
+		public Material ink, metal, living, glass;
 		/// Where finished bottles stand: the first place and the step to the next.
 		public Vector3 shelfStart, shelfStep;
 
@@ -72,6 +72,7 @@ namespace Simples.Alchemy
 		{
 			title = "the cauldron";
 			reach = 3f;
+			ApparatusKit.Use(ink, glass, living, null);
 			if (Fx.ink == null) { Fx.ink = ink; Fx.living = living; Fx.metal = metal; }
 			var c = gameObject.AddComponent<BoxCollider>();
 			c.center = new Vector3(0, -0.3f, 0);
@@ -591,9 +592,16 @@ namespace Simples.Alchemy
 			if (r < q)
 			{
 				bool perfect = q >= 0.97f;
+				bool first = !Game.S.found.Contains(Game.Sq(square));
 				AlchemyTable.Instance.MarkFound(square);
+				if (first)
+				{
+					// a potion never made before: it rises out of the brew in its own colour
+					Fx.Glints(transform.position, AlchemyData.BranchColour(region), 30, 0.32f);
+					Sfx.Play("success_chime_soft", 0.8f, 0.9f);
+				}
 				Bottles.Add(potion.name, false);
-				result = (perfect ? "A perfect brew: " : "") + potion.name + ".\n" + potion.effect + "\n(" + where + ")\n" + how;
+				result = (first ? "A potion you have never made: " : perfect ? "A perfect brew: " : "") + potion.name + ".\n" + potion.effect + "\n(" + where + (first ? "; its square is enamelled on the Table" : "") + ")\n" + how;
 				Pouch.News("A bottle of " + potion.name + " stands on the dresser.");
 				StartCoroutine(Bottling(brew.colour));
 			}

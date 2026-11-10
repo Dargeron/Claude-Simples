@@ -60,7 +60,7 @@ namespace Simples.Alchemy
 			for (int i = 0; i < List.Count; i++)
 			{
 				var b = List[i];
-				Vector3 at = start + step * (i % 10) + Vector3.Cross(step.normalized, Vector3.up) * 0.12f * (i / 10);
+				Vector3 at = start + step * (i % 10) + Vector3.Cross(step.normalized, Vector3.up) * 0.125f * (i / 10);
 				if (b.go == null)
 				{
 					var p = System.Array.Find(AlchemyData.Potions, x => x.name == b.potion);

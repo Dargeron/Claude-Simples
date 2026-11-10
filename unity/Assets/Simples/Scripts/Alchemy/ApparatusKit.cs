@@ -12,8 +12,7 @@ namespace Simples.Alchemy
 	public static class ApparatusKit
 	{
 		public static Material ink, glass, living, flame;
-		static GameObject model;
-		static bool tried;
+		static readonly Dictionary<string, GameObject> models = new Dictionary<string, GameObject>();
 
 		/// Give the kit the print materials (the first station or pot to start does).
 		public static void Use(Material inkMat, Material glassMat, Material livingMat, Material flameMat)
@@ -24,17 +23,15 @@ namespace Simples.Alchemy
 			if (flame == null) flame = flameMat;
 		}
 
-		static GameObject Model
+		/// A model file under Resources/Models (Apparatus, Bottles...), loaded once.
+		static GameObject Model(string file)
 		{
-			get
+			if (!models.TryGetValue(file, out var m))
 			{
-				if (!tried)
-				{
-					tried = true;
-					model = Resources.Load<GameObject>("Models/Apparatus");
-				}
-				return model;
+				m = Resources.Load<GameObject>("Models/" + file);
+				models[file] = m;
 			}
+			return m;
 		}
 
 		static Transform Find(Transform t, string name)
@@ -50,7 +47,7 @@ namespace Simples.Alchemy
 			return null;
 		}
 
-		public static bool Has(string piece) => Model != null && Find(Model.transform, piece) != null;
+		public static bool Has(string piece, string file = "Apparatus") => Model(file) != null && Find(Model(file).transform, piece) != null;
 
 		static Material For(string kind)
 		{
@@ -58,16 +55,16 @@ namespace Simples.Alchemy
 			{
 				case "Glass": return glass != null ? glass : living;
 				case "Flame": return flame != null ? flame : living;
-				case "Living": return living;
+				case "Living": case "Contents": return living;
 				default: return ink;
 			}
 		}
 
 		/// Put a piece's meshes under parent (the piece's origin is parent's origin). Its anchors, in
 		/// parent's space, go into anchors if given. Returns the piece's root, or null if there is no model.
-		public static Transform Attach(string piece, Transform parent, Dictionary<string, Vector3> anchors = null, bool shadows = true)
+		public static Transform Attach(string piece, Transform parent, Dictionary<string, Vector3> anchors = null, bool shadows = true, string file = "Apparatus")
 		{
-			var m = Model;
+			var m = Model(file);
 			if (m == null)
 				return null;
 			var src = Find(m.transform, piece);

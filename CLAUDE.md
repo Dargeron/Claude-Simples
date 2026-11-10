@@ -21,6 +21,7 @@ There are two games in this repo:
 - **The player never leaves the house.** The valley exists in what callers say.
 - **Writing:** Ursula K. Le Guin's quiet with Papers, Please's sting. Plain words, past tense, the last sentence turns. Never give the herbalist a gender, age or face; people call them "simpler". `docs/WRITING_CALLERS.md` is the guide.
 - **The look:** two inks and paper. Amber only for flame. Don't add greys, gradients or screen-space marks.
+- **The craft is read from the apparatus, after Iron Nest.** No gauges or bars on the screen for the stations, the cauldron or the garden: a glow, bubbles, steam, a pendulum, the soil's darkness, a brew that shines. Words on screen may say how to play, never how it is going. (`docs/DIRECTION.md`, "The craft".)
 - **Ask Albert** before: adding a room, changing a design rule, softening or cutting a dark ending, changing the potions' names or squares.
 
 ## Repo layout
@@ -36,12 +37,13 @@ unity/                      the Unity project (6000.3.27f1, URP, Input System)
     Data/                   plants.json, potions.json, regions.json, Callers/callers_*.json
     Resources/              Audio (ogg), Fonts (IM Fell English), Portraits (callers' woodcuts), Title.png
     Models/                 LabRoom.fbx (made by tools/blender/unity/lab_room.py)
+    Resources/Models/       Apparatus.fbx, Plants.fbx (apparatus.py, plants.py): placed by code, kept readable
   Assets/Scenes/Lab.unity   the one scene; never edit it by hand: LabSceneBuilder writes it
   Builds/                   build output and test output (ignored by git)
 tools/
   unity/                    setup.sh (a new machine), build.sh, run.sh, release.sh
   alchemy/                  the Table's arithmetic and checks (exact.py, check_grimoire.py, potions.py, ...)
-  blender/                  the room's model; concept renders
+  blender/                  the room (unity/lab_room.py), the apparatus (apparatus.py), the plants (plants.py), bottles (bottles.py); concept renders
   check_callers.py          checks the callers' files
   story_sim.py              plays the story with dice to find holes
   gen.py                    image generation (Vertex AI); sfx*.py, music.py: sound synthesis
@@ -92,13 +94,17 @@ tools/unity/release.sh 0.6           # tests, then Windows zip and Android APK i
 - `Callers.cs`: loads `Data/Callers/callers_*.json`; `Callers.For(night)` and `Callers.Match(caller, potion)`.
 - `Door.cs`: the hatch (a `Workplace`): the talk, giving a bottle, the pedlar's wares, a cup of Truth, portraits. `CallerFigure.cs` builds the figure in the snow.
 - `Candle.cs`, `Grimoire.cs` (the book's pages are in the code), `Hud.cs`, `Ui.cs` (the one place panel styles are made, and where buttons and scrolling read the pointer), `Sfx.cs` and `Ambience.cs`.
+- `Lesson.cs`: E.W.'s first lesson (eight steps, paper tags, a card), run once per machine on a new game's first night.
 - `NightDemo.cs`: the bot.
 
 **Alchemy/** (namespace `Simples.Alchemy`)
 - `AlchemyData.cs`: plants, paths, potions, regions; `Place` (where an Ingredient lies) and `SquareOf`.
 - `AlchemyTable.cs` and `TableView.cs`: the brass Table: tokens, proofs, compass, nails, threads, enamel, hints, incense; and using it.
-- `Workplace.cs`: anything you walk up to and use (E, click or tap; Esc leaves). `Station.cs` is a path's station; `Calcination.cs` to `Sublimation.cs` are the six minigames; `CauldronGame.cs` brews.
-- `Plant.cs`, `Bottles.cs` (the shelf's list) and `Bottle.cs`, `Brew.cs`, `MeshKit.cs` (builds meshes in code with what the print shaders need).
+- `Workplace.cs`: anything you walk up to and use (E, click or tap; Esc leaves). `Station.cs` is a path's station; `Calcination.cs` to `Sublimation.cs` are the six minigames; `CauldronGame.cs` brews (bellows, token tray, brass mirror, sand-glass, bottling).
+- `Look.cs`: what the player looks at and taps, worked out once a frame for everything. Anything new that can be used asks `Look.At(this, reach)` / `Look.Used(this, reach)`; never cast your own ray each frame.
+- The garden: `Garden.cs` (the rules: vigour, wetness, likings, growth at dawn, seed, ash), `Pot.cs` (a pot: cut, sow, take seed, water), `WateringCan.cs` (the can and the bucket), `PlantShapes.cs` (the plants' meshes, Blender or code-built).
+- `ApparatusKit.cs`: loads modelled pieces from `Resources/Models/Apparatus` by name and hinges moving parts; `Fx.cs`: pooled steam, smoke, sparks, splashes, glints, struck tokens.
+- `Bottles.cs` (the shelf's list) and `Bottle.cs`, `Brew.cs` (the brew's surface, its heat and shine), `MeshKit.cs` (builds meshes in code with what the print shaders need).
 - `StationDemo.cs`, `InputProbe.cs`, `TableDemo.cs`, `Tour.cs`, `TestKeys.cs`: test bots and aids.
 
 **The scene** is written by `Editor/LabSceneBuilder.cs` from `Models/LabRoom.fbx`: it places lights, walls, the player, and every code-built thing at a marker exported from Blender (`Door`, `Candle`, `Lectern`, `Table`, `Cauldron`, `Station_*`, `Plant_*`). To move something, change the marker in `tools/blender/unity/lab_room.py`, re-export, rebuild.
@@ -121,6 +127,10 @@ tools/unity/release.sh 0.6           # tests, then Windows zip and Android APK i
 - **The flame shader prints faces seen square-on as bare paper.** A flat lit window disappears; make lights round.
 - **IMGUI gets no input in a built player** here, because only the Input System package is active: `GUI.Button`, `GUI.Toggle`, `GUILayout.Button` and `GUI.BeginScrollView` draw and never fire. Never use them. Use `Ui.Button(rect, text)` (or a `Workplace`'s `Button`) and `Ui.BeginScroll` / `Ui.EndScroll`, which read the mouse and fingers from the Input System. Lay panels out by hand with `Rect`s; don't use `GUILayout`.
 - **A bot that calls a method proves the method, not the button.** 0.5 and 0.5.1 went out with every button drawn by `GUI.Button`, which by Unity's own manual cannot fire in such a player; the bots passed because they called what the buttons call. Both bots now click and tap buttons where they are drawn (`Click("Step back")`, through `Ui.Drawn`). A new panel needs one such click.
+- **Surface classes 6, 7 and 15 (snow, pine, sky) print in the outdoor navy.** Never use them for anything indoors (`MeshKit.Ink(tone, cls)`, `tag(...)` in Blender). Soil is 5 (floor), paper 2 or 14. The class list is at the top of `tools/blender/concepts/house_kit.py`.
+- **Models placed by code go in `Resources/Models/`**, where `ModelImport` keeps them readable (the game repaints their vertex colours). Pieces are found by name (`<Piece>__<Kind>`, `<Piece>__Anchor_<What>`); the contract is in each Blender script's docstring and `art/staging/<thing>/README.md`.
+- **The walker can be nudged** by the colliders it stands against after `Face` or `TestKeys.GoTo`. A bot that aims at something small should `Face` again from where the body ended up (see `InputProbe`).
+- **Never make a `GUIStyle` in `OnGUI`** (it runs several times a frame); add a variant to `Ui.Begin`. Every `OnGUI` behaviour sets `useGUILayout = false`.
 - **IMGUI rich text** knows `<b>`, `<i>` and `<size=N>` in pixels only. Call `Ui.Begin()` first in every `OnGUI` and use `Ui`'s styles.
 - **Statics survive a scene reload** ("wake at the last dusk" reloads the scene). Reset them in `Workplace.Forget` or re-init them in `Start`, as `Bottles.Init` does.
 - **`JsonUtility`** leaves missing arrays null: check before looping. It can't read a bare list or a dictionary.

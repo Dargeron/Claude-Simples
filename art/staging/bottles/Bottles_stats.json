@@ -1,0 +1,257 @@
+{
+ "Bottle0": {
+  "what": "squat round flask",
+  "objects": {
+   "Bottle0__Glass": 308,
+   "Bottle0__Ink": 92,
+   "Bottle0__Contents": 112
+  },
+  "tris": 512,
+  "height": 0.1384,
+  "footprint_radius": 0.0553,
+  "bounds_unity": [
+   [
+    -0.053,
+    0.0,
+    -0.0548
+   ],
+   [
+    0.052,
+    0.1384,
+    0.0506
+   ]
+  ],
+  "contents_unity_y": [
+   0.005,
+   0.058
+  ],
+  "label_unity": [
+   -0.0009,
+   0.0399,
+   -0.051
+  ]
+ },
+ "Bottle1": {
+  "what": "tall narrow phial",
+  "objects": {
+   "Bottle1__Glass": 240,
+   "Bottle1__Ink": 124,
+   "Bottle1__Contents": 72
+  },
+  "tris": 436,
+  "height": 0.1932,
+  "footprint_radius": 0.0238,
+  "bounds_unity": [
+   [
+    -0.0233,
+    0.0,
+    -0.023
+   ],
+   [
+    0.0199,
+    0.1932,
+    0.0223
+   ]
+  ],
+  "contents_unity_y": [
+   0.006,
+   0.098
+  ],
+  "label_unity": [
+   -0.0016,
+   0.0699,
+   -0.0201
+  ]
+ },
+ "Bottle2": {
+  "what": "square case bottle",
+  "objects": {
+   "Bottle2__Glass": 288,
+   "Bottle2__Ink": 176,
+   "Bottle2__Contents": 64
+  },
+  "tris": 528,
+  "height": 0.1605,
+  "footprint_radius": 0.0415,
+  "bounds_unity": [
+   [
+    -0.0346,
+    0.0,
+    -0.0331
+   ],
+   [
+    0.0306,
+    0.1605,
+    0.0323
+   ]
+  ],
+  "contents_unity_y": [
+   0.006,
+   0.075
+  ],
+  "label_unity": [
+   -0.0007,
+   0.0579,
+   -0.0313
+  ]
+ },
+ "Bottle3": {
+  "what": "gourd",
+  "objects": {
+   "Bottle3__Glass": 288,
+   "Bottle3__Ink": 138,
+   "Bottle3__Contents": 120
+  },
+  "tris": 546,
+  "height": 0.1888,
+  "footprint_radius": 0.0496,
+  "bounds_unity": [
+   [
+    -0.046,
+    0.0,
+    -0.0481
+   ],
+   [
+    0.0461,
+    0.1888,
+    0.0466
+   ]
+  ],
+  "contents_unity_y": [
+   0.005,
+   0.1
+  ],
+  "label_unity": [
+   0.0002,
+   0.0704,
+   -0.0354
+  ]
+ },
+ "Bottle4": {
+  "what": "pilgrim flask",
+  "objects": {
+   "Bottle4__Glass": 336,
+   "Bottle4__Ink": 112,
+   "Bottle4__Contents": 96
+  },
+  "tris": 544,
+  "height": 0.1587,
+  "footprint_radius": 0.0561,
+  "bounds_unity": [
+   [
+    -0.0554,
+    0.0,
+    -0.0285
+   ],
+   [
+    0.0561,
+    0.1587,
+    0.0285
+   ]
+  ],
+  "contents_unity_y": [
+   0.014,
+   0.078
+  ],
+  "label_unity": [
+   0.0006,
+   0.0599,
+   -0.0268
+  ]
+ },
+ "Bottle5": {
+  "what": "long-necked flask",
+  "objects": {
+   "Bottle5__Glass": 288,
+   "Bottle5__Ink": 132,
+   "Bottle5__Contents": 96
+  },
+  "tris": 516,
+  "height": 0.1997,
+  "footprint_radius": 0.0526,
+  "bounds_unity": [
+   [
+    -0.0484,
+    0.0,
+    -0.0483
+   ],
+   [
+    0.0526,
+    0.1997,
+    0.0487
+   ]
+  ],
+  "contents_unity_y": [
+   0.0045,
+   0.06
+  ],
+  "label_unity": [
+   0.0054,
+   0.1283,
+   -0.0143
+  ]
+ },
+ "Bottle6": {
+  "what": "stoneware jar",
+  "objects": {
+   "Bottle6__Ink": 478,
+   "Bottle6__Contents": 88
+  },
+  "tris": 566,
+  "height": 0.1222,
+  "footprint_radius": 0.0522,
+  "bounds_unity": [
+   [
+    -0.0453,
+    0.0,
+    -0.0503
+   ],
+   [
+    0.0444,
+    0.1222,
+    0.0457
+   ]
+  ],
+  "contents_unity_y": [
+   0.007,
+   0.064
+  ],
+  "label_unity": [
+   -0.0009,
+   0.0788,
+   -0.0356
+  ]
+ },
+ "Bottle7": {
+  "what": "onion bottle",
+  "objects": {
+   "Bottle7__Glass": 312,
+   "Bottle7__Ink": 124,
+   "Bottle7__Contents": 96
+  },
+  "tris": 532,
+  "height": 0.1523,
+  "footprint_radius": 0.0607,
+  "bounds_unity": [
+   [
+    -0.0577,
+    0.0,
+    -0.0602
+   ],
+   [
+    0.0558,
+    0.1523,
+    0.0566
+   ]
+  ],
+  "contents_unity_y": [
+   0.0055,
+   0.062
+  ],
+  "label_unity": [
+   -0.0011,
+   0.0367,
+   -0.0557
+  ]
+ }
+}

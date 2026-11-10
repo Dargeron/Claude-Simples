@@ -15,7 +15,7 @@ namespace Simples
 		public const int VigourMax = 5;            // ...and at most; at full vigour, kept well, it sets seed
 		public const float LikesDry = 0.3f, LikesMoist = 0.55f, LikesWet = 0.8f;   // how wet each plant wants its soil (0 dust, 1 standing water)
 		public const float WetTolerance = 0.15f;   // this near its liking, a plant is content: +1 vigour at dawn
-		public const float WetFar = 0.32f;         // this far off, it suffers: -1 vigour
+		public const float WetFar = 0.45f;         // this far off, it suffers: -1 vigour (one forgotten night only makes a plant thirsty)
 		public const float DryPerDay = 0.35f;      // the soil dries this much between nights
 		public const float SproutWet = 0.12f;      // a sown seed comes up at dawn only if its soil is at least this wet
 		public const float PourPerSecond = 0.3f;   // the can wets a pot this fast...

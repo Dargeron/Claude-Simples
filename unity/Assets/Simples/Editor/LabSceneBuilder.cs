@@ -340,6 +340,7 @@ namespace Simples.EditorTools
 			game.ink = mats["Ink"];
 			game.metal = mats["Metal"];
 			game.living = mats["Living"];
+			game.glass = mats["Glass"];
 			// finished bottles line up on the dresser by the door
 			game.shelfStart = B(0.02f, -3.56f, 1.2f);
 			game.shelfStep = B(0.13f, 0f, 0f);

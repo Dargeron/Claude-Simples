@@ -65,9 +65,9 @@ namespace Simples
 			"The children up there call me Mother, as children will. The house is yours now, and so is the lane.\n\n" +
 			"They will come at night, because by day they are ashamed. Listen for what they need; it is not always what they ask for. " +
 			"One bottle each. In the morning you will hear what you did.\n\n" +
-			"The plants give two cuttings a night; I have left a third on each for your first. The candle by the door is your clock: it burns a notch each time you work a station " +
-			"or the cauldron, and when it is out, so is the night. Snuff it when you are done.\n\n" +
-			"My book is on the lectern in the corner. Half of what is in it is true.\n\n" +
+			"The plants on the bench give what their strength allows, three cuttings each tonight; water them before you sleep, each to its own liking, and they will give more. " +
+			"The candle by the door is your clock: it burns a notch each time you work a station or the cauldron, and when it is out, so is the night. Snuff it when you are done.\n\n" +
+			"I have hung paper tags on things, in the order I would do them. My book is on the lectern in the corner. Half of what is in it is true.\n\n" +
 			"<i>E.W.</i>";
 
 		void Awake()

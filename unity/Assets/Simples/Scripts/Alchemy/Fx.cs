@@ -32,7 +32,7 @@ namespace Simples.Alchemy
 			if (meshes.TryGetValue(kind, out var m))
 				return m;
 			MeshKit k;
-			switch (kind)
+			switch (kind.StartsWith("glint") ? "glint" : kind)
 			{
 				case "steam":
 					k = new MeshKit(Matrix4x4.identity).Paint(MeshKit.Ink(0.93f, 2), MeshKit.Uv.None);
@@ -50,6 +50,10 @@ namespace Simples.Alchemy
 					k = new MeshKit(Matrix4x4.identity).Paint(new Color(0.8f, 0.62f, 0.3f), MeshKit.Uv.None);
 					k.Cylinder(new Vector3(0, -0.06f, 0), 0.5f, 0.12f, 20, -1f, true, Quaternion.Euler(90f, 0, 0));
 					break;
+				case "glint":
+					k = new MeshKit(Matrix4x4.identity).Paint(new Color(c.r, c.g, c.b, 1f), MeshKit.Uv.None);
+					k.Box(Vector3.zero, new Vector3(0.6f, 0.6f, 0.6f), Quaternion.Euler(45f, 45f, 0f));
+					break;
 				default:   // a drop, coloured per use
 					k = new MeshKit(Matrix4x4.identity).Paint(new Color(c.r, c.g, c.b, 0.5f), MeshKit.Uv.None);
 					k.Sphere(Vector3.zero, 0.5f, 4, 6);
@@ -62,7 +66,7 @@ namespace Simples.Alchemy
 
 		Bit Get(string kind, Color c, Material mat)
 		{
-			string key = kind == "drop" ? "drop" + ColorUtility.ToHtmlStringRGB(c) : kind;
+			string key = kind == "drop" || kind == "glint" ? kind + ColorUtility.ToHtmlStringRGB(c) : kind;
 			if (!idle.TryGetValue(key, out var stack))
 				idle[key] = stack = new Stack<Bit>();
 			Bit b;
@@ -73,7 +77,7 @@ namespace Simples.Alchemy
 				var go = new GameObject(key);
 				go.transform.SetParent(transform, false);
 				b = new Bit { t = go.transform, f = go.AddComponent<MeshFilter>(), r = go.AddComponent<MeshRenderer>() };
-				b.f.sharedMesh = MeshFor(key, c);
+				b.f.sharedMesh = MeshFor(key.StartsWith("glint") ? "glint" + key.Substring(5) : key, c);
 				b.r.sharedMaterial = mat;
 				b.r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 				b.r.receiveShadows = false;
@@ -162,6 +166,25 @@ namespace Simples.Alchemy
 				b.grow = -0.4f;
 				b.life = Random.Range(0.4f, 0.7f);
 				b.gravity = 3.2f;
+			}
+		}
+
+		/// Glints of a colour rising slowly and turning: a potion found for the first time.
+		public static void Glints(Vector3 at, Color c, int n = 24, float spread = 0.3f)
+		{
+			if (living == null) return;
+			c = new Color(Mathf.Round(c.r * 8f) / 8f, Mathf.Round(c.g * 8f) / 8f, Mathf.Round(c.b * 8f) / 8f);
+			for (int i = 0; i < n; i++)
+			{
+				var b = I.Get("glint", c, living);
+				var d = Random.insideUnitCircle * spread;
+				b.t.position = at + new Vector3(d.x, 0f, d.y);
+				b.vel = new Vector3(d.x * 0.3f, Random.Range(0.25f, 0.6f), d.y * 0.3f);
+				b.spin = new Vector3(Random.Range(-200f, 200f), Random.Range(-200f, 200f), 0f);
+				b.size = Random.Range(0.012f, 0.022f);
+				b.grow = -0.5f;
+				b.life = Random.Range(1.2f, 2.2f);
+				b.gravity = -0.05f;
 			}
 		}
 
