@@ -179,6 +179,13 @@ namespace Simples
 
 		/// For the tests: answer whoever is at the hatch as the buttons would.
 		public Night.Visit Talking => talking;
+		public void TalkTo(Night.Visit v)
+		{
+			talking = v;
+			v.heard = true;
+			choosing = false;
+			confirmBottle = -2;
+		}
 		public void Give(int bottle)
 		{
 			var v = talking;

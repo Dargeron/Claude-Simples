@@ -479,9 +479,12 @@ namespace Simples
 			GUI.Label(new Rect(r.x + u * 1.5f, r.y + u * 3.1f, r.width - u * 3, u * 2.2f), "<i>" + Dusk[Mathf.Clamp(n, 1, Dusk.Length - 1)] + "</i>", Ui.centre);
 			if (first)
 				GUI.Label(new Rect(r.x + u * 2f, r.y + u * 5.6f, r.width - u * 4, r.height - u * 8.4f), Letter, Ui.label);
-			if (GUI.Button(new Rect(r.center.x - u * 4, r.yMax - u * 2.5f, u * 8, u * 1.7f), first ? "Light the candle" : "Light the candle", Ui.button))
+			if (GUI.Button(new Rect(r.center.x - u * 4, r.yMax - u * 2.5f, u * 8, u * 1.7f), "Light the candle", Ui.button))
 			{
 				Sfx.Play("page", 0.6f);
+				// the night begins where the candle was lit: by the door
+				if (walker != null)
+					TestKeys.GoTo(walker, 6);
 				SetPhase(Phase.Night);
 				nightBegan = Time.time;
 			}

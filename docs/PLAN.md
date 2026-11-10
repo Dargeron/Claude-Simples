@@ -19,36 +19,39 @@ What's missing (the whole reason to play):
 ## Tonight's steps
 
 **A. Ground** (so everything after is faster)
-- [ ] A1. Build and test scripts into `tools/unity/` (they were in a scratch folder).
-- [ ] A2. `docs/DIRECTION.md`: the game's rules as decided tonight.
+- [x] A1. Build and test scripts into `tools/unity/` (they were in a scratch folder).
+- [x] A2. `docs/DIRECTION.md`: the game's rules as decided tonight.
 
 **B. The night** (the game loop)
-- [ ] B1. Game state: night number, silver, goodwill, reputation, flags; one rules file; save and continue.
-- [ ] B2. Scarcity: each plant bears a few parts a night; the night candle burns a notch per station use and brew; snuff it to sleep.
-- [ ] B3. The door: a hatch in the front door, the snow lane and far village lights outside, a caller's figure with a lantern.
-- [ ] B4. Callers: knock, speak, wait; hand over a bottle or send them away.
-- [ ] B5. Dawn: a note under the door for each caller (what your answer did), silver / goodwill / reputation, the tithe; the torches if goodwill runs out; begin again or wake at the last dusk.
+- [x] B1. Game state: night number, silver, goodwill, reputation, flags; one rules file; save and continue.
+- [x] B2. Scarcity: each plant bears a few parts a night; the night candle burns a notch per station use and brew; snuff it to sleep.
+- [x] B3. The door: a hatch in the front door, the snow lane and far village lights outside, a caller's figure with a lantern.
+- [x] B4. Callers: knock, speak, wait; hand over a bottle or send them away.
+- [x] B5. Dawn: a note under the door for each caller (what your answer did), silver / goodwill / reputation, the tithe; the torches if goodwill runs out; begin again or wake at the last dusk.
 
 **C. The people** (content)
-- [ ] C1. The request format and five callers written as the pattern (`unity/Assets/Simples/Data/requests.json`).
-- [ ] C2. Five nights of callers with story threads between them; every caller answers to every minor potion, to a useless brew, and to a shut door.
+- [x] C1. The request format and five callers written as the pattern (`unity/Assets/Simples/Data/requests.json`).
+- [x] C2. Five nights of callers with story threads between them; every caller answers to every minor potion, to a useless brew, and to a shut door.
 
 **D. Finding potions**
-- [ ] D1. E.W.'s grimoire on the lectern: lore for the eight minor branches (some of it wrong), three starter recipes.
-- [ ] D2. Proofs: every Ingredient once made leaves a tin proof in the Table's drawer, to plan with for free.
-- [ ] D3. Incense: burn a cone on a square; the smoke gathers where a potion lies within the nine squares. The pedlar sells cones.
+- [x] D1. E.W.'s grimoire on the lectern: lore for the eight minor branches (some of it wrong), three starter recipes.
+- [x] D2. Proofs: every Ingredient once made leaves a tin proof in the Table's drawer, to plan with for free.
+- [x] D3. Incense: burn a cone on a square; the smoke gathers where a potion lies within the nine squares. The pedlar sells cones.
 
 **E. Feel**
-- [ ] E1. Sound: fire, the brew by its heat, the stations, knocks, pages, coins, a winter night, music.
-- [ ] E2. An old-style serif face on every panel; a title page.
-- [ ] E3. The room's values: calm paper walls, dark beams and floor.
+- [x] E1. Sound: fire, the brew by its heat, the stations, knocks, pages, coins, a winter night, music.
+- [x] E2. An old-style serif face on every panel; a title page.
+- [x] E3. The room's values: calm paper walls, dark beams and floor.
 - [ ] E4. Callers' woodcut portraits (Vertex), if time allows.
 
 **F. Proof and handoff**
-- [ ] F1. `-nightdemo`: a bot plays two nights through real game paths; the input probe covers the door.
+- [x] F1. `-nightdemo`: a bot plays two nights through real game paths; the input probe covers the door.
 - [ ] F2. Windows build and Android APK, 0.5.
 - [ ] F3. `CLAUDE.md` rewritten Unity-first; `docs/ROADMAP.md` with a week of work cut into tasks a smaller model can do; `docs/STATUS.md`.
 - [ ] F4. Morning summary to Albert.
 
 ## Log (UTC)
 - **23:40** Plan written after reading every doc, the data and the code.
+- **00:00** The night loop built and running on its first compile: title, dusk, callers at the hatch, the candle, dawn's notes, the torches, the epilogue; the book, proofs, incense; one look for every panel; sounds. `-nightdemo` passes 22 of 24 checks (the two misses were only missing content).
+- **00:10** The container restarted mid-run (nothing lost). Three writers delivered 21 callers; with Tobin and Brother Anselm that is 23 callers and 361 endings over five nights. `tools/story_sim.py` finds no holes in any path. News lines and the epilogue written. Tone settings changed for the big room.
+- **00:26** Added: a cup of Truth at the hatch, portraits beside the caller's words (being made), a pause page, the night starting at the candle by the door, the caller's ask in the HUD. `-nightdemo` and `-inputprobe` pass every check.

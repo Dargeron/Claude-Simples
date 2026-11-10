@@ -33,7 +33,7 @@ namespace Simples
 			string door = "";
 			if (night != null)
 				foreach (var v in night.AtDoor())
-					door += (door.Length > 0 ? ";  " : "At the door: ") + (v.heard ? v.caller.name + " (waiting)" : "somebody knocking");
+					door += (door.Length > 0 ? "\n" : "") + (v.heard ? "Waiting at the door: " + v.caller.name.Split(',')[0] + ". " + v.caller.asks : "Somebody is knocking at the door.");
 			if (door.Length > 0)
 				sb.Append(sb.Length == 0 ? "" : "\n").Append(door);
 			bool fresh = Time.time - Pouch.newsTime < 7f && !string.IsNullOrEmpty(Pouch.news);

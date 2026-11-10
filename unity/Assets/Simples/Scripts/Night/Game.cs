@@ -137,6 +137,8 @@ namespace Simples
 			if (candle < notches)
 				return false;
 			candle -= notches;
+			if (candle == 0)
+				Alchemy.Pouch.News("The candle has burnt out. Nothing more can be made tonight: snuff it by the door, and sleep.");
 			Touch();
 			return true;
 		}

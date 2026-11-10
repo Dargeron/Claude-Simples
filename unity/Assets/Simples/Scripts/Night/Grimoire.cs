@@ -16,6 +16,7 @@ namespace Simples
 	{
 		public Material ink;
 		int spread;
+		public int Spread => spread;
 
 		public static readonly string[] Pages =
 		{

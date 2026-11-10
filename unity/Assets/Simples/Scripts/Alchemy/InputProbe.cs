@@ -207,6 +207,38 @@ namespace Simples.Alchemy
 			yield return Press(Key.Escape);
 			yield return Settle();
 
+			// 6b. the door, the candle and the book, by keys
+			var door = FindAnyObjectByType<Door>();
+			walker.Face(Floor(door.transform.position - door.transform.forward * 1.3f), door.transform.position + Vector3.up * 1.2f);
+			yield return Frames(3);
+			yield return Press(Key.E);
+			yield return Settle();
+			Check("E opens the door's hatch", Workplace.Current == door);
+			yield return Shot("6_door");
+			yield return Press(Key.Escape);
+			yield return Settle();
+			Check("Esc shuts it", Workplace.Current == null);
+			var candle = FindAnyObjectByType<Candle>();
+			walker.Face(Floor(candle.transform.position + candle.transform.forward * 1.1f), candle.transform.position + Vector3.up * 0.1f);
+			yield return Frames(3);
+			yield return Press(Key.E);
+			yield return Settle();
+			Check("E looks at the night candle", Workplace.Current == candle);
+			yield return Press(Key.Escape);
+			yield return Settle();
+			var book = FindAnyObjectByType<Grimoire>();
+			walker.Face(Floor(book.transform.position + book.transform.forward * 1.1f), book.transform.position + Vector3.up * 1.0f);
+			yield return Frames(3);
+			yield return Press(Key.E);
+			yield return Settle();
+			Check("E opens E.W.'s book", Workplace.Current == book);
+			yield return Press(Key.RightArrow);
+			Check("the right arrow turns the page", book.Spread == 1);
+			yield return Shot("7_book");
+			yield return Press(Key.Escape);
+			yield return Settle();
+			Check("Esc closes the book", Workplace.Current == null);
+
 			// 7. a touch screen, as on the tablet: tap to harvest, tap to use, a finger to play
 			touch = InputSystem.AddDevice<Touchscreen>("ProbeTouch");
 			Vector2 mid = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
@@ -227,6 +259,8 @@ namespace Simples.Alchemy
 			Debug.Log("InputProbe: " + (failures == 0 ? "all checks passed" : failures + " checks FAILED"));
 			Application.Quit();
 		}
+
+		static Vector3 Floor(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
 		void Check(string what, bool ok)
 		{

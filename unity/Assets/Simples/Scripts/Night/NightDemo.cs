@@ -96,6 +96,7 @@ namespace Simples
 			// hand it over; then the second caller, sent away
 			door.Enter();
 			yield return new WaitForSeconds(1.2f);
+			door.TalkTo(night.tonight[0]);
 			door.Give(0);
 			yield return new WaitForSeconds(1.0f);
 			yield return Shot("given");
@@ -105,6 +106,11 @@ namespace Simples
 			if (callers > 1)
 				Check("the second caller has knocked (three notches burnt)", night.AtDoor().Count == 1);
 			yield return new WaitForSeconds(1.5f);
+			// a cup of Truth first: they say what they were keeping back
+			Bottles.Add("Truth", false);
+			door.OfferTruth();
+			yield return new WaitForSeconds(0.4f);
+			Check("a cup of Truth is poured, and spent", door.Talking != null && door.Talking.toldTruth && Bottles.List.Count == 0);
 			yield return Shot("second");
 			if (door.Talking != null)
 				door.Give(-1);
