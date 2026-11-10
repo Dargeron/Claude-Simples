@@ -20,6 +20,7 @@ keeps the details of how the look is made, the builds, and the Android notes.
 | 0.5 and 0.5.1-witchs-night | 10 Nov 2026 | The game: five nights of callers at the door, the candle, dawn's notes, silver and goodwill, E.W.'s book, proofs and incense, portraits, sound. 0.5.1 adds: a clean house on "begin again", chalk marks, callers walking up the lane, incense smoke, a third cutting on the first night. |
 | 0.5.2-witchs-night | 10 Nov 2026 | The first of the three that can be played: 0.5 and 0.5.1 drew their buttons with `GUI.Button`, which gets no input in a built player here. Buttons and scrolling now read the Input System (`Ui.Button`, `Ui.BeginScroll`); the bot clicks and taps real buttons. |
 | 0.5.3-witchs-night | 10 Nov 2026 | The night bot presses the real buttons of a night. A double click can't hand a bottle over; the pause page says how to move. |
+| 0.6-craft | 11 Nov 2026 | "The Craft", after Iron Nest: the garden (vigour, watering, seeds, ash, greenfly), machines read by eye (no bars), the cauldron worked by hand, E.W.'s first lesson, and the stations, plants, bottles, Table and cauldron tools modelled in Blender. Leaner code (one look-ray, 7 shadow maps instead of 18). |
 
 For a new build: bump `bundleVersion` (twice) and `bundleVersionCode` in
 `Assets/Simples/Editor/BuildPlayer.cs`, run `tools/unity/release.sh <version>`,
