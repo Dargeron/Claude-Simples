@@ -1,0 +1,12 @@
+NOPOSE="Do not copy the pose of the reference portrait: no hand holding a lantern in the bottom corner; no hands and no lantern in the picture (the light comes from out of sight below)."
+EXTRA={
+ ('pedlar',2): "His hat is a medieval pilgrim's hat: a low round crown and a broad floppy brim, no crease and no hat band (not a fedora). A small lantern hangs from the top of his staff beside his head. No buckles. Do not copy the pose of the reference portrait: no hand holding a lantern in the bottom corner.",
+ ('wenna',2): "She is young, twenty-two, slim-faced, with a sharp intelligent look, one eyebrow slightly raised. Her head-dress is a close-fitting white linen coif with a narrow band under the chin and a little hair showing at the temples, a servant in a great house, not a nun. "+NOPOSE,
+ ('agnes_child',2): "She is clearly a small CHILD of ten: a child's face with big eyes, a short nose, thin cheeks, a small chin, narrow little shoulders, her head sitting lower in the hatch opening than an adult's would.",
+ ('isolde',2): "The veil across her nose, mouth and chin is fine PALE cloth: bare cream paper with only a few thin fold lines, not dark, not striped. Under her dark hood a fine jewelled circlet or hair net shows. "+NOPOSE,
+ ('jory',2): "He wears a collarless medieval wool tunic, loosely laced at the neck: no buttons and no shirt collar. The small hatchet hangs low in his fist at the very bottom edge. No lantern.",
+ ('bailiff',2): "His hat is medieval: a round soft felt cap with a rolled, upturned fur brim; no creased crown, no hat band, not a fedora and not a trilby. "+NOPOSE,
+ ('ellen',2): "Her hazel walking stick is held up beside her face so that its handle shows clearly: the top of the stick is whittled into a carved knob handle cut with small notched patterns.",
+ ('priest',2): "He holds the lantern UP at head height beside his face in a raised hand, so its light falls on one side of his face. He is lean, in his fifties, with grey stubble and tired eyes. He wears a plain dark medieval wool gown with a hood lying on his shoulders: no modern clerical collar and no buttons. Do not copy the pose of the reference portrait: no lantern in the bottom corner.",
+ ('agnes_child',3): "She is a LITTLE GIRL of ten, small and thin: a round child's forehead, big eyes set low in the face, a short nose, a small mouth and chin, a thin child's neck and tiny narrow shoulders; the top of her head reaches only two-thirds of the way up the hatch opening, with dark night above her. No hands in the picture.",
+}
