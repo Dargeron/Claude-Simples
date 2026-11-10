@@ -479,6 +479,37 @@ namespace Simples.Alchemy
 			k.Make("Ash " + AlchemyData.SquareName(sq), built, living, false);
 		}
 
+		/// Incense smoke: pale puffs rise from the square it burns on. If something lies near they
+		/// lean over and gather on it; if not they thin away.
+		IEnumerator Smoke(Vector2Int from, Vector2Int? to)
+		{
+			var puffs = new List<Transform>();
+			Vector3 a = MapToLocal(AlchemyData.SquareCentre(from)) + Vector3.up * 0.004f;
+			Vector3 b = to.HasValue ? MapToLocal(AlchemyData.SquareCentre(to.Value)) + Vector3.up * 0.004f : a;
+			for (int i = 0; i < 7; i++)
+			{
+				var k = new MeshKit(Matrix4x4.identity).Paint(new Color(0.95f, 0.93f, 0.88f, 1f), MeshKit.Uv.None);
+				k.Sphere(Vector3.zero, 0.006f, 5, 8);
+				var go = k.Make("Smoke", transform, living, false);
+				go.transform.localPosition = a;
+				puffs.Add(go.transform);
+			}
+			for (float t = 0; t < 1f; t += Time.deltaTime / 2.4f)
+			{
+				for (int i = 0; i < puffs.Count; i++)
+				{
+					float s = Mathf.Clamp01(t * 1.4f - i * 0.06f);
+					float rise = Mathf.Sin(s * Mathf.PI) * (0.03f + 0.012f * i);
+					Vector3 sway = new Vector3(Mathf.Sin(t * 9f + i * 1.7f), 0, Mathf.Cos(t * 7f + i * 2.3f)) * 0.006f * (1f - s);
+					puffs[i].localPosition = Vector3.Lerp(a, b, s * s) + Vector3.up * rise + sway;
+					puffs[i].localScale = Vector3.one * (to.HasValue ? Mathf.Lerp(1.6f, 0.9f, s) : Mathf.Lerp(1.6f, 0f, s));
+				}
+				yield return null;
+			}
+			foreach (var p in puffs)
+				Destroy(p.gameObject);
+		}
+
 		readonly Dictionary<Vector2Int, GameObject> chalked = new Dictionary<Vector2Int, GameObject>();
 		static readonly string[] ChalkName = { "", "a tick", "a query", "a cross" };
 
@@ -543,6 +574,7 @@ namespace Simples.Alchemy
 					if (AlchemyData.PotionAt(q) != null)
 					{
 						Night.Hint(q);
+						StartCoroutine(Smoke(sq, q));
 						return q;
 					}
 				}
@@ -550,6 +582,7 @@ namespace Simples.Alchemy
 			if (!Game.S.misses.Contains(key))
 				Game.S.misses.Add(key);
 			MarkMiss(sq);
+			StartCoroutine(Smoke(sq, null));
 			return null;
 		}
 	}

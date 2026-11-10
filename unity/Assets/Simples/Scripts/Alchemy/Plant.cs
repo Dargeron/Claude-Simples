@@ -17,7 +17,7 @@ namespace Simples.Alchemy
 
 		AlchemyData.Plant data;
 		Transform part, leaves;
-		int parts = Rules.PartsPerNight;     // cuttings left tonight; they regrow at dusk
+		int parts = Rules.PartsPerNight;     // cuttings left tonight; they regrow at dusk (Game.PartsTonight)
 		bool looking;
 		bool Growing => !fromSeed || Game.S.seeds.Contains(plantName);
 
@@ -190,7 +190,7 @@ namespace Simples.Alchemy
 		/// Dusk: the plant has grown its cuttings back.
 		public void Regrow()
 		{
-			parts = Rules.PartsPerNight;
+			parts = Game.PartsTonight;
 			Refresh();
 		}
 
@@ -209,7 +209,7 @@ namespace Simples.Alchemy
 				return;
 			leaves.gameObject.SetActive(Growing);
 			part.gameObject.SetActive(Growing && parts > 0);
-			part.localScale = Vector3.one * Mathf.Lerp(0.6f, 1f, parts / (float)Rules.PartsPerNight);
+			part.localScale = Vector3.one * Mathf.Lerp(0.6f, 1f, Mathf.Clamp01(parts / (float)Rules.PartsPerNight));
 		}
 
 		public void Harvest()

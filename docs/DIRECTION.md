@@ -17,7 +17,7 @@ You are the valley's new herbalist, alone in a crooked house in deep winter. By 
 
 | | |
 |---|---|
-| **Dusk** | The plants have grown back (2 cuttings each). The candle is whole (14 notches). The game saves. |
+| **Dusk** | The plants have grown back (2 cuttings each; 3 on the first night). The candle is whole (14 notches). The game saves. |
 | **Night** | Callers knock as the candle burns: the first at once, the next after 3 notches, the third after 6. Each waits at the door until dawn for one bottle. |
 | **The candle** | Burns one notch for each try at a station and each brew. Talking, cutting plants, reading and planning on the Table are free. At the candle you can also watch a notch burn (to bring the next knock), or snuff it. |
 | **Dawn** | Snuffing the candle ends the night. Each caller's ending is read out; silver, goodwill and reputation change; unanswered callers count as a shut door. |

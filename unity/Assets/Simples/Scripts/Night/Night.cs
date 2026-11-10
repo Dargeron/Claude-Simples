@@ -65,7 +65,7 @@ namespace Simples
 			"The children up there call me Mother, as children will. The house is yours now, and so is the lane.\n\n" +
 			"They will come at night, because by day they are ashamed. Listen for what they need; it is not always what they ask for. " +
 			"One bottle each. In the morning you will hear what you did.\n\n" +
-			"The plants give two cuttings a night. The candle by the door is your clock: it burns a notch each time you work a station " +
+			"The plants give two cuttings a night; I have left a third on each for your first. The candle by the door is your clock: it burns a notch each time you work a station " +
 			"or the cauldron, and when it is out, so is the night. Snuff it when you are done.\n\n" +
 			"My book is on the lectern in the corner. Half of what is in it is true.\n\n" +
 			"<i>E.W.</i>";
@@ -477,7 +477,7 @@ namespace Simples
 				Game.DeleteSave();
 				Reload("new");
 			}
-			GUI.Label(new Rect(r.x, r.yMax - u * 1.6f, r.width, u * 1.2f), "<i>a prototype  ·  0.5</i>", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter });
+			GUI.Label(new Rect(r.x, r.yMax - u * 1.6f, r.width, u * 1.2f), "<i>a prototype  ·  " + Application.version + "</i>", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter });
 		}
 
 		Texture2D titleArt;

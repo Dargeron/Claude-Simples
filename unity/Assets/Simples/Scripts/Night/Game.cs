@@ -10,6 +10,7 @@ namespace Simples
 	{
 		public const int LastNight = 5;            // the chapter's last night; the epilogue follows its dawn
 		public const int PartsPerNight = 2;        // what each plant bears, regrown at every dusk
+		public const int PartsFirstNight = 3;      // ...and on the first night, so one slip doesn't lock a beginner out
 		public const int CandleNotches = 14;       // the night's length: the candle burns one notch per...
 		public const int StationCost = 1;          // ...attempt at a path's station,
 		public const int BrewCost = 1;             // ...and brew at the cauldron
@@ -82,6 +83,9 @@ namespace Simples
 					if (Has(f)) return false;
 			return true;
 		}
+
+		/// Cuttings each plant bears tonight.
+		public static int PartsTonight => S.night <= 1 ? Rules.PartsFirstNight : Rules.PartsPerNight;
 
 		public static void Touch() => Changed?.Invoke();
 
