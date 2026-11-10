@@ -112,6 +112,43 @@ namespace Simples.Alchemy
 			Begin();
 		}
 
+		float nextLife;
+
+		protected override void Update()
+		{
+			base.Update();
+			Life();
+		}
+
+		/// Now and then, when one is near and not at work, the station shows it is alive: the coals settle
+		/// with a crackle and a spark, the crock's bubbles pop, the still drips, the aludel ticks as it cools.
+		void Life()
+		{
+			if (Time.time < nextLife || Cam == null || Busy)
+				return;
+			nextLife = Time.time + Random.Range(4f, 10f);
+			if ((Cam.transform.position - transform.position).sqrMagnitude > 3.5f * 3.5f)
+				return;
+			Vector3 at = transform.TransformPoint(Mouth);
+			switch (path)
+			{
+				case AlchemyData.Path.Calcination:
+				case AlchemyData.Path.Decoction:
+					Sfx.At(Random.value < 0.5f ? "crackle1" : "crackle3", at, 0.35f);
+					Fx.Sparks(transform.position + Vector3.up * 0.02f, 3, 0.5f);
+					break;
+				case AlchemyData.Path.Fermentation:
+					Sfx.At("plop", at, 0.2f);
+					break;
+				case AlchemyData.Path.Distillation:
+					Sfx.At("drip_2", at, 0.2f);
+					break;
+				case AlchemyData.Path.Sublimation:
+					Sfx.At("pendulum_tock", at, 0.25f);
+					break;
+			}
+		}
+
 		/// The modelled body of this station's apparatus (ApparatusKit), or null: then build the old shapes.
 		protected Transform Model(string piece, System.Collections.Generic.Dictionary<string, Vector3> anchors = null) => ApparatusKit.Attach(piece, transform, anchors);
 
