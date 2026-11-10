@@ -48,7 +48,7 @@ What's missing (the whole reason to play):
 - [x] F1. `-nightdemo`: a bot plays two nights through real game paths; the input probe covers the door.
 - [x] F2. Windows build and Android APK, 0.5.
 - [x] F3. `CLAUDE.md` rewritten Unity-first; `docs/ROADMAP.md` with a week of work cut into tasks a smaller model can do; `docs/STATUS.md`.
-- [ ] F4. Morning summary to Albert.
+- [x] F4. Morning summary to Albert.
 
 ## Log (UTC)
 - **23:40** Plan written after reading every doc, the data and the code.
@@ -59,3 +59,6 @@ What's missing (the whole reason to play):
 - **05:05** 0.5 built (Windows zip 48 MB, APK 45 MB) after both bots passed, and sent to Albert with screenshots. `CLAUDE.md` rewritten Unity-first; `docs/ROADMAP.md` and `docs/STATUS.md` written.
 - **05:15** Fixed: "begin again" kept the old life's bottles (the shelf's list is static). Added: chalk marks on the Table, callers walking up the lane, incense smoke, ink scroll bars, a third cutting on the first night. The bot now also wakes at the last dusk, plays to the last page and begins again. Building 0.5.1.
 - **05:35** Found the night's worst mistake before Albert did: every button was Unity's `GUI.Button`, and Unity sends IMGUI no input in a built player when only the Input System package is active. Both bots had passed because they call what the buttons call. Wrote `Ui.Button`, `Ui.BeginScroll` and `Ui.EndScroll` (mouse and any finger, read once a frame; a drag in a list scrolls and presses nothing), replaced every button and scrolling list, and taught the input probe to click and tap buttons where they are drawn. Both bots pass. Building 0.5.2.
+- **06:12** 0.5.2 built and sent (Windows zip 48 MB, APK 45 MB): `inputprobe` passes 42 checks, among them real clicks and taps on buttons, and a list scrolled by the wheel and by a finger. The first screenshot of the stations' list showed its level buttons cutting their own text off; they now say Easy, Medium, Hard under one line that explains them. Next: the night bot presses the buttons a player needs to get through a night.
+- **06:30** The night bot now gets through a night by clicking: it lights the candle, gives the bottle (and its screenshot shows the "give Tobin the bottle of Invisibility?" question for the first time), pours a cup of Truth, sends the second caller away, snuffs the candle, sleeps through the day, buys from the pedlar, turns the book's page, wakes at the last dusk and begins again, all through buttons. Its first run failed, usefully: it clicked where a button had been a frame before the panel laid itself out anew, so both bots now wait for a button to stand still. The question at the hatch can't be answered by a double click. The pause page says how to move. Both bots pass (41 and 42 checks). Building 0.5.3, the last of the night.
+

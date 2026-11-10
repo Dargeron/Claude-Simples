@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using Simples.Alchemy;
 
 namespace Simples
@@ -10,13 +12,18 @@ namespace Simples
 	/// hatch, three Ingredients made and brewed for the first caller, the second
 	/// sent away, the candle snuffed, the dawn notes, the second night with the
 	/// pedlar, the book, proofs and incense on the Table, a save and a load, and the
-	/// torches. It logs "NightDemo: ok ..." or "NightDemo: FAILED ..." for each
+	/// torches. The game's rules it tests by calling them; the buttons a player
+	/// must press to get through a night (lighting the candle, giving a bottle,
+	/// sending someone away, the pedlar's pack, snuffing the candle, the pages
+	/// between nights) it clicks where they are drawn, with a mouse of its own.
+	/// It logs "NightDemo: ok ..." or "NightDemo: FAILED ..." for each
 	/// check, takes screenshots (<prefix>_NN_*.png), and quits.
 	public class NightDemo : MonoBehaviour
 	{
 		string prefix;
 		int failures;
 		static int shots, pass;      // static: the bot goes on after the scene is loaded again
+		static Mouse mouse;          // the bot's own mouse, for clicking the real buttons
 
 		IEnumerator Start()
 		{
@@ -26,6 +33,9 @@ namespace Simples
 					prefix = a[i + 1];
 			if (prefix == null)
 				yield break;
+			TestKeys.ListenWithoutFocus();
+			if (mouse == null)
+				mouse = InputSystem.AddDevice<Mouse>("BotMouse");
 			if (pass == 1)
 			{
 				yield return AfterWaking();
@@ -56,10 +66,11 @@ namespace Simples
 			Debug.Log("NightDemo: tonight: " + string.Join(", ", night.tonight.Select(v => v.caller.id)));
 			yield return new WaitForSeconds(1.5f);
 			yield return Shot("letter");
-			night.TurnPage();
+			yield return Click("Light the candle");
+			Check("a click on Light the candle begins the night", night.phase == Night.Phase.Night);
 
 			// the first knock
-			yield return new WaitForSeconds(1.5f);
+			yield return new WaitForSeconds(4.5f);
 			Check("somebody knocks", night.AtDoor().Count == 1);
 			TestKeys.GoTo(walker, 6);
 			yield return new WaitForSeconds(0.6f);
@@ -108,7 +119,11 @@ namespace Simples
 			door.Enter();
 			yield return new WaitForSeconds(1.2f);
 			door.TalkTo(night.tonight[0]);
-			door.Give(0);
+			yield return Click("Give a bottle");
+			yield return Click(Bottles.Label(Bottles.List[0]));
+			yield return new WaitForSeconds(0.7f);
+			yield return Shot("giving");
+			yield return Click("Hand it over");
 			yield return new WaitForSeconds(1.0f);
 			yield return Shot("given");
 			Check("the bottle is gone from the dresser", Bottles.List.Count == 0);
@@ -119,12 +134,18 @@ namespace Simples
 			yield return new WaitForSeconds(1.5f);
 			// a cup of Truth first: they say what they were keeping back
 			Bottles.Add("Truth", false);
-			door.OfferTruth();
+			yield return Click("First, pour them a cup of Truth");
 			yield return new WaitForSeconds(0.4f);
 			Check("a cup of Truth is poured, and spent", door.Talking != null && door.Talking.toldTruth && Bottles.List.Count == 0);
 			yield return Shot("second");
 			if (door.Talking != null)
-				door.Give(-1);
+			{
+				var sent = door.Talking;
+				yield return Click("Send them away with nothing");
+				yield return new WaitForSeconds(0.7f);
+				yield return Click("Shut the hatch");
+				Check("two clicks send the second caller away", sent.state == Night.State.Answered);
+			}
 			door.Exit();
 			yield return new WaitForSeconds(0.9f);
 
@@ -133,21 +154,22 @@ namespace Simples
 			yield return new WaitForSeconds(1.0f);
 			yield return Shot("candle");
 			int silver = Game.S.silver;
-			candle.Snuff();
+			yield return Click("Snuff it, and sleep till dawn");
+			yield return Click("Yes: snuff it, and sleep");
 			yield return new WaitForSeconds(1.6f);
 			Check("dawn brings a note for each caller, and the lane's mood", night.phase == Night.Phase.Dawn && night.NoteCount >= callers + 1);
 			Debug.Log("NightDemo: dawn: " + night.NotesText());
 			if (first == "tobin")
 				Check("Tobin paid, and the cowherd hanged", Game.S.silver == silver + 2 && Game.Has("cowherd_hanged"));
 			yield return Shot("dawn");
-			night.TurnPage();
+			yield return Click("Sleep through the day");
 			yield return new WaitForSeconds(0.5f);
 
 			// the second night: regrown, relit, saved; the pedlar
 			Check("the second night begins", night.phase == Night.Phase.Dusk && Game.S.night == 2 && Game.candle == Rules.CandleNotches);
 			Check("the game was saved at dusk", Game.HasSave);
 			yield return Shot("dusk2");
-			night.TurnPage();
+			yield return Click("Light the candle");
 			Game.Burn(2);
 			yield return new WaitForSeconds(4.5f);
 			var pedlar = night.tonight.Find(v => v.caller.IsPedlar);
@@ -163,8 +185,10 @@ namespace Simples
 				int cones = Game.S.incense;
 				Game.S.silver = 10;
 				var cone = pedlar.caller.wares.First(w => w.item == "incense");
-				Check("incense can be bought", night.Buy(cone) && Game.S.incense == cones + 1 && Game.S.silver == 10 - cone.price);
-				door.Give(-1);
+				yield return Click(cone.text + ":");
+				Check("a click buys a cone of incense", Game.S.incense == cones + 1 && Game.S.silver == 10 - cone.price);
+				yield return Click("Nothing more tonight");
+				Check("and a click sends the pedlar on", pedlar.state == Night.State.Answered);
 				door.Exit();
 				yield return new WaitForSeconds(0.9f);
 			}
@@ -173,6 +197,8 @@ namespace Simples
 			book.Enter();
 			yield return new WaitForSeconds(1.0f);
 			yield return Shot("book");
+			yield return Click("Turn on");
+			Check("a click turns the book's page", book.Spread == 1);
 			book.Exit();
 			yield return new WaitForSeconds(0.9f);
 
@@ -211,6 +237,11 @@ namespace Simples
 			// "wake at the last dusk": the scene loads again and the bot goes on in AfterWaking
 			pass = 1;
 			firstFailures = failures;
+			yield return Click("Wake at the last dusk, and choose again");
+			// the click loads the scene again, and this ends with it; if it is still here, the click did nothing
+			yield return new WaitForSeconds(1f);
+			Check("a click on Wake at the last dusk loads the save", false);
+			firstFailures = failures;
 			night.WakeAtLastDusk();
 		}
 		static int firstFailures;
@@ -226,7 +257,7 @@ namespace Simples
 			var candle = FindAnyObjectByType<Candle>();
 			Check("waking at the last dusk brings back the second night", night.phase == Night.Phase.Dusk && Game.S.night == 2 && Game.S.silver == 77 && Game.S.goodwill > 0);
 			Check("the Table kept its marks", table.found.Contains(new Vector2Int(16, 19)) && Game.S.hints.Contains("Q9") && Game.S.proofs.Count == 3);
-			night.TurnPage();
+			yield return Click("Light the candle");
 			yield return new WaitForSeconds(0.6f);
 			Check("the night goes on, the walker free", night.phase == Night.Phase.Night && GetComponent<FirstPersonWalker>().enabled);
 
@@ -271,6 +302,10 @@ namespace Simples
 			Bottles.Add("Sleep", false, false);
 			pass = 2;
 			firstFailures = failures;
+			yield return Click("Begin again");
+			yield return new WaitForSeconds(1f);
+			Check("a click on Begin again begins again", false);
+			firstFailures = failures;
 			night.BeginAgain();
 		}
 
@@ -300,6 +335,50 @@ namespace Simples
 		{
 			if (!ok) failures++;
 			Debug.Log("NightDemo: " + (ok ? "ok    " : "FAILED ") + what);
+		}
+
+		/// Click a button where it is drawn, with the bot's own mouse: nothing is called on its behalf.
+		/// The text may be only the start of the button's.
+		IEnumerator Click(string text)
+		{
+			string key = null;
+			float t0 = Time.unscaledTime;
+			while (key == null && Time.unscaledTime - t0 < 8f)
+			{
+				foreach (var kv in Ui.Drawn)
+					if (Time.frameCount - kv.Value.frame <= 1 && (kv.Key == text || (key == null && kv.Key.StartsWith(text))))
+					{
+						key = kv.Key;
+						if (kv.Key == text)
+							break;
+					}
+				if (key == null)
+					yield return null;
+			}
+			if (key == null)
+			{
+				Check("the button \"" + text + "\" is on the screen", false);
+				yield break;
+			}
+			// a panel may be laying itself out anew (another caller, another page): wait until the button stands still
+			Rect r = Ui.Drawn[key].rect;
+			for (int i = 0; i < 30; i++)
+			{
+				yield return null;
+				yield return null;
+				var now = Ui.Drawn[key];
+				if (now.rect == r && Time.frameCount - now.frame <= 1)
+					break;
+				r = now.rect;
+			}
+			// GUI space has y down, the Input System's has y up
+			Vector2 at = new Vector2(r.center.x, Screen.height - r.center.y);
+			for (int i = 0; i < 3; i++)
+			{
+				InputSystem.QueueStateEvent(mouse, new MouseState { position = at }.WithButton(MouseButton.Left, i == 1));
+				yield return null;
+				yield return null;
+			}
 		}
 
 		IEnumerator Shot(string name)

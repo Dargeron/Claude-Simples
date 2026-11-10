@@ -360,8 +360,17 @@ namespace Simples.Alchemy
 				Check("the button \"" + text + "\" is on the screen", false);
 				yield break;
 			}
-			// GUI space has y down, the Input System's has y up
+			// a panel may be laying itself out anew: wait until the button stands still
 			Rect r = Ui.Drawn[text].rect;
+			for (int i = 0; i < 30; i++)
+			{
+				yield return Frames(2);
+				var now = Ui.Drawn[text];
+				if (now.rect == r && Time.frameCount - now.frame <= 1)
+					break;
+				r = now.rect;
+			}
+			// GUI space has y down, the Input System's has y up
 			Vector2 at = new Vector2(r.center.x, Screen.height - r.center.y);
 			if (byFinger)
 			{

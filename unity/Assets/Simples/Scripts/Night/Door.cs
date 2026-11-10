@@ -22,6 +22,7 @@ namespace Simples
 		GameObject figure;
 		Night.Visit shown, talking, confirm;
 		int confirmBottle = -2;              // -2: nothing asked; -1: send away; else a bottle's place on the shelf
+		float askedAt;                    // when "give this?" or "send away?" was asked
 		bool choosing;
 		string parting;
 		float partingAt = -99f;
@@ -354,8 +355,11 @@ namespace Simples
 			{
 				string q = confirmBottle >= 0 ? "Give " + who + " the bottle of " + Bottles.Label(Bottles.List[confirmBottle]) + "?" : "Send " + who + " away with nothing?";
 				GUI.Label(new Rect(bx, y, bw, u * 1.8f), "<i>" + q + "</i>", Ui.label);
+				// the question comes up under the pointer: a double click or a double tap must not answer it
+				GUI.enabled = Time.unscaledTime - askedAt > 0.45f;
 				if (Button(new Rect(bx, y + u * 2.1f, bw * 0.56f, u * 1.7f), confirmBottle >= 0 ? "Hand it over" : "Shut the hatch"))
 					Give(confirmBottle);
+				GUI.enabled = true;
 				if (Button(new Rect(bx + bw * 0.6f, y + u * 2.1f, bw * 0.4f, u * 1.7f), "Not yet"))
 					confirmBottle = -2;
 				return;
@@ -367,7 +371,10 @@ namespace Simples
 				for (int i = 0; i < n && y < r.yMax - u * 4f; i++)
 				{
 					if (Button(new Rect(bx, y, bw, u * 1.7f), Bottles.Label(Bottles.List[i])))
+					{
 						confirmBottle = i;
+						askedAt = Time.unscaledTime;
+					}
 					y += u * 2f;
 				}
 				if (n == 0)
@@ -379,7 +386,10 @@ namespace Simples
 			if (Button(new Rect(bx, y, bw, u * 1.7f), "Give a bottle"))
 				choosing = true;
 			if (Button(new Rect(bx, y + u * 2f, bw, u * 1.7f), "Send them away with nothing"))
+			{
 				confirmBottle = -1;
+				askedAt = Time.unscaledTime;
+			}
 			y += u * 4f;
 			if (CanOfferTruth)
 			{

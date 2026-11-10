@@ -570,7 +570,7 @@ namespace Simples
 		void PausedPage(float u)
 		{
 			Ui.Sheet(0.5f);
-			var r = Page(u, 18, 15.5f);
+			var r = Page(u, 20, 19f);
 			GUI.Label(new Rect(r.x, r.y + u * 0.9f, r.width, u * 2), "The night waits", Ui.big);
 			float y = r.y + u * 3.6f, x = r.center.x - u * 6.5f, w = u * 13f;
 			var kb = UnityEngine.InputSystem.Keyboard.current;
@@ -582,7 +582,12 @@ namespace Simples
 				Reload(null);
 			if (Ui.Button(new Rect(x, y + u * 6.9f, w, u * 1.8f), "Leave the game"))
 				Application.Quit();
-			GUI.Label(new Rect(r.x + u, r.yMax - u * 2.4f, r.width - 2 * u, u * 2f), "<i>The game is saved at each dusk. Leaving now, this night begins again.</i>", new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter });
+			var mid = new GUIStyle(Ui.small) { alignment = TextAnchor.MiddleCenter };
+			string how = Application.isMobilePlatform
+				? "A finger on the left half of the screen walks; on the right half it looks. Tap a thing to use it."
+				: "W, A, S, D or the arrows walk; the mouse looks; Shift hurries. E or a click uses what you look at. Esc steps back from it, and brings this page.";
+			GUI.Label(new Rect(r.x + u, y + u * 9.1f, r.width - 2 * u, u * 3.2f), how, mid);
+			GUI.Label(new Rect(r.x + u, r.yMax - u * 2.6f, r.width - 2 * u, u * 2f), "<i>The game is saved at each dusk. Leaving now, this night begins again.</i>", mid);
 		}
 
 		void EpiloguePage(float u, float age)

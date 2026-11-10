@@ -9,7 +9,7 @@ Read this first. Then, in order: `docs/STATUS.md` (where things stand), `docs/DI
 Albert (the owner) installs builds by hand on a Windows PC and an Android tablet. He directs; Claude builds.
 
 There are two games in this repo:
-- **`unity/`: the game.** All new work goes here. Current build: 0.5.2, "The Witch's Night".
+- **`unity/`: the game.** All new work goes here. Current build: 0.5.3, "The Witch's Night".
 - **`game/`: the earlier 2D game in Godot** (0.41, last released October 2026). It is kept as a reference for ideas and for its synthesised sounds. Don't develop it unless Albert asks. Its notes are at the end of this file.
 
 ### Design rules (keep them)
@@ -62,7 +62,7 @@ game/                       the Godot 2D game (reference)
 
 ```bash
 tools/unity/build.sh                 # rebuild the scene and the Linux test player (about 4 minutes): BUILD OK, or the errors
-tools/unity/run.sh nightdemo         # a bot plays the whole game's shape: about 40 checks, screenshots
+tools/unity/run.sh nightdemo         # a bot plays the whole game's shape, pressing the real buttons of a night: about 45 checks, screenshots
 tools/unity/run.sh inputprobe        # keyboard, mouse and touch events through the real input paths, buttons clicked where they are drawn: about 40 checks
 tools/unity/run.sh stationdemo       # harvest, the six stations, the cauldron, by bot
 python3 tools/check_callers.py       # the callers' files: format, names, coverage
@@ -72,7 +72,7 @@ tools/unity/release.sh 0.6           # tests, then Windows zip and Android APK i
 ```
 
 - **A change is done when `nightdemo` and `inputprobe` both print "all checks passed".** Output and screenshots go to `unity/Builds/test/<mode>/`. Look at the screenshots for anything visual.
-- **The bots:** `NightDemo` calls the game's own methods (it tests rules). `InputProbe` feeds events into the Input System (it tests that keys, clicks and taps reach things). A feature needs a check in one or both.
+- **The bots:** `NightDemo` plays the nights: it calls the game's own methods to test rules, and clicks the buttons a player must press to get through a night (light the candle, give a bottle, send someone away, buy from the pedlar, snuff the candle, the pages between nights) with a mouse of its own. `InputProbe` feeds keyboard, mouse and touch events into the Input System (it tests that keys, clicks, taps and drags reach things). Both have a `Click("button text")` helper. A feature needs a check in one or both, and a new button needs a real click.
 - **The look, quickly:** the editor can render poses without building a player (30 seconds):
   ```bash
   . tools/unity/common.sh
@@ -117,7 +117,7 @@ tools/unity/release.sh 0.6           # tests, then Windows zip and Android APK i
 - **The invisible walls are on the Ignore Raycast layer.** They stop the walker, not the eye. A new blocker on the default layer will make the thing behind it unusable (this hid the cauldron once).
 - **The flame shader prints faces seen square-on as bare paper.** A flat lit window disappears; make lights round.
 - **IMGUI gets no input in a built player** here, because only the Input System package is active: `GUI.Button`, `GUI.Toggle`, `GUILayout.Button` and `GUI.BeginScrollView` draw and never fire. Never use them. Use `Ui.Button(rect, text)` (or a `Workplace`'s `Button`) and `Ui.BeginScroll` / `Ui.EndScroll`, which read the mouse and fingers from the Input System. Lay panels out by hand with `Rect`s; don't use `GUILayout`.
-- **A bot that calls a method proves the method, not the button.** 0.5 and 0.5.1 went out with every button drawn by `GUI.Button`, which by Unity's own manual cannot fire in such a player; the bots passed because they called what the buttons call. `InputProbe` now clicks and taps buttons where they are drawn (`Click("Step back")`, through `Ui.Drawn`). A new panel needs one such click in the probe.
+- **A bot that calls a method proves the method, not the button.** 0.5 and 0.5.1 went out with every button drawn by `GUI.Button`, which by Unity's own manual cannot fire in such a player; the bots passed because they called what the buttons call. Both bots now click and tap buttons where they are drawn (`Click("Step back")`, through `Ui.Drawn`). A new panel needs one such click.
 - **IMGUI rich text** knows `<b>`, `<i>` and `<size=N>` in pixels only. Call `Ui.Begin()` first in every `OnGUI` and use `Ui`'s styles.
 - **Statics survive a scene reload** ("wake at the last dusk" reloads the scene). Reset them in `Workplace.Forget` or re-init them in `Start`, as `Bottles.Init` does.
 - **`JsonUtility`** leaves missing arrays null: check before looping. It can't read a bare list or a dictionary.
