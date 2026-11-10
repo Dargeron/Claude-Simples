@@ -13,6 +13,7 @@
 
 ## Track 0: after Albert plays (do these first, when he answers)
 
+- [ ] **0.0 Do the buttons answer? (S)** 0.5 and 0.5.1 drew every button with `GUI.Button`, which gets no input in a built player (see the gotcha in `CLAUDE.md`). 0.5.2 replaced them with `Ui.Button`, and the bot clicks and taps real buttons, but no person has pressed one on a real PC or tablet yet. Ask Albert first of all: does "Begin" work, does "Step back", does the dawn page scroll (wheel, drag, arrows)? If one doesn't, that is the only task until it does. The code is the last section of `Ui.cs`.
 - [ ] **0.1 Collect his notes** into `STATUS.md`, sorted into: broken, confusing, not fun, wanted. Fix "broken" at once.
 - [ ] **0.2 Tune the night's numbers (S).** All in `Rules` (`unity/Assets/Simples/Scripts/Night/Game.cs`): cuttings a night, candle notches, when callers knock, the tithe, prices. Change one number at a time and say why in the commit.
 - [ ] **0.3 Tune the minigames (M).** Each station's margins are in its own file (`Calcination.cs` and so on), keyed on `Hardness` (0 Easy, 0.5 Medium, 1 Hard). The cauldron's are in `CauldronGame.cs` (`band`, `drift`, `SetFor`). If he says one is too hard or too dull, change that one only.
@@ -20,6 +21,7 @@
 ## Track A: make what exists feel good
 
 - [ ] **A1. Hear it (S).** Nobody has listened to 0.5: it was made on a machine with no speakers. Play it with sound. For each sound that is too loud, too quiet, wrong or missing, fix it in the call (`Sfx.Play("name", volume)`). The sounds are in `Resources/Audio`; more can be made with `tools/sfx*.py` (see `CLAUDE.md`). Done when: a full night has no silence where something happens and nothing that hurts.
+- [ ] **A1b. A sound for buttons (S) (ask Albert).** Buttons are silent. Try `Sfx.Play("thunk", 0.2f)` where `Ui.Button` returns true; a page turn already sounds on the pages that call `Sfx.Play("page")`, so don't double those. Only Albert can say whether it's pleasant.
 - [ ] **A2. The stations' apparatus, modelled (L, one station at a time).** Today each station is built from boxes and cylinders in code (`Build()` in `Calcination.cs` and the rest). Model each properly in Blender, in the room's style, as part of `tools/blender/unity/lab_room.py` (see how the cauldron and the brazier are made there), and keep in code only the parts that move (the crucible, the lid, the flask, the pestle, the pot, the cloth). Order: the still, the aludel, the crock, the mortar, the furnace, the trammel. Done when: `tools/unity/run.sh stationdemo` still wins all six, and the screenshots look made, not placed.
 - [ ] **A3. A hand at the hatch (S).** Callers walk up the lane and away again (`Door.WalkUp`, `Door.WalkAway`). Let them reach a hand to the hatch's shelf when given a bottle, and show the bottle going. Figures are built in `CallerFigure.cs`.
 - [ ] **A4. Better figures (M).** `CallerFigure.Build` makes a cone, a head and a hat. Give each `head` and `carries` kind a truer shape (a real hood with a dark opening, a coif, a tonsure; a crook for Hob), and let `look` take an optional `"cloak"` tone. Check every caller at the hatch with `-nightdemo` screenshots.
@@ -63,8 +65,9 @@
 
 - [ ] **E1. Measure it on the tablet (S).** Nobody has run 0.5 on real hardware. Ask Albert for the frame rate feel on his tablet. If it's slow: the 18 shadow maps (see the warning in the player log), then `MobileResolution`.
 - [ ] **E2. Saving mid-night (M).** The game saves only at dusk; quitting mid-night replays the night. If Albert minds: save after every answer and every brew (`Night.Capture` then `Game.Save`), with `tonight`'s states added to `SaveData`.
-- [ ] **E3. Panels that aren't IMGUI (L).** Every panel is `OnGUI`. It's quick to write and fine for a prototype, but it can't animate and it draws text a little soft. Move to UI Toolkit one panel at a time, starting with the dawn page. `Ui.cs` is the one place styles live.
-- [ ] **E4. Keep the tests honest.** When you add a thing the player can do, add a check to `NightDemo.cs` (game rules) or `InputProbe.cs` (real input). A feature with no check will break silently.
+- [ ] **E3. Panels that aren't IMGUI (L).** Every panel is `OnGUI`, drawn by IMGUI, with the pointer read by `Ui` itself (IMGUI's own controls get no input here). It's quick to write and fine for a prototype, but it can't animate and it draws text a little soft. Move to UI Toolkit one panel at a time, starting with the dawn page. `Ui.cs` is the one place styles live. Until then: only `Ui.Button`, `Ui.BeginScroll` and `Ui.EndScroll`; never `GUI.Button`, `GUILayout` or `GUI.BeginScrollView`.
+- [ ] **E4. Keep the tests honest.** When you add a thing the player can do, add a check to `NightDemo.cs` (game rules) or `InputProbe.cs` (real input). A feature with no check will break silently. A new button needs a real click in the probe: `yield return Click("its text")`, then a check of what it did. Calling the method the button calls proves nothing about the button.
+- [ ] **E5. The same button text twice (S).** `Ui.Drawn` remembers where each button was last drawn by its text, so the probe can only click the last of several buttons with one text (the rows of a station's list all say "Medium"). If a test needs a particular row, give `Ui.Button` an optional `id` and key `Drawn` on it.
 
 ## Ideas, not yet tasks
 

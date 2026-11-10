@@ -18,8 +18,8 @@ namespace Simples.EditorTools
 			var android = UnityEditor.Build.NamedBuildTarget.Android;
 			PlayerSettings.companyName = "Karoteno";
 			PlayerSettings.productName = "Simples";
-			PlayerSettings.bundleVersion = "0.5.1-witchs-night";
-			PlayerSettings.Android.bundleVersionCode = 6;     // +1 for every APK given out
+			PlayerSettings.bundleVersion = "0.5.2-witchs-night";
+			PlayerSettings.Android.bundleVersionCode = 7;     // +1 for every APK given out
 			PlayerSettings.SetApplicationIdentifier(android, "org.karoteno.simples3d");
 			PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
 			PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -74,7 +74,7 @@ namespace Simples.EditorTools
 			string outPath = Arg("-out", "Builds/Windows/Simples.exe");
 			PlayerSettings.companyName = "Karoteno";
 			PlayerSettings.productName = "Simples";
-			PlayerSettings.bundleVersion = "0.5.1-witchs-night";
+			PlayerSettings.bundleVersion = "0.5.2-witchs-night";
 			PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
 			PlayerSettings.resizableWindow = true;
 			PlayerSettings.runInBackground = false;

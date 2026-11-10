@@ -245,6 +245,13 @@ namespace Simples
 					scroll.y -= Mathf.Sign(wheel) * U * 2.2f;
 				if (held && !pressed && screen.Contains(pressAt))
 					scroll.y += pointerWas.y - pointer.y;
+				// a page (dawn's notes, the thaw) also turns by the arrows and Page Up and Down
+				var kb = Keyboard.current;
+				if (Page && kb != null)
+				{
+					float k = (kb.downArrowKey.isPressed || kb.pageDownKey.isPressed ? 1f : 0f) - (kb.upArrowKey.isPressed || kb.pageUpKey.isPressed ? 1f : 0f);
+					scroll.y += k * U * 16f * Time.unscaledDeltaTime;
+				}
 			}
 			scroll.y = Mathf.Clamp(scroll.y, 0f, max);
 			scrollArea = area;

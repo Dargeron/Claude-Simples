@@ -4,28 +4,28 @@
 
 *Updated 2026-11-10, after the night Albert gave Claude (Fable) full leadership. What the game is: `docs/DIRECTION.md`. What to do next: `docs/ROADMAP.md`.*
 
-- **Build 0.5.1, "The Witch's Night"** (Windows zip and Android APK, 10 November; 0.5 was sent an hour earlier and differs only in small fixes). The prototype became a game:
+- **Build 0.5.2, "The Witch's Night"** (Windows zip and Android APK, 10 November). **Use 0.5.2, not 0.5 or 0.5.1:** those two drew every button with Unity's `GUI.Button`, which by Unity's manual gets no input in a built player when only the Input System package is active, so they very likely can't be played past the title page. 0.5.2 reads the mouse and fingers itself (`Ui.Button`, `Ui.BeginScroll`). The prototype became a game:
   - **The night.** A title page, then five nights. Callers knock at the door as the night candle burns. Each names a trouble and waits for one bottle. Snuffing the candle brings dawn, and a note for each caller says what the answer did.
   - **Stakes.** Silver (a number), goodwill and reputation (shown only as how the lane treats you), a tithe on the third dawn, the torches at goodwill 0, an epilogue after night 5. Saved at every dusk.
   - **Scarcity.** Two cuttings a plant a night; a 14-notch candle that burns one notch per station try and per brew.
   - **The people.** 23 callers with 361 endings, in threads that cross: the miller's cow, Agnes and Jory, the manor's marriage, Brother Anselm and the hag in Harrow Wood (who is Ellen Wray, the player's teacher), the bailiff's child, the sweating sickness in the low farms. Each has a woodcut portrait and a line they only say under Truth.
   - **Finding potions.** E.W.'s book on the lectern (three recipes, three rhymes, lore that is partly a square off); tin proofs to plan with; incense that searches nine squares; the player's own chalk marks on the Table; a pedlar who sells incense, seed for four more plants, and a trigon.
   - **Feel.** Every panel in IM Fell English on paper; sounds from the 2D game's synthesised set; calmer tones in the room; the snow lane and the village's lights through the hatch; a title picture.
-- **Tested by bots only.** `nightdemo` (the whole shape of the game, including waking at the last dusk and playing to the last page) and `inputprobe` (keys, mouse and touch through the real input paths) pass every check. `tools/story_sim.py` finds no holes in the story over 20,000 random playthroughs.
+- **Tested by bots only.** `nightdemo` (the whole shape of the game, including waking at the last dusk and playing to the last page) and `inputprobe` pass every check. Since 0.5.2 the probe clicks and taps the real buttons where they are drawn (a station's level, Step back, the pause page, the Table's tools, the cauldron's fire) and scrolls a list by wheel and by finger, through the Input System, as a device would. `tools/story_sim.py` finds no holes in the story over 20,000 random playthroughs.
 - **Not tested:** by a person; on a real PC, tablet, GPU or speaker. Nobody has heard it. Balance (how hard a night is) is a first guess.
-- **Albert has not played 0.4 or 0.5 yet.** His list of decisions to confirm is at the end of `docs/DIRECTION.md`.
+- **Albert has not played 0.4 or 0.5 yet.** His list of decisions to confirm is at the end of `docs/DIRECTION.md`. The first thing to learn from him is whether the buttons answer on his PC and his tablet (`ROADMAP.md`, task 0.0).
 
 ### Waiting on Albert
 
-- Playing 0.5, and the nine points at the end of `docs/DIRECTION.md`.
+- Playing 0.5.2, and the nine points at the end of `docs/DIRECTION.md`.
 - The open questions carried from before: should rim potions need more than three Ingredients (`REGIONS.md`); what the Store, Greenhouse and loft are for now that the game lives at the Lab's door.
 
-### Known rough edges in 0.5
+### Known rough edges in 0.5.2
 
 - The stations' apparatus and the callers' figures are simple shapes built in code.
 - Furniture can be walked through, except where an invisible box was added.
 - Quitting mid-night loses that night (the game saves at dusk).
-- The panels are IMGUI: no animation, text a little soft at some sizes.
+- The panels are IMGUI: no animation, text a little soft at some sizes. Buttons make no sound. A scrolling page has a thin thumb that shows where one is; it scrolls by the wheel, by dragging the page, or by the arrow keys, not by dragging the thumb.
 - The first night gives three cuttings a plant instead of two, so one failed minigame doesn't lock a beginner out of the book's first recipe. Whether that's enough is unknown.
 
 ## The Godot game (2D)

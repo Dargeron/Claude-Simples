@@ -54,7 +54,7 @@ namespace Simples.Alchemy
 			yield return Press(Key.E);
 			yield return Settle();
 			Check("E uses the furnace", Workplace.Current == calc);
-			yield return Click("Medium (1 for 1)");
+			yield return Click("Medium");
 			Check("a click on the Medium button begins the firing", calc.Playing);
 			yield return new WaitForSeconds(1.5f);
 			yield return Press(Key.Space);
@@ -277,7 +277,7 @@ namespace Simples.Alchemy
 			yield return Tap(mid);
 			yield return Settle();
 			Check("a tap uses the furnace", Workplace.Current == calc);
-			yield return Click("Medium (1 for 1)", true);
+			yield return Click("Medium", true);
 			Check("a tap on the Medium button begins the firing", calc.Playing);
 			yield return new WaitForSeconds(1.5f);
 			yield return Tap(new Vector2(Screen.width * 0.6f, Screen.height * 0.4f));
@@ -286,6 +286,43 @@ namespace Simples.Alchemy
 			yield return Click("Step back", true);
 			yield return Settle();
 			Check("a tap on Step back steps back", Workplace.Current == null);
+
+			// 8. a long list: the wheel scrolls it, a dragged finger scrolls it and presses nothing
+			foreach (var pl in AlchemyData.Plants)
+				Pouch.Add(pl.name);
+			int mandrakes = Pouch.Count("Mandrake");
+			TestKeys.GoTo(walker, 1);
+			yield return Frames(3);
+			yield return Tap(mid);
+			yield return Settle();
+			yield return Frames(3);
+			float u = Ui.U;
+			Vector2 inList = new Vector2(u * 8f, u * 7f);   // near the foot of the list (the Input System's y is up)
+			float y0 = ButtonY("Medium");
+			Point(inList, false, false);
+			yield return Frames(2);
+			InputSystem.QueueStateEvent(mouse, new MouseState { position = inList, scroll = new Vector2(0f, -120f) });
+			yield return Frames(2);
+			InputSystem.QueueStateEvent(mouse, new MouseState { position = inList });
+			yield return Frames(2);
+			float y1 = ButtonY("Medium");
+			Check("the wheel scrolls a long list", y1 < y0 - 1f);
+			yield return Shot("8_list");
+			touchId++;
+			InputSystem.QueueStateEvent(touch, new TouchState { touchId = touchId, phase = UnityEngine.InputSystem.TouchPhase.Began, position = inList });
+			yield return Frames(2);
+			Vector2 to2 = inList;
+			for (int i = 1; i <= 6; i++)
+			{
+				to2 = inList + new Vector2(0f, u * 0.7f * i);
+				InputSystem.QueueStateEvent(touch, new TouchState { touchId = touchId, phase = UnityEngine.InputSystem.TouchPhase.Moved, position = to2 });
+				yield return Frames(1);
+			}
+			InputSystem.QueueStateEvent(touch, new TouchState { touchId = touchId, phase = UnityEngine.InputSystem.TouchPhase.Ended, position = to2 });
+			yield return Frames(3);
+			float y2 = ButtonY("Medium");
+			Check("a dragged finger scrolls it", y2 < y1 - 1f);
+			Check("and the drag presses nothing", !calc.Playing && Pouch.Count("Mandrake") == mandrakes);
 			Debug.Log("InputProbe: " + (failures == 0 ? "all checks passed" : failures + " checks FAILED"));
 			Application.Quit();
 		}
@@ -306,6 +343,9 @@ namespace Simples.Alchemy
 			InputSystem.QueueStateEvent(mouse, st);
 			mousePos = pos;
 		}
+
+		/// How far down the screen the button with this text was last drawn.
+		static float ButtonY(string text) => Ui.Drawn.TryGetValue(text, out var d) ? d.rect.y : float.NaN;
 
 		/// Is a button with this text on the screen now?
 		static bool Shown(string text) => Ui.Drawn.TryGetValue(text, out var d) && Time.frameCount - d.frame <= 1;

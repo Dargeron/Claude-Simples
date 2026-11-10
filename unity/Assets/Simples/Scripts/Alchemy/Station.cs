@@ -158,10 +158,19 @@ namespace Simples.Alchemy
 				float hh = small.CalcHeight(new GUIContent(HowTo), w);
 				GUI.Label(new Rect(x, y, w, hh), HowTo, small);
 				y += hh + u * 0.4f;
-				string head = Game.candle >= Rules.StationCost ? "Each try burns a notch of the candle (" + Game.candle + " left).\nFrom the pouch:" : "The candle is out: no more work tonight.";
+				bool lit = Game.candle >= Rules.StationCost;
+				string head = lit ? "Each try burns a notch of the candle (" + Game.candle + " left)." : "The candle is out: no more work tonight.";
 				hh = label.CalcHeight(new GUIContent(head), w);
 				GUI.Label(new Rect(x, y, w, hh), head, label);
-				y += hh + u * 0.2f;
+				y += hh;
+				if (lit)
+				{
+					const string levels = "<i>Easy: two parts for one Ingredient. Medium: one for one. Hard: one for two.</i>";
+					hh = small.CalcHeight(new GUIContent(levels), w);
+					GUI.Label(new Rect(x, y, w, hh), levels, small);
+					y += hh;
+				}
+				y += u * 0.3f;
 				if (!TrayHas(Level.Medium))
 				{
 					GUI.Label(new Rect(x, y, w, u * 2.4f), "The Table's tray is full: brew or put away some tokens first.", small);
@@ -185,8 +194,7 @@ namespace Simples.Alchemy
 					{
 						int need = lv == Level.Easy ? 2 : 1;
 						GUI.enabled = n >= need && TrayHas(lv) && Game.candle >= Rules.StationCost;
-						string t = lv + (lv == Level.Easy ? " (2 for 1)" : lv == Level.Medium ? " (1 for 1)" : " (1 for 2)");
-						if (Ui.Button(new Rect(k * (bw + u * 0.2f), i * rowH + u * 1.65f, bw, u * 1.6f), t))
+						if (Ui.Button(new Rect(k * (bw + u * 0.2f), i * rowH + u * 1.65f, bw, u * 1.6f), lv.ToString()))
 							Play(p.name, lv);
 						GUI.enabled = true;
 						k++;
