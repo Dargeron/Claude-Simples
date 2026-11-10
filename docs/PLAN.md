@@ -43,9 +43,9 @@ Iron Nest puts you in one room with a machine you learn by hand: every action is
 - [x] F3. Pots, the can, the water butt.
 
 **G. Proof and handoff**
-- [ ] G1. The bots cover growing, watering, sowing, the lesson, and the new cauldron, by real clicks.
-- [ ] G2. Windows build and Android APK, 0.6.
-- [ ] G3. `CLAUDE.md`, `docs/STATUS.md`, `docs/ROADMAP.md`, `docs/DIRECTION.md` brought up to date; a summary for Albert.
+- [x] G1. The bots cover growing, watering, sowing, the lesson, and the new cauldron, by real clicks.
+- [x] G2. Windows build and Android APK, 0.6.
+- [x] G3. `CLAUDE.md`, `docs/STATUS.md`, `docs/ROADMAP.md`, `docs/DIRECTION.md` brought up to date; a summary for Albert.
 
 ## Rules for the helpers (agents)
 
@@ -64,4 +64,5 @@ Iron Nest puts you in one room with a machine you learn by hand: every action is
 - **20:05** The Alchemy Table modelled by a helper (oak stand, lamp, instruments, a chalk and incense corner); its instruments still take clicks. The brew's right heat now shows as motes of its colour rising, not only a brighter surface. All four bots pass. The cauldron's tray, jug, whisk, salt box and sand-glass are being modelled.
 - **20:45** The cauldron's tools modelled (jug, whisk, salt box, token tray, sand-glass on brackets off the rim). A code review of the garden, pots, can, lesson and cauldron found real bugs (a second brew began at the last one's heat; tokens could drop twice; seed came from stripped or infested plants; a finger could only pick greenfly at the centre of the screen); all fixed. The room's Blender wobble made stable. Each station has a small idle life. A helper is modelling the callers' figures.
 - **21:20** The callers' figures modelled by a helper (bodies, head, coverings, carried things, a forearm hinged to reach), matching their woodcut portraits; the priest wears a robe, the pedlar a cloak, Hob carries a crook. All bots pass. Next: the final release and the summary.
+- **21:37** 0.6 released after both bots passed: `unity/Builds/Simples-0.6-Windows.zip` (51 MB) and `Simples-0.6.apk` (48 MB, version code 9). Sent to Albert with the summary; the hourly check-in switched off.
 
