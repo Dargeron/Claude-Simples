@@ -4,6 +4,8 @@
 
 *Updated 2026-11-10, after the night Albert gave Claude (Fable) full leadership. What the game is: `docs/DIRECTION.md`. What to do next: `docs/ROADMAP.md`.*
 
+**Where the work is:** branch `ccr-a95229d6-0ms1go` of `Dargeron/Claude-Simples`. On 10 November `main` still held only the first import (the Godot game and the old `CLAUDE.md`); the whole Unity game is on the branch until Albert merges it. If you have just cloned the repo and see no `unity/` folder, check that branch out.
+
 - **Build 0.5.3, "The Witch's Night"** (Windows zip and Android APK, 10 November). **Use 0.5.3 (or 0.5.2), not 0.5 or 0.5.1:** those two drew every button with Unity's `GUI.Button`, which by Unity's manual gets no input in a built player when only the Input System package is active, so they very likely can't be played past the title page. Since 0.5.2 the game reads the mouse and fingers itself (`Ui.Button`, `Ui.BeginScroll`). 0.5.3 adds: the question "give this bottle?" can't be answered by a double click; the pause page says how to move. The prototype became a game:
   - **The night.** A title page, then five nights. Callers knock at the door as the night candle burns. Each names a trouble and waits for one bottle. Snuffing the candle brings dawn, and a note for each caller says what the answer did.
   - **Stakes.** Silver (a number), goodwill and reputation (shown only as how the lane treats you), a tithe on the third dawn, the torches at goodwill 0, an epilogue after night 5. Saved at every dusk.
@@ -17,6 +19,7 @@
 
 ### Waiting on Albert
 
+- Merging branch `ccr-a95229d6-0ms1go` into `main` (or saying that work should go on living on the branch). Claude does not push to `main` or open a pull request unless he asks.
 - Playing 0.5.3, and the nine points at the end of `docs/DIRECTION.md`.
 - The open questions carried from before: should rim potions need more than three Ingredients (`REGIONS.md`); what the Store, Greenhouse and loft are for now that the game lives at the Lab's door.
 
