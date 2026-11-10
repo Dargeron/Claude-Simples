@@ -4,12 +4,12 @@
 
 *Updated 2026-11-10, after the night Albert gave Claude (Fable) full leadership. What the game is: `docs/DIRECTION.md`. What to do next: `docs/ROADMAP.md`.*
 
-- **Build 0.5, "The Witch's Night"** (Windows zip and Android APK, 10 November). The prototype became a game:
+- **Build 0.5.1, "The Witch's Night"** (Windows zip and Android APK, 10 November; 0.5 was sent an hour earlier and differs only in small fixes). The prototype became a game:
   - **The night.** A title page, then five nights. Callers knock at the door as the night candle burns. Each names a trouble and waits for one bottle. Snuffing the candle brings dawn, and a note for each caller says what the answer did.
   - **Stakes.** Silver (a number), goodwill and reputation (shown only as how the lane treats you), a tithe on the third dawn, the torches at goodwill 0, an epilogue after night 5. Saved at every dusk.
   - **Scarcity.** Two cuttings a plant a night; a 14-notch candle that burns one notch per station try and per brew.
   - **The people.** 23 callers with 361 endings, in threads that cross: the miller's cow, Agnes and Jory, the manor's marriage, Brother Anselm and the hag in Harrow Wood (who is Ellen Wray, the player's teacher), the bailiff's child, the sweating sickness in the low farms. Each has a woodcut portrait and a line they only say under Truth.
-  - **Finding potions.** E.W.'s book on the lectern (three recipes, three rhymes, lore that is partly a square off); tin proofs to plan with; incense that searches nine squares; a pedlar who sells incense, seed for four more plants, and a trigon.
+  - **Finding potions.** E.W.'s book on the lectern (three recipes, three rhymes, lore that is partly a square off); tin proofs to plan with; incense that searches nine squares; the player's own chalk marks on the Table; a pedlar who sells incense, seed for four more plants, and a trigon.
   - **Feel.** Every panel in IM Fell English on paper; sounds from the 2D game's synthesised set; calmer tones in the room; the snow lane and the village's lights through the hatch; a title picture.
 - **Tested by bots only.** `nightdemo` (the whole shape of the game, including waking at the last dusk and playing to the last page) and `inputprobe` (keys, mouse and touch through the real input paths) pass every check. `tools/story_sim.py` finds no holes in the story over 20,000 random playthroughs.
 - **Not tested:** by a person; on a real PC, tablet, GPU or speaker. Nobody has heard it. Balance (how hard a night is) is a first guess.
@@ -26,7 +26,7 @@
 - Furniture can be walked through, except where an invisible box was added.
 - Quitting mid-night loses that night (the game saves at dusk).
 - The panels are IMGUI: no animation, text a little soft at some sizes.
-- On night 1 a player who fails Fermentation twice with one plant can't make Invisibility that night. That may be too harsh for a first night.
+- The first night gives three cuttings a plant instead of two, so one failed minigame doesn't lock a beginner out of the book's first recipe. Whether that's enough is unknown.
 
 ## The Godot game (2D)
 

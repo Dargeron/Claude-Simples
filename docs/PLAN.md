@@ -42,12 +42,12 @@ What's missing (the whole reason to play):
 - [x] E1. Sound: fire, the brew by its heat, the stations, knocks, pages, coins, a winter night, music.
 - [x] E2. An old-style serif face on every panel; a title page.
 - [x] E3. The room's values: calm paper walls, dark beams and floor.
-- [ ] E4. Callers' woodcut portraits (Vertex), if time allows.
+- [x] E4. Callers' woodcut portraits (Vertex), if time allows.
 
 **F. Proof and handoff**
 - [x] F1. `-nightdemo`: a bot plays two nights through real game paths; the input probe covers the door.
-- [ ] F2. Windows build and Android APK, 0.5.
-- [ ] F3. `CLAUDE.md` rewritten Unity-first; `docs/ROADMAP.md` with a week of work cut into tasks a smaller model can do; `docs/STATUS.md`.
+- [x] F2. Windows build and Android APK, 0.5.
+- [x] F3. `CLAUDE.md` rewritten Unity-first; `docs/ROADMAP.md` with a week of work cut into tasks a smaller model can do; `docs/STATUS.md`.
 - [ ] F4. Morning summary to Albert.
 
 ## Log (UTC)
@@ -55,3 +55,6 @@ What's missing (the whole reason to play):
 - **00:00** The night loop built and running on its first compile: title, dusk, callers at the hatch, the candle, dawn's notes, the torches, the epilogue; the book, proofs, incense; one look for every panel; sounds. `-nightdemo` passes 22 of 24 checks (the two misses were only missing content).
 - **00:10** The container restarted mid-run (nothing lost). Three writers delivered 21 callers; with Tobin and Brother Anselm that is 23 callers and 361 endings over five nights. `tools/story_sim.py` finds no holes in any path. News lines and the epilogue written. Tone settings changed for the big room.
 - **00:26** Added: a cup of Truth at the hatch, portraits beside the caller's words (being made), a pause page, the night starting at the candle by the door, the caller's ask in the HUD. `-nightdemo` and `-inputprobe` pass every check.
+- **00:28 to 04:50** Nothing: the account's usage limit stopped the session (three writers and a portrait maker had run at once), and it reset at 04:00. The portrait maker had finished all 18 portraits and the title picture before it stopped.
+- **05:05** 0.5 built (Windows zip 48 MB, APK 45 MB) after both bots passed, and sent to Albert with screenshots. `CLAUDE.md` rewritten Unity-first; `docs/ROADMAP.md` and `docs/STATUS.md` written.
+- **05:15** Fixed: "begin again" kept the old life's bottles (the shelf's list is static). Added: chalk marks on the Table, callers walking up the lane, incense smoke, ink scroll bars, a third cutting on the first night. The bot now also wakes at the last dusk, plays to the last page and begins again. Building 0.5.1.
