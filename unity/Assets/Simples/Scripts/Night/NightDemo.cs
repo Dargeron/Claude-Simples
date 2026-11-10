@@ -163,6 +163,14 @@ namespace Simples
 			while (PotAt(4).Cut()) { }                                       // Wolfsbane cut bare but watered well: as it was
 			Garden.Pot(4).wet = Garden.Liking("Wolfsbane");
 			Garden.Pot(9).wet = Garden.Liking("Fern");
+			// ash from the furnace, stirred into the can, feeds the Yarrow
+			Game.S.ash = 1;
+			Game.S.can = 0f;
+			WateringCan.Instance.Fill();
+			Check("a pinch of ash goes into the can when it is filled", Game.S.ash == 0 && Game.S.canFed);
+			Garden.Pot(8).wet = Garden.Liking("Yarrow") - 0.05f;
+			WateringCan.Instance.Pour(PotAt(8), 0.15f);
+			Check("ash-water feeds the pot it waters", Garden.Pot(8).fed);
 			Garden.Pot(9).vigour = Rules.VigourMax;                          // a Fern at full vigour, kept well: it sets seed
 			Game.S.seedsHeld.Add("Henbane");
 			Check("a seed is sown in an empty pot", PotAt(1).Sow("Henbane") && Garden.Pot(1).stage == Garden.Sown && Game.S.seedsHeld.Count == 0);
@@ -188,6 +196,7 @@ namespace Simples
 			Debug.Log("NightDemo: dawn: " + night.NotesText());
 			if (first == "tobin")
 				Check("Tobin paid, and the cowherd hanged", Game.S.silver == silver + 2 && Game.Has("cowherd_hanged"));
+			Check("the fed Yarrow throve: two stronger", Garden.Pot(8).vigour == Rules.VigourStart + 1 + Rules.FedBonus && !Garden.Pot(8).fed);
 			Check("at dawn the plants grew by how they were kept", Garden.Pot(0).vigour == Rules.VigourStart + 1 && Garden.Pot(2).vigour == Rules.VigourStart - 1 && Garden.Pot(4).vigour == Rules.VigourStart
 				&& Garden.Pot(9).seed && Garden.Pot(1).stage == Garden.Sprout && Garden.Pot(0).parts == Garden.Pot(0).vigour);
 			Check("and the dawn page says so", night.NotesText().Contains("On the bench"));

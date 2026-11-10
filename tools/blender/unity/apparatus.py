@@ -989,8 +989,8 @@ def garden():
 		true(g.objs)
 	with piece("PotSoil", G):
 		with grab() as g:
-			# class 6 and the dry tone, as Pot.cs paints it (it repaints the tone as the soil wets)
-			with tag(6, 0.4, grain=(1, 0, 0)):
+			# class 5 (FLOOR: class 6 is SNOW, printed in the outdoor ink) and the dry tone, as Pot.cs paints it
+			with tag(K.FLOOR, 0.4, grain=(1, 0, 0)):
 				o = lathe([(0, 0.113), (0.0965, 0.113), (0.098, 0.122), (0.06, 0.1245), (0.03, 0.1255), (0, 0.1255)], seg=24, name="earth")
 				rr = random.Random(81)
 				for v in o.data.vertices:

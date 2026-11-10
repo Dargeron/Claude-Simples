@@ -35,11 +35,11 @@ namespace Simples.Alchemy
 			switch (kind)
 			{
 				case "steam":
-					k = new MeshKit(Matrix4x4.identity).Paint(MeshKit.Ink(0.93f, 7), MeshKit.Uv.None);
+					k = new MeshKit(Matrix4x4.identity).Paint(MeshKit.Ink(0.93f, 2), MeshKit.Uv.None);
 					k.Sphere(Vector3.zero, 0.5f, 5, 8);
 					break;
 				case "smoke":
-					k = new MeshKit(Matrix4x4.identity).Paint(MeshKit.Ink(0.35f, 7), MeshKit.Uv.None);
+					k = new MeshKit(Matrix4x4.identity).Paint(MeshKit.Ink(0.35f, 2), MeshKit.Uv.None);
 					k.Sphere(Vector3.zero, 0.5f, 5, 8);
 					break;
 				case "spark":

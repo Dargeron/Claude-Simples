@@ -52,6 +52,9 @@ namespace Simples.Alchemy
 			Vector3 cp = can.transform.position;
 			walker.Face(Floor(cp + new Vector3(0f, 0f, 1.0f)), cp + Vector3.up * 0.1f);
 			yield return Frames(3);
+			// the body may be nudged by what it stands against: look again from where it stands
+			walker.Face(Floor(walker.transform.position), cp + Vector3.up * 0.1f);
+			yield return Frames(3);
 			var canCol = can.GetComponent<Collider>();
 			var eye = Workplace.Cam.transform;
 			bool direct = Physics.Raycast(eye.position, eye.forward, out var dh, 5f);
@@ -63,11 +66,15 @@ namespace Simples.Alchemy
 			Vector3 bp = can.butt.position;
 			walker.Face(Floor(bp + new Vector3(0.3f, 0f, 0.95f)), bp + Vector3.up * 0.4f);
 			yield return Frames(3);
+			walker.Face(Floor(walker.transform.position), bp + Vector3.up * 0.4f);
+			yield return Frames(3);
 			yield return Press(Key.E);
 			Check("E at the water butt fills it", Game.S.can > 0.99f);
 			var pot2 = System.Array.Find(FindObjectsByType<Pot>(FindObjectsSortMode.None), p => p.index == 2);
 			Vector3 pp = pot2.transform.position;
 			walker.Face(Floor(pp + new Vector3(0f, 0f, 0.95f)), pp + Vector3.up * 0.12f);
+			yield return Frames(3);
+			walker.Face(Floor(walker.transform.position), pp + Vector3.up * 0.12f);
 			yield return Frames(3);
 			float wetBefore = Garden.Pot(2).wet;
 			int partsBefore = Garden.Pot(2).parts;
@@ -111,6 +118,8 @@ namespace Simples.Alchemy
 			var trit = FindAnyObjectByType<Trituration>();
 			Pouch.Add("Mandrake");
 			TestKeys.GoTo(walker, 5);
+			yield return Frames(3);
+			walker.Face(Floor(walker.transform.position), trit.transform.position + Vector3.up * 0.12f);
 			yield return Frames(3);
 			yield return Press(Key.E);
 			yield return Settle();

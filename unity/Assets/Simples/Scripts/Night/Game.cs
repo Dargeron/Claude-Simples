@@ -20,6 +20,7 @@ namespace Simples
 		public const float SproutWet = 0.12f;      // a sown seed comes up at dawn only if its soil is at least this wet
 		public const float PourPerSecond = 0.3f;   // the can wets a pot this fast...
 		public const float CanPerSecond = 0.2f;    // ...and empties this fast (a full can is five seconds of pouring)
+		public const int FedBonus = 1;             // a plant watered with ash-water, and kept to its liking, gains this much more at dawn
 		public const int CandleNotches = 14;       // the night's length: the candle burns one notch per...
 		public const int StationCost = 1;          // ...attempt at a path's station,
 		public const int BrewCost = 1;             // ...and brew at the cauldron
@@ -39,7 +40,7 @@ namespace Simples
 	[Serializable] public class PouchSave { public string plant; public int count; }
 	[Serializable] public class AnswerSave { public string caller, given; }     // given: a potion's name, or "none"
 	/// A pot on the bench (Alchemy/Garden.cs). plant "" is an empty pot; stage 0 sown, 1 sprout, 2 bearing.
-	[Serializable] public class PotSave { public string plant = ""; public int stage, vigour, parts; public float wet; public bool seed; }
+	[Serializable] public class PotSave { public string plant = ""; public int stage, vigour, parts; public float wet; public bool seed, fed; }
 
 	/// Everything a saved game holds. It is written at every dusk (and after the title), so
 	/// "wake at the last dusk" and Continue both start a night afresh.
@@ -65,6 +66,8 @@ namespace Simples
 		public List<string> seedsHeld = new List<string>();   // seed in the pouch, not yet sown
 		public List<PotSave> pots = new List<PotSave>();      // the bench's ten pots
 		public float can = 1f;                                // water in the watering can, 0 to 1
+		public bool canFed;                                   // ash stirred into the can's water: it feeds what it waters
+		public int ash;                                       // pinches of ash from the furnace, in the pouch
 		public int deaths;                                    // how many times the torches came (kept across "begin again")
 	}
 

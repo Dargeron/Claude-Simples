@@ -22,13 +22,17 @@ namespace Simples.Alchemy
 		protected override void Build()
 		{
 			var w = transform.localToWorldMatrix;
-			var pot = new MeshKit(w).Paint(MeshKit.Ink(0.5f, 3), MeshKit.Uv.Lines, Vector3.up);
-			pot.Cylinder(Vector3.zero, 0.12f, 0.16f, 20, 0.08f);
-			pot.Make("Cucurbit", transform, ink);
-			var g = new MeshKit(Matrix4x4.identity).Paint(Tint(new Color(0.8f, 0.86f, 0.84f)), MeshKit.Uv.None);
-			g.Sphere(new Vector3(0, 0.24f, 0), 0.09f, 8, 14, new Vector3(1f, 0.9f, 1f));
-			g.Rod(new Vector3(0.06f, 0.26f, 0), dropFrom + new Vector3(0, 0.02f, 0), 0.016f, 6);
-			g.Make("Head and spout", transform, living);
+			bool modelled = Model("Distillation") != null;
+			if (!modelled)
+			{
+				var pot = new MeshKit(w).Paint(MeshKit.Ink(0.5f, 3), MeshKit.Uv.Lines, Vector3.up);
+				pot.Cylinder(Vector3.zero, 0.12f, 0.16f, 20, 0.08f);
+				pot.Make("Cucurbit", transform, ink);
+				var g = new MeshKit(Matrix4x4.identity).Paint(Tint(new Color(0.8f, 0.86f, 0.84f)), MeshKit.Uv.None);
+				g.Sphere(new Vector3(0, 0.24f, 0), 0.09f, 8, 14, new Vector3(1f, 0.9f, 1f));
+				g.Rod(new Vector3(0.06f, 0.26f, 0), dropFrom + new Vector3(0, 0.02f, 0), 0.016f, 6);
+				g.Make("Head and spout", transform, living);
+			}
 			spoutTip = new GameObject("Spout tip").transform;
 			spoutTip.SetParent(transform, false);
 			spoutTip.localPosition = dropFrom;
@@ -37,6 +41,8 @@ namespace Simples.Alchemy
 			f.Cylinder(new Vector3(0, 0.09f, 0), 0.016f, 0.05f, 10);
 			flask = f.Make("Receiving flask", transform, living).transform;
 			flask.localPosition = flaskOut_;
+			if (modelled)
+				return;
 			var bowl = new MeshKit(w).Paint(MeshKit.Ink(0.35f, 3), MeshKit.Uv.Lines, Vector3.up);
 			bowl.Cylinder(new Vector3(0.36f, 0, 0), 0.05f, 0.03f, 14, 0.07f);
 			bowl.Make("Slop bowl", transform, ink);

@@ -9,7 +9,7 @@ namespace Simples.Alchemy
 		Transform pot, hook;
 		Brew water;
 		float lift = 0.5f, heat, work, over;
-		float grabY, grabLift;
+		float grabY, grabLift, hookZ;
 
 		protected override string HowTo => "Drag up to lift the pot, down to lower it (or W and S). Keep the bubbles at fish-eyes: small and steady, a thread of steam; not still, not rolling and spitting. The brew darkens as it draws.";
 		protected override Vector3 Mouth => new Vector3(0f, 0.25f, 0f);
@@ -22,12 +22,17 @@ namespace Simples.Alchemy
 		protected override void Build()
 		{
 			var w = transform.localToWorldMatrix;
-			var bar = new MeshKit(w).Paint(MeshKit.Ink(0.08f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.up);
-			bar.Rod(new Vector3(-0.42f, -0.55f, 0.1f), new Vector3(-0.42f, 0.95f, 0.1f), 0.03f);
-			bar.Rod(new Vector3(-0.42f, 0.95f, 0.1f), new Vector3(0.02f, 0.95f, 0f), 0.025f);
-			for (int i = 0; i < 9; i++)
-				bar.Box(new Vector3(-0.42f, 0.35f + i * 0.06f, 0.115f), new Vector3(0.05f, 0.012f, 0.012f));
-			bar.Make("Trammel", transform, ink);
+			if (Model("Decoction") != null)
+				hookZ = 0.012f;      // hang the hook rod against the modelled crane arm
+			else
+			{
+				var bar = new MeshKit(w).Paint(MeshKit.Ink(0.08f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.up);
+				bar.Rod(new Vector3(-0.42f, -0.55f, 0.1f), new Vector3(-0.42f, 0.95f, 0.1f), 0.03f);
+				bar.Rod(new Vector3(-0.42f, 0.95f, 0.1f), new Vector3(0.02f, 0.95f, 0f), 0.025f);
+				for (int i = 0; i < 9; i++)
+					bar.Box(new Vector3(-0.42f, 0.35f + i * 0.06f, 0.115f), new Vector3(0.05f, 0.012f, 0.012f));
+				bar.Make("Trammel", transform, ink);
+			}
 			pot = new GameObject("Pot").transform;
 			pot.SetParent(transform, false);
 			var k = new MeshKit(transform.localToWorldMatrix).Paint(MeshKit.Ink(0.1f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.up);
@@ -53,7 +58,7 @@ namespace Simples.Alchemy
 		{
 			float y = -0.05f + lift * 0.3f;
 			pot.localPosition = new Vector3(0, y, 0);
-			hook.localPosition = new Vector3(0, y + 0.01f, 0);
+			hook.localPosition = new Vector3(0, y + 0.01f, hookZ);
 			hook.localScale = new Vector3(1f, 0.95f - y - 0.01f, 1f);
 		}
 

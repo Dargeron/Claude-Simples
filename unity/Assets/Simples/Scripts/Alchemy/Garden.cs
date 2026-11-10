@@ -111,11 +111,11 @@ namespace Simples.Alchemy
 				{
 					var mood = MoodOf(p);
 					bool stripped = p.parts <= 0;
-					int delta = (mood == Mood.Content ? 1 : mood == Mood.Parched || mood == Mood.Sodden ? -1 : 0) + (stripped ? -1 : 0);
+					int delta = (mood == Mood.Content ? 1 + (p.fed ? Rules.FedBonus : 0) : mood == Mood.Parched || mood == Mood.Sodden ? -1 : 0) + (stripped ? -1 : 0);
 					int was = p.vigour;
 					p.vigour = Mathf.Clamp(p.vigour + delta, 1, Rules.VigourMax);
 					if (p.vigour > was)
-						news.Add("the " + p.plant + " grew stronger");
+						news.Add("the " + p.plant + (p.vigour >= was + 2 ? " throve on the ash" : " grew stronger"));
 					else if (p.vigour < was)
 						news.Add("the " + p.plant + " weakened" + (mood == Mood.Parched ? " (it was parched)" : mood == Mood.Sodden ? " (it was drowning)" : stripped ? " (it was cut bare)" : ""));
 					if (p.vigour >= Rules.VigourMax && mood == Mood.Content && !p.seed)
@@ -125,6 +125,7 @@ namespace Simples.Alchemy
 					}
 				}
 				p.wet = Mathf.Max(0f, Mathf.Min(1f, p.wet) - Rules.DryPerDay);
+				p.fed = false;
 				p.parts = p.stage == Bearing ? p.vigour : 0;
 			}
 			if (news.Count == 0)

@@ -12,7 +12,7 @@ namespace Simples.Alchemy
 	public abstract class Station : Workplace
 	{
 		public AlchemyData.Path path;
-		public Material ink, metal, living, glass;
+		public Material ink, metal, living, glass, flame;
 		public enum Level { Easy, Medium, Hard }
 
 		protected enum Phase { Choosing, Playing, Done }
@@ -46,6 +46,7 @@ namespace Simples.Alchemy
 		protected virtual void Start()
 		{
 			if (Fx.ink == null) { Fx.ink = ink; Fx.living = living; Fx.metal = metal; }
+			ApparatusKit.Use(ink, glass, living, flame);
 			Build();
 			var c = gameObject.GetComponent<BoxCollider>();
 			if (c == null)
@@ -106,6 +107,9 @@ namespace Simples.Alchemy
 			last = new MiniInput { held = true };   // a held button from the click on "Begin" doesn't count
 			Begin();
 		}
+
+		/// The modelled body of this station's apparatus (ApparatusKit), or null: then build the old shapes.
+		protected Transform Model(string piece, System.Collections.Generic.Dictionary<string, Vector3> anchors = null) => ApparatusKit.Attach(piece, transform, anchors);
 
 		/// Where the struck token jumps from, and where smoke rises when a try is spoiled (station space).
 		protected virtual Vector3 Mouth => new Vector3(0f, 0.2f, 0f);

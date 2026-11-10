@@ -19,10 +19,13 @@ namespace Simples.Alchemy
 		protected override void Build()
 		{
 			var w = transform.localToWorldMatrix;
-			var k = new MeshKit(w).Paint(MeshKit.Ink(0.55f, 3), MeshKit.Uv.Lines, Vector3.up);
-			k.Cylinder(Vector3.zero, 0.12f, 0.2f, 20, 0.15f);
-			k.Cylinder(new Vector3(0, 0.2f, 0), 0.15f, 0.06f, 20, 0.1f);
-			k.Make("Crock", transform, ink);
+			if (Model("Fermentation") == null)
+			{
+				var k = new MeshKit(w).Paint(MeshKit.Ink(0.55f, 3), MeshKit.Uv.Lines, Vector3.up);
+				k.Cylinder(Vector3.zero, 0.12f, 0.2f, 20, 0.15f);
+				k.Cylinder(new Vector3(0, 0.2f, 0), 0.15f, 0.06f, 20, 0.1f);
+				k.Make("Crock", transform, ink);
+			}
 			var f = new MeshKit(Matrix4x4.identity).Paint(Tint(new Color(0.92f, 0.86f, 0.6f)), MeshKit.Uv.None);
 			f.Cylinder(new Vector3(0, 0.255f, 0), 0.105f, 0.01f, 20);
 			foam = f.Make("Foam", transform, living, false).GetComponent<MeshFilter>();

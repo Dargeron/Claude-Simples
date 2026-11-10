@@ -374,6 +374,7 @@ namespace Simples.EditorTools
 				st.metal = mats["Metal"];
 				st.living = mats["Living"];
 				st.glass = mats["Glass"];
+				st.flame = mats["Flame"];
 				st.lookAt = look;
 				st.viewDistance = dist;
 				st.viewHeight = height;
@@ -399,21 +400,13 @@ namespace Simples.EditorTools
 				pot.ink = mats["Ink"];
 				pot.living = mats["Living"];
 			}
-			// the water butt by the bench's east end, and the watering can on the floor beside it
-			var butt = new GameObject("Water butt");
-			butt.transform.position = B(-0.62f, 3.52f, 0f);
-			var bk = new MeshKit(butt.transform.localToWorldMatrix).Paint(MeshKit.Ink(0.4f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.up);
-			bk.Cylinder(Vector3.zero, 0.24f, 0.62f, 22, 0.27f);
-			bk.Paint(MeshKit.Ink(0.15f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.right);
-			bk.Cylinder(new Vector3(0, 0.1f, 0), 0.245f, 0.03f, 22);
-			bk.Cylinder(new Vector3(0, 0.5f, 0), 0.262f, 0.03f, 22);
-			bk.Make("Butt", butt.transform, mats["Ink"]);
-			var wk = new MeshKit(Matrix4x4.identity).Paint(new Color(0.3f, 0.42f, 0.55f, 0.5f), MeshKit.Uv.None);
-			wk.Cylinder(new Vector3(0, 0.55f, 0), 0.25f, 0.01f, 22);
-			wk.Make("Water", butt.transform, mats["Living"]);
+			// the water bucket by the bench's east end (modelled: the watering can puts it there), and the can beside it
+			var butt = new GameObject("Water bucket");
+			butt.transform.position = B(-0.68f, 3.4f, 0f);
+			butt.transform.rotation = Quaternion.Euler(0, 160f, 0);
 			var bc = butt.AddComponent<BoxCollider>();
-			bc.center = new Vector3(0, 0.33f, 0);
-			bc.size = new Vector3(0.56f, 0.66f, 0.56f);
+			bc.center = new Vector3(0, 0.15f, 0);
+			bc.size = new Vector3(0.36f, 0.32f, 0.34f);
 			var canGo = new GameObject("Watering can");
 			canGo.transform.position = B(-0.95f, 3.05f, 0f);
 			canGo.transform.rotation = Quaternion.Euler(0, 200f, 0);

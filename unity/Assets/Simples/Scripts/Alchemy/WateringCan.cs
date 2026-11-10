@@ -36,16 +36,25 @@ namespace Simples.Alchemy
 
 		void Start()
 		{
-			var k = new MeshKit(transform.localToWorldMatrix).Paint(MeshKit.Ink(0.42f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.up);
-			k.Cylinder(Vector3.zero, 0.09f, 0.17f, 18, 0.08f);
-			k.Rod(new Vector3(0, 0.17f, -0.05f), new Vector3(0, 0.24f, 0.0f), 0.008f);      // the handle
-			k.Rod(new Vector3(0, 0.24f, 0.0f), new Vector3(0, 0.17f, 0.06f), 0.008f);
-			k.Rod(new Vector3(0, 0.05f, 0.085f), new Vector3(0, 0.2f, 0.26f), 0.011f);      // the spout
-			k.Cylinder(new Vector3(0, 0.2f, 0.26f), 0.022f, 0.016f, 10, 0.03f, true, Quaternion.Euler(50f, 0, 0));
-			body = k.Make("Can", transform, ink).transform;
+			ApparatusKit.Use(ink, null, living, null);
+			var anchors = new System.Collections.Generic.Dictionary<string, Vector3>();
+			body = ApparatusKit.Attach("Can", transform, anchors);
+			if (body == null)
+			{
+				var k = new MeshKit(transform.localToWorldMatrix).Paint(MeshKit.Ink(0.42f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.up);
+				k.Cylinder(Vector3.zero, 0.09f, 0.17f, 18, 0.08f);
+				k.Rod(new Vector3(0, 0.17f, -0.05f), new Vector3(0, 0.24f, 0.0f), 0.008f);      // the handle
+				k.Rod(new Vector3(0, 0.24f, 0.0f), new Vector3(0, 0.17f, 0.06f), 0.008f);
+				k.Rod(new Vector3(0, 0.05f, 0.085f), new Vector3(0, 0.2f, 0.26f), 0.011f);      // the spout
+				k.Cylinder(new Vector3(0, 0.2f, 0.26f), 0.022f, 0.016f, 10, 0.03f, true, Quaternion.Euler(50f, 0, 0));
+				body = k.Make("Can", transform, ink).transform;
+			}
 			spout = new GameObject("Spout").transform;
 			spout.SetParent(transform, false);
-			spout.localPosition = new Vector3(0, 0.205f, 0.27f);
+			spout.localPosition = anchors.TryGetValue("Spout", out var sp) ? sp : new Vector3(0, 0.205f, 0.27f);
+			// the water bucket the can is filled from
+			if (butt != null && ApparatusKit.Attach("Bucket", butt) != null)
+				ApparatusKit.Attach("BucketLadle", butt);
 			var sk = new MeshKit(Matrix4x4.identity).Paint(new Color(0.62f, 0.74f, 0.86f, 0.5f), MeshKit.Uv.None);
 			sk.Cylinder(Vector3.zero, 0.006f, 1f, 6, 0.009f);
 			stream = sk.Make("Stream", null, living, false).transform;
@@ -100,7 +109,16 @@ namespace Simples.Alchemy
 			Game.S.can = 1f;
 			filledAt = Time.time;
 			Sfx.Play("water_fill", 0.8f);
-			Pouch.News("The can is full.");
+			if (Game.S.ash > 0 && !Game.S.canFed)
+			{
+				// the furnace's ash, stirred in: what this water touches is fed
+				Game.S.ash--;
+				Game.S.canFed = true;
+				Sfx.Play("seed_rattle", 0.6f, 0.7f);
+				Pouch.News("The can is full, and you stir a pinch of ash into it: what it waters tonight is fed.");
+			}
+			else
+				Pouch.News(Game.S.canFed ? "The can is full of ash-water." : "The can is full.");
 			Game.Touch();
 		}
 
@@ -112,8 +130,13 @@ namespace Simples.Alchemy
 			float amount = Mathf.Min(Game.S.can, Rules.CanPerSecond * dt);
 			Game.S.can -= amount;
 			pot.Water(amount / Rules.CanPerSecond * Rules.PourPerSecond);
+			if (Game.S.canFed)
+				pot.State.fed = true;
 			if (Game.S.can <= 0f)
-				Pouch.News("The can is empty. Fill it at the water butt.");
+			{
+				Game.S.canFed = false;
+				Pouch.News("The can is empty. Fill it at the bucket.");
+			}
 			return true;
 		}
 
@@ -176,6 +199,8 @@ namespace Simples.Alchemy
 			{
 				Pour(target, Time.deltaTime);
 				pouringInto = target;
+				if (Random.value < Time.deltaTime * 9f)
+					Fx.Splash(target.SoilPoint, new Color(0.55f, 0.66f, 0.78f), 2, 0.3f, 0.006f);
 				if (!pourLoop.isPlaying)
 					pourLoop.Play();
 				// the stream, from the spout to the soil
@@ -201,7 +226,7 @@ namespace Simples.Alchemy
 			float u = Ui.U;
 			string state = Game.S.can <= 0.01f ? "empty" : Game.S.can < 0.35f ? "nearly empty" : Game.S.can < 0.7f ? "half full" : "full";
 			if (lookingAtButt)
-				Ui.Prompt(Ui.Use + "fill the can (it is " + state + ")");
+				Ui.Prompt(Ui.Use + "fill the can at the bucket (it is " + state + ")");
 			else if (Look.Hit != null && Look.Distance <= reach && Look.Hit.GetComponentInParent<Pot>() != null && pouringInto == null)
 				Ui.Prompt((Application.isMobilePlatform ? "Hold a finger on the pot" : "Hold E or the mouse button") + " to water it (the can is " + state + ")");
 			// with the mouse held by the walker there is no pointer to press a button with: Q sets the can down

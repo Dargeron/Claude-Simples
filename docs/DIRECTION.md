@@ -32,6 +32,32 @@ Why these:
 - **Knocks follow the candle,** so new demands arrive while the pantry is already half spent. That's the "you can't help everyone" of the original idea, without a timer.
 - **Tokens, cuttings and bottles carry over** from night to night. Stocking the shelf on a quiet night is good play.
 
+## The craft, after Iron Nest (0.6)
+
+*Added 10 November 2026 by Claude for 0.6, "The Craft", when Albert asked for a night on brewing and growing "inspired by Iron Nest".*
+
+- **Read the apparatus, not a bar.** Nothing in the craft draws a gauge on the screen. The crucible's glow, the size of the bubbles and the steam, the colour of the drops, the paste losing its chopped bits, the white flowers on the aludel's lid, the brew that shines when its heat is right, the point on the brass mirror, the sand in the glass. Words on screen say *how* to play a station; the apparatus says *how it is going*.
+- **Work it with its own parts.** The cauldron's bellows are pumped by holding them; its three brass tokens are dropped in from a tray on the rim; the setting is steered by the bellows, a water jug, a whisk and the salt. The mortar keeps time with a pendulum.
+- **Every action answers.** A sound, a movement, a puff, a clink: a struck brass token jumps out of a station that succeeds, smoke rises from one that fails, a good brew is ladled into a bottle and corked.
+- **The house needs you.** The garden (below) needs water every night, and gives back what it is given.
+
+## The garden
+
+The bench under the west window holds ten pots: E.W.'s six plants and four empty pots. The numbers are in `Rules`; the rules in `Alchemy/Garden.cs`.
+
+| | |
+|---|---|
+| **Vigour** | A plant bears as many cuttings a night as its vigour (1 to 5; E.W.'s plants start at 3). You count them on the plant: berries, flowers, roots. |
+| **Water** | Each plant likes its soil dry (Mandrake, Yarrow, Henbane, Rue), moist (Belladonna, Vervain, Mugwort, Hellebore) or wet (Fern, Wolfsbane). The soil's print shows its wetness (pale to black); a thirsty plant hangs its leaves, a drowning one yellows. The can is filled at the bucket and poured by holding E (or a finger) on a pot. The soil dries between nights. |
+| **Dawn** | Kept to its liking: +1 vigour. Parched or drowned: -1. Cut bare: -1. The dawn page has a line "On the bench". |
+| **Seed** | At full vigour, kept well, a plant sets one seed in its saucer. Picked up, it can be sown in any empty pot; the pedlar's seed works the same way. A sown seed in damp soil comes up at the next dawn and bears at the one after (vigour 2). |
+
+Why: the cuttings are the night's scarcest thing, and now they are something you grow, not a fixed ration. Cutting a plant bare gets more tonight and less tomorrow; watering is a small ritual each night, quick, tactile, and easy to get wrong.
+
+## The first lesson
+
+On a new game's first night (once per machine: `PlayerPrefs "lesson_seen"`), E.W.'s paper tags hang one at a time on what to do next, and a card in the corner says what and why: hear the knock; cut Wolfsbane, Vervain and Yarrow; ferment them; lay the tokens on the Table; brew; give the bottle; water two pots; snuff the candle. It teaches the whole loop with the first caller's own trouble and the book's first rhyme. The pause page puts it away or begins it again. The book's first spread is "The craft, in short" and "Of the bench".
+
 ## The three stakes
 
 - **Silver** is shown as a number (a purse). Callers pay by what the bottle did for them. Dark work pays; kindness mostly doesn't. Silver buys incense, seed and instruments from the pedlar, and pays the tithe.
@@ -79,3 +105,9 @@ Why these:
 9. **The story's spine:** Ellen Wray is Mother Hulda.
 10. **The question at the hatch ("give Tobin this bottle?") waits half a second** before it can be answered, because it comes up under the pointer and a bottle can't be taken back.
 11. **Chapter two's spine** is proposed in `CHAPTER_TWO.md`: the bishop's Official holds a court in the valley over Lent, and its witnesses come to your hatch. Five questions for you are at its end.
+12. **The garden's numbers** (0.6): vigour 1 to 5, start 3; +1 at dawn when kept to its liking, -1 when parched, drowned or cut bare; seed at full vigour; likings dry/moist/wet as listed under "The garden". A first guess, never played by a person.
+13. **No gauges on the screen** for the stations and the cauldron (0.6): everything is read from the apparatus. If a station is too hard to read this way, the fix is a clearer sign on the apparatus, not a bar.
+14. **The cauldron's heat is shown by the brew shining** when it is right, steaming and spitting when too hot, lying dull when too cool. It replaces the heat bar.
+15. **The first lesson runs once per machine**, on a new game's first night, and can be begun again from the pause page.
+16. **A water bucket by the bench's east end** fills the can. The baked watering can under the bench, the room's crude furnace stones, brazier, crock stand and cloth bellows were removed from the room model; the modelled apparatus replaces them.
+

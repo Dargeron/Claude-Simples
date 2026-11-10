@@ -128,9 +128,9 @@ namespace Simples
 		Transform MakeTag()
 		{
 			var go = new GameObject("Lesson tag");
-			var k = new MeshKit(Matrix4x4.identity).Paint(MeshKit.Ink(0.94f, 7), MeshKit.Uv.None);
+			var k = new MeshKit(Matrix4x4.identity).Paint(MeshKit.Ink(0.94f, 2), MeshKit.Uv.None);
 			k.Box(new Vector3(0, -0.075f, 0), new Vector3(0.07f, 0.1f, 0.004f));
-			k.Paint(MeshKit.Ink(0.12f, 7), MeshKit.Uv.None);
+			k.Paint(MeshKit.Ink(0.12f, 2), MeshKit.Uv.None);
 			k.Box(new Vector3(0, -0.03f, -0.003f), new Vector3(0.012f, 0.012f, 0.003f));       // the eyelet
 			k.Box(new Vector3(0, -0.085f, -0.003f), new Vector3(0.045f, 0.006f, 0.002f));      // E.W.'s hand on it
 			k.Box(new Vector3(0, -0.1f, -0.003f), new Vector3(0.035f, 0.006f, 0.002f));

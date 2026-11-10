@@ -44,6 +44,13 @@ namespace Simples.Alchemy
 				bits.Add(bt);
 			}
 			// a little pendulum on a stand beside the mortar: one tick for each turn of the pestle
+			Model("Trituration");
+			if (ApparatusKit.Has("Pendulum") && ApparatusKit.Has("PendulumBob"))
+			{
+				Model("Pendulum");
+				bob = ApparatusKit.Hinged("PendulumBob", transform, "Pivot");
+				return;
+			}
 			var st = new MeshKit(w).Paint(MeshKit.Ink(0.3f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.up);
 			st.Box(new Vector3(0.24f, 0.005f, 0.06f), new Vector3(0.1f, 0.01f, 0.06f));
 			st.Rod(new Vector3(0.21f, 0.01f, 0.06f), new Vector3(0.21f, 0.26f, 0.06f), 0.007f, 6);

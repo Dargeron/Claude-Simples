@@ -161,27 +161,8 @@ def hearth():
 		L.tube([(0.36 * s * math.cos(t), HY, top + 0.3 * s * math.sin(t)) for t in [math.pi * k / 12 for k in range(13)]], 0.012, None, seg=5, name="bail")
 		for a in (0.3, 2.4, 4.4):
 			L.tube([(0.3 * s * math.cos(a), HY + 0.3 * s * math.sin(a), cz + 0.05), (0.42 * s * math.cos(a), HY + 0.42 * s * math.sin(a), 0.2)], 0.02, None, seg=5, name="cauldronfoot")
-	# the little furnace for calcining, on the hearth's west side: stones round a bed of coals
-	fx, fy, _ = STATIONS["Calcination"]
-	for k in range(5):
-		a = k / 5 * 2 * math.pi
-		stone_block(fx + 0.22 * math.cos(a), fy + 0.22 * math.sin(a), 0.2, 0.2, 0.36, 0.2, axis="x", val=0.5)
-	with tag(K.FLAME, 1.0, flame=True):
-		for i in range(8):
-			L.sphere(R.uniform(0.03, 0.05), (fx + R.uniform(-0.1, 0.1), fy + R.uniform(-0.1, 0.1), 0.5), None, sub=1, name="ember")
-	# a brazier on the east side, for the decoction pot
-	bx, by, _ = STATIONS["Decoction"]
-	with tag(K.IRON, 0.1):
-		L.lathe([(0, 0), (0.18, 0.0), (0.24, 0.12), (0.22, 0.13), (0.16, 0.02), (0, 0.02)], (bx, by, 0.28), None, seg=20, name="brazier")
-		for a in (0.5, 2.6, 4.7):
-			L.tube([(bx + 0.2 * math.cos(a), by + 0.2 * math.sin(a), 0.33), (bx + 0.26 * math.cos(a), by + 0.26 * math.sin(a), 0.2)], 0.012, None, seg=4, name="brazierleg")
-	with tag(K.FLAME, 1.0, flame=True):
-		for i in range(7):
-			L.sphere(R.uniform(0.025, 0.045), (bx + R.uniform(-0.1, 0.1), by + R.uniform(-0.1, 0.1), 0.38), None, sub=1, name="ember")
-	# bellows, poker and tongs leaning on a post, a woodpile and a water bucket
-	with tag(K.CLOTH, 0.32, grain=(0, 0, 1)):
-		o = L.box((0.26, 0.04, 0.42), (-0.5, HY - 1.38, 0.5), None, round_=0.03, name="bellows")
-		o.rotation_euler = (0.25, 0, 0)
+	# the calcining furnace and the decoction brazier are modelled in apparatus.py (Unity places them)
+	# poker and tongs leaning on a post, a woodpile and a water bucket (the bellows are in apparatus.py)
 	with tag(K.IRON, 0.08):
 		L.tube([(1.22, HY - 1.2, 0.27), (1.26, HY - 1.26, 1.2)], 0.012, None, seg=5, name="poker")
 		L.tube([(1.18, HY - 1.24, 0.27), (1.24, HY - 1.3, 1.15)], 0.01, None, seg=5, name="tongs")
@@ -291,10 +272,7 @@ def plant_bench():
 		for lx in (x0 + 0.08, (x0 + x1) / 2, x1 - 0.08):
 			for ly in (y - 0.24, y + 0.24):
 				L.box((0.07, 0.07, 0.76), (lx, ly, 0.38), None, name="benchleg")
-	# a watering can, a trowel, spare pots underneath
-	with tag(K.IRON, 0.45, grain=(0, 0, 1)):
-		L.lathe([(0, 0), (0.1, 0), (0.1, 0.18), (0, 0.18)], (x1 - 0.25, y - 0.1, 0.24), None, seg=16, name="can")
-		L.tube([(x1 - 0.17, y - 0.1, 0.3), (x1 - 0.02, y - 0.12, 0.42)], 0.012, None, seg=5, name="spout")
+	# spare pots underneath (the watering can is the game's own, by the bench's end)
 	with tag(K.STONE, 0.62, grain=(0, 0, 1)):
 		for k in range(4):
 			L.lathe([(0, 0), (0.07, 0), (0.09, 0.12), (0.08, 0.12), (0.065, 0.015), (0, 0.015)], (x0 + 0.3 + k * 0.22, y + 0.05, 0.24 + (k % 2) * 0.02), None, seg=14, name="sparepot")
@@ -439,13 +417,8 @@ def floor_things():
 			L.box((1.3, 0.02, 0.3), (0.6, Y0 + 0.54, 0.25 + k * 0.36), None, name="drawer")
 	for i in range(6):
 		K.jar((0.05 + i * 0.22 + R.uniform(-0.03, 0.03), Y0 + 0.3, 1.2), R.uniform(0.04, 0.07), R.uniform(0.12, 0.26), R.choice(POTIONS), fill=R.uniform(0.4, 0.9), lid=R.choice(("cork", "cloth")))
-	# the fermentation crock's low stand, warm by the fire
-	fx, fy, _ = STATIONS["Fermentation"]
-	with tag(K.WOOD, 0.32, grain=(0, 0, 1)):
-		L.cyl(0.24, 0.05, (fx, fy, 0.36), None, seg=16, name="stand")
-		for a in range(3):
-			ang = a * 2.094
-			L.tube([(fx + 0.14 * math.cos(ang), fy + 0.14 * math.sin(ang), 0.36), (fx + 0.22 * math.cos(ang), fy + 0.22 * math.sin(ang), 0.0)], 0.022, None, seg=5, name="standleg")
+
+	# the fermentation crock's stand is modelled in apparatus.py (Unity places it)
 
 
 def hanging():

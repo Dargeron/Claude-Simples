@@ -18,29 +18,29 @@ Iron Nest puts you in one room with a machine you learn by hand: every action is
 - [x] A2. Leaner code: one look-ray a frame for everything that can be used; IMGUI layout passes off; styles and colour arrays cached; fewer lights casting shadows (the tablet).
 
 **B. Growing** (the bench becomes a garden)
-- [ ] B1. Pots, not plants: any seed in any empty pot; each pot keeps its plant, its stage (sown, young, bearing), its vigour and its soil's wetness; saved.
-- [ ] B2. Water: a can by the bench, filled at the butt; tip it on a pot; each plant has a liking (dry, moist, wet) that the book and the plant's look tell you; the soil darkens as it wets.
-- [ ] B3. Vigour: at dusk a plant watered to its liking and not cut bare grows stronger (more cuttings); a thirsty, drowned or stripped plant weakens. You count its flowers or berries to know what it will give.
-- [ ] B4. Seed: a plant at full vigour sets seed at dusk; pick it up, sow it in an empty pot; it bears two dusks later. The pedlar's seed works the same way.
+- [x] B1. Pots, not plants: any seed in any empty pot; each pot keeps its plant, its stage (sown, young, bearing), its vigour and its soil's wetness; saved.
+- [x] B2. Water: a can by the bench, filled at the butt; tip it on a pot; each plant has a liking (dry, moist, wet) that the book and the plant's look tell you; the soil darkens as it wets.
+- [x] B3. Vigour: at dusk a plant watered to its liking and not cut bare grows stronger (more cuttings); a thirsty, drowned or stripped plant weakens. You count its flowers or berries to know what it will give.
+- [x] B4. Seed: a plant at full vigour sets seed at dusk; pick it up, sow it in an empty pot; it bears two dusks later. The pedlar's seed works the same way.
 
 **C. The machines read by eye**
-- [ ] C1. The six stations lose their bars: the pestle keeps time with a swinging pendulum, the aludel's coals and frost show its heats, the decoction is read by its bubbles alone.
-- [ ] C2. The cauldron: its heat read from the brew's surface, steam and sound; the bellows pumped by hand; the three tokens dropped in from a little tray by the pot.
-- [ ] C3. Bottling: the ladle fills a bottle in the brew's colour, the cork goes in, the bottle goes to the dresser.
+- [x] C1. The six stations lose their bars: the pestle keeps time with a swinging pendulum, the aludel's coals and frost show its heats, the decoction is read by its bubbles alone.
+- [x] C2. The cauldron: its heat read from the brew's surface, steam and sound; the bellows pumped by hand; the three tokens dropped in from a little tray by the pot.
+- [x] C3. Bottling: the ladle fills a bottle in the brew's colour, the cork goes in, the bottle goes to the dresser.
 
 **D. Feel**
-- [ ] D1. Footsteps and a little weight to walking; boards that creak.
-- [ ] D2. Sparks, steam, splashes and drips, built as small meshes for the print shaders.
-- [ ] D3. New sounds from the helper, each wired to its action.
+- [x] D1. Footsteps and a little weight to walking; boards that creak.
+- [x] D2. Sparks, steam, splashes and drips, built as small meshes for the print shaders.
+- [x] D3. New sounds from the helper, each wired to its action.
 
 **E. The first lesson**
-- [ ] E1. On the first night, E.W.'s numbered paper tags hang on the plant, the crock, the Table, the cauldron, the can and the door, one at a time, in the order of the lesson; a lesson card in the corner says what to do and why, and ticks itself.
-- [ ] E2. "The craft, in short" as the first spread of E.W.'s book, and a way to replay the lesson.
+- [x] E1. On the first night, E.W.'s numbered paper tags hang on the plant, the crock, the Table, the cauldron, the can and the door, one at a time, in the order of the lesson; a lesson card in the corner says what to do and why, and ticks itself.
+- [x] E2. "The craft, in short" as the first spread of E.W.'s book, and a way to replay the lesson.
 
 **F. The look (Blender)**
-- [ ] F1. The six stations' apparatus modelled, with the moving parts left to code.
-- [ ] F2. The ten plants, grown in stages, with their harvested parts as separate pieces.
-- [ ] F3. Pots, the can, the water butt.
+- [x] F1. The six stations' apparatus modelled, with the moving parts left to code.
+- [x] F2. The ten plants, grown in stages, with their harvested parts as separate pieces.
+- [x] F3. Pots, the can, the water butt.
 
 **G. Proof and handoff**
 - [ ] G1. The bots cover growing, watering, sowing, the lesson, and the new cauldron, by real clicks.
@@ -56,4 +56,7 @@ Iron Nest puts you in one room with a machine you learn by hand: every action is
 - **17:30** Plan written after reading the craft's code and the stations' screenshots.
 - **17:30** Helpers started: the stations' apparatus and the plants in Blender, the sounds. The sounds came back in 3 minutes (26 of them, unheard: nothing here has speakers).
 - **17:30** Leaner code: one look-ray a frame shared by every usable thing (there were about 30 rays a frame); IMGUI's layout pass off everywhere (nothing uses GUILayout); no GUIStyle made per frame (there were 18); colour arrays reused; only the hearth (and a spot over the Table) cast shadows, down from 18 shadow maps to 7. Footsteps on the boards, a creak on one board in eight (always the same boards), a little rise and fall of the head. Both bots pass.
+- **17:50** The garden: ten pots, vigour, wetness and likings, growth at dawn ("On the bench" on the dawn page), seed set at full vigour and sown in empty pots, a watering can and a bucket. The stations lost their bars (the mortar has a pendulum and visibly smoothing paste, the pot darkens and steams, the aludel grows white flowers) and strike a brass token when they succeed. The cauldron is worked by hand: bellows, a token tray on the rim, a brew that shines when its heat is right, the brass mirror drawn on the mirror, a sand-glass, a bottle ladled and corked. Pooled steam, smoke, sparks and splashes (Fx.cs).
+- **18:00** E.W.'s first lesson: eight steps with swaying paper tags and a card; the book opens on "The craft, in short" and "Of the bench". The night bot follows the lesson through a night and passes everything.
+- **18:06** The helpers' Blender work came back after about 45 minutes each: ten plants in three stages with countable parts, and the stations' apparatus, the cauldron's bellows and a garden kit. Integrated through ApparatusKit (pieces by name, hinged moving parts on their anchors) and PlantShapes; the room's crude stand-ins removed from lab_room.py and the room re-exported. Found that soil, steam and tags used surface classes 6 and 7 (snow and pine), which print in the outdoor navy; moved them.
 

@@ -20,6 +20,8 @@ namespace Simples.Alchemy
 			k.Cylinder(new Vector3(0, -0.07f, 0), 0.045f, 0.1f, 18, 0.065f);
 			crucibleTr = k.Make("Crucible", transform, living).transform;
 			crucible = crucibleTr.GetComponent<MeshFilter>();
+			if (Model("Calcination") != null)
+				return;
 			var tongs = new MeshKit(transform.localToWorldMatrix).Paint(MeshKit.Ink(0.1f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.forward);
 			tongs.Rod(new Vector3(0.22f, 0.02f, -0.1f), new Vector3(0.5f, 0.06f, -0.3f), 0.012f);
 			tongs.Rod(new Vector3(0.24f, 0.02f, -0.08f), new Vector3(0.52f, 0.06f, -0.27f), 0.012f);
@@ -57,7 +59,8 @@ namespace Simples.Alchemy
 				Sfx.Play("sizzle", 1.1f);
 				if (t < whiteAt)
 					return (false, "Too early: it was only " + HeatName[stage] + ", and isn't done.");
-				return (true, "Pulled out white-hot: well calcined.");
+				Game.S.ash++;
+				return (true, "Pulled out white-hot: well calcined. A pinch of the ash goes into the pouch: stirred into the watering can, it feeds the plants.");
 			}
 			if (t > whiteAt + whiteFor)
 			{

@@ -4,8 +4,9 @@ using UnityEngine;
 namespace Simples.Alchemy
 {
 	/// The plants' shapes. If Resources/Models/Plants (the Blender plants, tools/blender/unity/plants.py)
-	/// holds the plant, its meshes are used: <Plant>__<Stage>__Leaves... and __Part_0..4. Otherwise a
-	/// simple shape is built here. look: 1 a sprout, 2 young (a weak plant), 3 full grown.
+	/// holds the plant, its meshes are used: <Plant>__<Stage>__Leaves, __Flowers, __Root, __Part_0..4
+	/// (stage 1 seed leaves, 2 young, 3 grown and bearing). Otherwise a simple shape is built here.
+	/// look: 1 a sprout (the young plant), 3 grown.
 	public static class PlantShapes
 	{
 		public struct Made { public MeshFilter leaves; public List<GameObject> parts; }
@@ -21,6 +22,28 @@ namespace Simples.Alchemy
 			{ "Henbane", new Color(0.62f, 0.56f, 0.34f, 0.5f) }, { "Mugwort", new Color(0.66f, 0.7f, 0.62f, 0.5f) },
 			{ "Rue", new Color(0.42f, 0.56f, 0.5f, 0.5f) }, { "Hellebore", new Color(0.22f, 0.18f, 0.16f, 0.5f) },
 		};
+
+		/// Tint a mesh by its mood, keeping its own colours (a leaf's upper side, its underside, the stem).
+		public static void Tint(MeshFilter mf, Color factor)
+		{
+			if (mf == null)
+				return;
+			var m = mf.mesh;
+			if (!original.TryGetValue(m, out var orig))
+			{
+				orig = m.colors;
+				original[m] = orig;
+			}
+			buffer.Clear();
+			for (int i = 0; i < orig.Length; i++)
+			{
+				var c = orig[i];
+				buffer.Add(new Color(Mathf.Clamp01(c.r * factor.r), Mathf.Clamp01(c.g * factor.g), Mathf.Clamp01(c.b * factor.b), c.a));
+			}
+			if (buffer.Count == m.vertexCount)
+				m.SetColors(buffer);
+		}
+		static readonly Dictionary<Mesh, Color[]> original = new Dictionary<Mesh, Color[]>();
 
 		/// Paint every vertex of a mesh one colour (no new array each time).
 		public static void Paint(MeshFilter mf, Color c)
@@ -106,7 +129,7 @@ namespace Simples.Alchemy
 			}
 			if (library == null)
 				return false;
-			string prefix = plant + "__" + look + "__";
+			string prefix = plant + "__" + (look <= 1 ? 2 : 3) + "__";
 			bool any = false;
 			var partList = new SortedDictionary<string, GameObject>();
 			foreach (var mf in library.GetComponentsInChildren<MeshFilter>(true))

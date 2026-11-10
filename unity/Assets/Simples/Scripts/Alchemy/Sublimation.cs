@@ -7,7 +7,7 @@ namespace Simples.Alchemy
 	public class Sublimation : HearthStation
 	{
 		MeshFilter foot, lid;
-		Transform cloth, bellows;
+		Transform cloth, bellows, leather;
 		readonly System.Collections.Generic.List<Transform> flowers = new System.Collections.Generic.List<Transform>();
 		bool pumping;
 		float hot = 0.4f, cold = 0.5f, work;
@@ -30,26 +30,43 @@ namespace Simples.Alchemy
 		protected override void Build()
 		{
 			var w = transform.localToWorldMatrix;
-			var br = new MeshKit(w).Paint(MeshKit.Ink(0.1f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.up);
-			br.Cylinder(Vector3.zero, 0.12f, 0.06f, 18, 0.15f);
-			br.Make("Brazier", transform, ink);
+			bool modelled = Model("Sublimation") != null;
+			if (!modelled)
+			{
+				var br = new MeshKit(w).Paint(MeshKit.Ink(0.1f, MeshKit.Iron), MeshKit.Uv.Lines, Vector3.up);
+				br.Cylinder(Vector3.zero, 0.12f, 0.06f, 18, 0.15f);
+				br.Make("Brazier", transform, ink);
+			}
 			var f = new MeshKit(Matrix4x4.identity).Paint(Tint(new Color(0.5f, 0.15f, 0.08f)), MeshKit.Uv.None);
 			f.Cylinder(new Vector3(0, 0.06f, 0), 0.08f, 0.08f, 16, 0.07f);
 			foot = f.Make("Foot", transform, living).GetComponent<MeshFilter>();
-			var g = new MeshKit(Matrix4x4.identity).Paint(Tint(new Color(0.82f, 0.88f, 0.86f)), MeshKit.Uv.None);
-			g.Cylinder(new Vector3(0, 0.14f, 0), 0.07f, 0.12f, 16, 0.06f);
-			g.Cylinder(new Vector3(0, 0.26f, 0), 0.06f, 0.1f, 16, 0.05f);
-			g.Make("Aludel", transform, living);
+			if (!modelled)
+			{
+				var g = new MeshKit(Matrix4x4.identity).Paint(Tint(new Color(0.82f, 0.88f, 0.86f)), MeshKit.Uv.None);
+				g.Cylinder(new Vector3(0, 0.14f, 0), 0.07f, 0.12f, 16, 0.06f);
+				g.Cylinder(new Vector3(0, 0.26f, 0), 0.06f, 0.1f, 16, 0.05f);
+				g.Make("Aludel", transform, living);
+			}
 			var l = new MeshKit(Matrix4x4.identity).Paint(Tint(new Color(0.6f, 0.65f, 0.7f)), MeshKit.Uv.None);
 			l.Cylinder(new Vector3(0, 0.36f, 0), 0.07f, 0.025f, 16);
 			lid = l.Make("Lid", transform, living).GetComponent<MeshFilter>();
 			var c = new MeshKit(w).Paint(MeshKit.Ink(0.85f, MeshKit.Cloth), MeshKit.Uv.Lines, Vector3.right);
 			c.Box(Vector3.zero, new Vector3(0.14f, 0.02f, 0.1f));
 			cloth = c.Make("Wet cloth", transform, ink).transform;
-			var b = new MeshKit(w).Paint(MeshKit.Ink(0.35f, MeshKit.Cloth), MeshKit.Uv.Lines, Vector3.forward);
-			b.Box(Vector3.zero, new Vector3(0.12f, 0.05f, 0.24f));
-			bellows = b.Make("Bellows", transform, ink).transform;
-			bellows.localPosition = new Vector3(-0.22f, 0.05f, 0);
+			if (ApparatusKit.Has("SubBellows"))
+			{
+				// the modelled hand bellows: the top board turns on its hinge, the leather follows
+				Model("SubBellows");
+				bellows = ApparatusKit.Hinged("SubBellowsTop", transform, "Hinge");
+				leather = ApparatusKit.Hinged("SubBellowsLeather", transform, "Hinge");
+			}
+			else
+			{
+				var b = new MeshKit(w).Paint(MeshKit.Ink(0.35f, MeshKit.Cloth), MeshKit.Uv.Lines, Vector3.forward);
+				b.Box(Vector3.zero, new Vector3(0.12f, 0.05f, 0.24f));
+				bellows = b.Make("Bellows", transform, ink).transform;
+				bellows.localPosition = new Vector3(-0.22f, 0.05f, 0);
+			}
 			// the white flowers that bloom on the cold lid, one by one as the work goes on
 			for (int i = 0; i < 14; i++)
 			{
@@ -80,7 +97,15 @@ namespace Simples.Alchemy
 			cold += ((input.right ? -0.45f : 0.1f) + 0.18f * hot) * Time.deltaTime;
 			hot = Mathf.Clamp01(hot);
 			cold = Mathf.Clamp01(cold);
-			bellows.localScale = new Vector3(1f, input.left ? 0.5f + 0.5f * Mathf.Abs(Mathf.Sin(Time.time * 9f)) : 1f, 1f);
+			if (leather != null)
+			{
+				// open 3 to 14 degrees while pumped (the rest is 10)
+				float deg = input.left ? -7f + 11f * Mathf.Abs(Mathf.Sin(Time.time * 9f)) : 0f;
+				bellows.localRotation = Quaternion.AngleAxis(deg, new Vector3(0.5026f, 0f, -0.8645f));
+				leather.localScale = new Vector3(1f, Mathf.Tan((10f + deg) * Mathf.Deg2Rad) / Mathf.Tan(10f * Mathf.Deg2Rad), 1f);
+			}
+			else
+				bellows.localScale = new Vector3(1f, input.left ? 0.5f + 0.5f * Mathf.Abs(Mathf.Sin(Time.time * 9f)) : 1f, 1f);
 			cloth.localPosition = input.right ? new Vector3(0, 0.39f, 0) : new Vector3(0.18f, 0.02f, -0.12f);
 			Recolour(foot, Glow(Color.Lerp(new Color(0.35f, 0.08f, 0.05f), new Color(1f, 0.62f, 0.2f), hot)));
 			Recolour(lid, cold < ColdHi ? Glow(Color.Lerp(new Color(0.95f, 0.97f, 1f), new Color(0.7f, 0.75f, 0.8f), cold / ColdHi)) : Tint(new Color(0.6f, 0.6f, 0.62f)));

@@ -42,7 +42,7 @@ namespace Simples.Alchemy
 		static readonly Color Calm = new Color(0.38f, 0.5f, 0.42f);
 		static readonly Color Brass = new Color(0.82f, 0.64f, 0.32f), BrassLight = new Color(0.88f, 0.8f, 0.6f);
 
-		Transform bellowsTop, mirrorFace, mirrorDot, sandTop, sandBottom;
+		Transform bellowsTop, bellowsLeather, mirrorFace, mirrorDot, sandTop, sandBottom;
 		readonly List<Transform> trayTokens = new List<Transform>();
 		readonly List<MeshFilter> cells = new List<MeshFilter>();
 		const float Cell = 0.05f;
@@ -97,6 +97,23 @@ namespace Simples.Alchemy
 		void BuildTools()
 		{
 			var w = transform.localToWorldMatrix;
+			ApparatusKit.Use(ink, null, living, null);
+			if (ApparatusKit.Has("Bellows"))
+			{
+				// the modelled bellows on the hearth bed, front right: a box to hold, the board on its hinge
+				var hold = Tool("bellows", new Vector3(-0.58f, -0.84f, 0.58f), new Vector3(0.34f, 0.26f, 0.64f));
+				hold.localRotation = Quaternion.LookRotation(new Vector3(0.7071f, 0f, -0.7071f));
+				ApparatusKit.Attach("Bellows", transform);
+				bellowsTop = ApparatusKit.Hinged("BellowsTop", transform, "Hinge");
+				bellowsLeather = ApparatusKit.Hinged("BellowsLeather", transform, "Hinge");
+			}
+			else
+				OldBellows();
+			BuildTray(w);
+		}
+
+		void OldBellows()
+		{
 			// the bellows, lying on the hearth with their nozzle in the fire
 			var bel = Tool("bellows", new Vector3(0.5f, -0.66f, 0.52f), new Vector3(0.26f, 0.2f, 0.5f));
 			bel.localRotation = Quaternion.LookRotation(new Vector3(-0.5f, 0f, -0.52f));
@@ -115,7 +132,10 @@ namespace Simples.Alchemy
 			bt.Paint(MeshKit.Ink(0.2f, MeshKit.Cloth), MeshKit.Uv.None);
 			bt.Box(new Vector3(0, 0.012f, 0.15f), new Vector3(0.18f, 0.03f, 0.26f));      // the leather
 			bt.Make("Board", bellowsTop, ink);
+		}
 
+		void BuildTray(Matrix4x4 w)
+		{
 			// a brass tray hooked on the rim, where the three tokens wait
 			var tray = new MeshKit(w).Paint(Brass, MeshKit.Uv.None);
 			tray.Cylinder(new Vector3(-0.36f, 0.05f, 0.42f), 0.1f, 0.012f, 20, 0.11f);
@@ -150,7 +170,7 @@ namespace Simples.Alchemy
 			var salt = Tool("salt", new Vector3(-0.58f, -0.05f, 0.24f), new Vector3(0.14f, 0.14f, 0.14f));
 			var sk = new MeshKit(salt.localToWorldMatrix).Paint(MeshKit.Ink(0.55f, MeshKit.Wood), MeshKit.Uv.Lines, Vector3.right);
 			sk.Box(new Vector3(0, -0.03f, 0), new Vector3(0.12f, 0.08f, 0.1f));
-			sk.Paint(MeshKit.Ink(0.95f, 7), MeshKit.Uv.None);
+			sk.Paint(MeshKit.Ink(0.95f, 2), MeshKit.Uv.None);
 			sk.Sphere(new Vector3(0, 0.01f, 0), 0.04f, 4, 8, new Vector3(1.2f, 0.4f, 1f));
 			sk.Make("Salt box", salt, ink);
 
@@ -173,7 +193,7 @@ namespace Simples.Alchemy
 					ck.Box(new Vector3((i - 2) * Cell, (j - 2) * Cell, -0.004f), new Vector3(Cell * 0.9f, Cell * 0.9f, 0.002f));
 					cells.Add(ck.Make("Cell", mirrorFace, living, false).GetComponent<MeshFilter>());
 				}
-			var dk = new MeshKit(Matrix4x4.identity).Paint(MeshKit.Ink(0.05f, 7), MeshKit.Uv.None);
+			var dk = new MeshKit(Matrix4x4.identity).Paint(MeshKit.Ink(0.05f, 4), MeshKit.Uv.None);
 			dk.Sphere(Vector3.zero, 0.012f, 5, 8, new Vector3(1f, 1f, 0.4f));
 			mirrorDot = dk.Make("Point", mirrorFace, ink, false).transform;
 			mirrorDot.localPosition = new Vector3(0, 0, -0.009f);
@@ -467,7 +487,16 @@ namespace Simples.Alchemy
 		/// The bellows' top board rises and falls while they are worked; the fire under the pot answers.
 		void Pump(bool pumping)
 		{
-			if (pumping)
+			if (pumping && bellowsLeather != null)
+			{
+				// open 2 to 14 degrees (the model rests at 9)
+				float deg = -7f + 12f * Mathf.Abs(Mathf.Sin(Time.time * 7f));
+				bellowsTop.localRotation = Quaternion.AngleAxis(deg, new Vector3(-0.7071f, 0f, -0.7071f));
+				bellowsLeather.localScale = new Vector3(1f, Mathf.Tan((9f + deg) * Mathf.Deg2Rad) / Mathf.Tan(9f * Mathf.Deg2Rad), 1f);
+				if (Random.value < Time.deltaTime * 4f)
+					Fx.Sparks(transform.position + new Vector3(0f, -0.72f, 0f), 3, 0.7f);
+			}
+			else if (pumping)
 			{
 				float k = Mathf.Abs(Mathf.Sin(Time.time * 7f));
 				bellowsTop.localRotation = Quaternion.Euler(-14f * k, 0f, 0f);
@@ -475,7 +504,11 @@ namespace Simples.Alchemy
 					Fx.Sparks(transform.position + new Vector3(0f, -0.72f, 0f), 3, 0.7f);
 			}
 			else
+			{
 				bellowsTop.localRotation = Quaternion.Slerp(bellowsTop.localRotation, Quaternion.identity, Time.deltaTime * 6f);
+				if (bellowsLeather != null)
+					bellowsLeather.localScale = Vector3.Lerp(bellowsLeather.localScale, Vector3.one, Time.deltaTime * 6f);
+			}
 			if (pumping != pumpingWas)
 			{
 				pumpingWas = pumping;
