@@ -6,6 +6,8 @@
 
 - Albert chose the three.js web game as the official one. `web/` holds the built game from the artifact of 24 December (version 2026.12.24).
 - Checked in headless Chromium: it loads, and "Begin" starts day 1 with the first hint showing, with no errors. Walking and brewing were not confirmed. Nobody has played it through from this copy.
+- Released as `web-2026.12.24` with `Simples.html`; the publish workflow ran green.
+- The Windows app (`tools/windows/`) is built. Its Linux twin reaches the title screen; the .exe itself has not been run. The workflow step that adds it to releases has not run yet.
 - **Missing:** the original source code. Only the minified bundle is here.
 - **Next:** Albert's list of changes; find the source; turn on GitHub Pages once the repo is public.
 

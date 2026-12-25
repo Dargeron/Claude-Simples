@@ -5,7 +5,7 @@ name: Publish the game
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'tools/web_single.py', '.github/workflows/publish.yml']
+    paths: ['web/**', 'tools/web_single.py', 'tools/windows/**', '.github/workflows/publish.yml']
   workflow_dispatch:
 
 concurrency: publish
@@ -19,17 +19,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/web_single.py web build/Simples.html
+      - run: tools/windows/build.sh
       - name: Put the download on the Releases page
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="web-$(cat web/VERSION)"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" build/Simples.html --clobber
+            gh release upload "$tag" build/Simples.html build/Simples-*-windows.zip --clobber
           else
-            gh release create "$tag" build/Simples.html --target "$GITHUB_SHA" --latest \
+            gh release create "$tag" build/Simples.html build/Simples-*-windows.zip --target "$GITHUB_SHA" --latest \
               --title "Simples $(cat web/VERSION)" \
-              --notes "Download Simples.html and open it in a desktop browser. Mouse and keyboard."
+              --notes "Windows: download the zip, unzip it and open Simples.exe. Any desktop browser: download Simples.html and open it. Mouse and keyboard."
           fi
 
   # The playable web page. Skipped until GitHub Pages is on (Settings > Pages > Source: GitHub Actions).
