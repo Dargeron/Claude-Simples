@@ -1,6 +1,8 @@
 # Simples
 
-**The official game is the web version in [`web/`](web/)**: a first-person game drawn as an ink engraving, made with three.js, for a desktop browser with mouse and keyboard. Download `Simples.html` from the [Releases page](https://github.com/Dargeron/Claude-Simples/releases/latest) and open it.
+**Simples is a Windows game**: first person, drawn as an ink engraving, for mouse and keyboard. Download `Simples-Setup.exe` from the [Releases page](https://github.com/Dargeron/Claude-Simples/releases/latest) and open it.
+
+The game itself is in [`web/`](web/) (made with three.js), and [`tools/windows/`](tools/windows/) turns it into the Windows installer.
 
 The rest of this page describes the earlier Godot game in `game/`.
 

@@ -8,9 +8,11 @@ Albert chose the three.js web game as the official, published one. It is separat
 
 - **`web/` is the built game, not its source.** It was copied, checksums matching, from Albert's "Simples" artifact of 24 December 2026. `game.js` is a minified bundle with three.js inside. The original source has not been found; ask Albert before rewriting or hand-editing the bundle.
 - **Run it:** `python3 -m http.server -d web`, then open `http://localhost:8000`. It doesn't work from `file://`.
-- **The download:** `python3 tools/web_single.py web build/Simples.html` packs everything into one file that does.
-- **The Windows app:** `tools/windows/build.sh` wraps `web/` in Electron and makes `build/Simples-<version>-windows.zip`.
-- **Publish:** change `web/VERSION` and push to `main`. The "Publish the game" workflow makes the release, and updates the web page if GitHub Pages is on.
+- **It ships as a Windows game, not a browser game** (Albert, 25 December 2026). `tools/windows/build.sh` makes `build/Simples-Setup.exe`: the game in its own Electron window, with an installer.
+  - `main.cjs` is the window. `preload.cjs` adds Quit to the game's menus and makes "Full screen" act on the window, without touching `game.js`.
+  - `test.cjs` starts the real app and uses its menus. Installs go to `%LOCALAPPDATA%\Programs\Simples`, saves to `%APPDATA%\Simples`.
+- **Publish:** change `web/VERSION` (three numbers, like 2026.12.25) and push to `main`. "Publish the game" builds the installer, installs, plays and uninstalls it on a Windows machine, and only then releases it. A push to another branch does all but the release.
+- `tools/web_single.py` packs the game into one HTML file for quick looks. It is no longer released.
 
 ## What this is
 
