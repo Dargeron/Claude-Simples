@@ -5,7 +5,7 @@
 ## The official game: `web/` (25 December 2026)
 
 - Albert chose the three.js web game as the official one. `web/` holds the built game from the artifact of 24 December (version 2026.12.24).
-- Checked in headless Chromium: it loads, "Begin" starts day 1, and walking works, with no errors. Nobody has played it through from this copy.
+- Checked in headless Chromium: it loads, and "Begin" starts day 1 with the first hint showing, with no errors. Walking and brewing were not confirmed. Nobody has played it through from this copy.
 - **Missing:** the original source code. Only the minified bundle is here.
 - **Next:** Albert's list of changes; find the source; turn on GitHub Pages once the repo is public.
 
