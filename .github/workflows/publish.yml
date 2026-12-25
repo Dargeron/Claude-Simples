@@ -1,0 +1,51 @@
+name: Publish the game
+
+# Runs when web/ changes on main, or by hand from the Actions tab.
+# To make a new release, change web/VERSION; the same version replaces its own file.
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'tools/web_single.py', '.github/workflows/publish.yml']
+  workflow_dispatch:
+
+concurrency: publish
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/web_single.py web build/Simples.html
+      - name: Put the download on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="web-$(cat web/VERSION)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" build/Simples.html --clobber
+          else
+            gh release create "$tag" build/Simples.html --target "$GITHUB_SHA" --latest \
+              --title "Simples $(cat web/VERSION)" \
+              --notes "Download Simples.html and open it in a desktop browser. Mouse and keyboard."
+          fi
+
+  # The playable web page. Skipped until GitHub Pages is on (Settings > Pages > Source: GitHub Actions).
+  pages:
+    if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4

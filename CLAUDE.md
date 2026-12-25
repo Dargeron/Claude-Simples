@@ -2,6 +2,15 @@
 
 Read this first, then `docs/STATUS.md` for where things stand and what to do next.
 
+## The official game is `web/` (since 25 December 2026)
+
+Albert chose the three.js web game as the official, published one. It is separate from the Godot game that the rest of this file describes, and from the Unity game on branch `ccr-a95229d6-0ms1go`.
+
+- **`web/` is the built game, not its source.** It was copied, checksums matching, from Albert's "Simples" artifact of 24 December 2026. `game.js` is a minified bundle with three.js inside. The original source has not been found; ask Albert before rewriting or hand-editing the bundle.
+- **Run it:** `python3 -m http.server -d web`, then open `http://localhost:8000`. It doesn't work from `file://`.
+- **The download:** `python3 tools/web_single.py web build/Simples.html` packs everything into one file that does.
+- **Publish:** change `web/VERSION` and push to `main`. The "Publish the game" workflow makes the release, and updates the web page if GitHub Pages is on.
+
 ## What this is
 
 **Simples** (working title; earlier "The Herbalist") is a 2D herbalism and potion-making game for an Android tablet in landscape. Albert (the owner) installs APKs by hand. The pitch: "PotionCraft, but cooler, with plant tending", and later "Papers Please as a village herbalist". The original idea is in `docs/GDD_original_herbalist.md`. The design document and the full per-version build log are in `docs/DESIGN.md`.
