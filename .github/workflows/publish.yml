@@ -1,52 +1,81 @@
 name: Publish the game
 
-# Runs when web/ changes on main, or by hand from the Actions tab.
-# To make a new release, change web/VERSION; the same version replaces its own file.
+# Makes the Windows installer, installs and plays it on a real Windows machine, and, on main, puts it on the Releases
+# page. To make a new release, change web/VERSION and push to main; the same version replaces its own file.
 on:
   push:
-    branches: [main]
-    paths: ['web/**', 'tools/web_single.py', 'tools/windows/**', '.github/workflows/publish.yml']
+    paths: ['web/**', 'tools/windows/**', '.github/workflows/publish.yml']
   workflow_dispatch:
 
-concurrency: publish
+permissions:
+  contents: read
+
+concurrency: publish-${{ github.ref }}
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+      - run: tools/windows/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: installer, path: build/Simples-Setup.exe, retention-days: 7, compression-level: 0 }
+
+  windows:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: installer, path: setup }
+      - name: Install it
+        shell: pwsh
+        run: |
+          $p = Start-Process setup/Simples-Setup.exe -ArgumentList '/S' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "The installer ended with $($p.ExitCode)" }
+          $exe = "$env:LOCALAPPDATA\Programs\Simples\Simples.exe"
+          (Get-Item $exe).VersionInfo | Format-List ProductName, FileVersion
+          if (!(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Simples.lnk")) { throw 'No Start menu entry' }
+      - name: Play it
+        shell: pwsh
+        run: |
+          npm install --no-save --silent --prefix "$env:RUNNER_TEMP" playwright@1
+          $env:NODE_PATH = "$env:RUNNER_TEMP\node_modules"
+          node tools/windows/test.cjs "$env:LOCALAPPDATA\Programs\Simples\Simples.exe" shots
+          exit $LASTEXITCODE
+      - name: Uninstall it
+        shell: pwsh
+        run: |
+          Start-Process "$env:LOCALAPPDATA\Programs\Simples\Uninstall.exe" -ArgumentList '/S' -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path "$env:LOCALAPPDATA\Programs\Simples"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$env:LOCALAPPDATA\Programs\Simples") { throw 'The uninstaller left files behind' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: shots, if-no-files-found: ignore }
+
   release:
+    needs: windows
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/web_single.py web build/Simples.html
-      - run: tools/windows/build.sh
-      - name: Put the download on the Releases page
+      - uses: actions/download-artifact@v4
+        with: { name: installer, path: build }
+      - name: Put the installer on the Releases page
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="web-$(cat web/VERSION)"
+          v=$(cat web/VERSION); tag="v$v"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" build/Simples.html build/Simples-*-windows.zip --clobber
+            gh release upload "$tag" build/Simples-Setup.exe --clobber
           else
-            gh release create "$tag" build/Simples.html build/Simples-*-windows.zip --target "$GITHUB_SHA" --latest \
-              --title "Simples $(cat web/VERSION)" \
-              --notes "Windows: download the zip, unzip it and open Simples.exe. Any desktop browser: download Simples.html and open it. Mouse and keyboard."
+            gh release create "$tag" build/Simples-Setup.exe --target "$GITHUB_SHA" --latest --title "Simples $v for Windows" \
+              --notes "Download Simples-Setup.exe and open it. It installs the game and adds it to the Start menu and the desktop. Mouse and keyboard; F11 switches between full screen and a window."
           fi
-
-  # The playable web page. Skipped until GitHub Pages is on (Settings > Pages > Source: GitHub Actions).
-  pages:
-    if: github.ref == 'refs/heads/main' && github.event.repository.has_pages
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: web
-      - id: deploy
-        uses: actions/deploy-pages@v4
